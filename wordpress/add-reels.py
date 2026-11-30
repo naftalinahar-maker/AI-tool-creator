@@ -46,7 +46,7 @@ def main(site, media):
         label = html.escape(title or "סרטון לדוגמה", quote=True)
         cards.append(
             '\t\t\t\t<figure class="reel reveal">'
-            f'<div class="reel__frame"><video src="videos/{v.name}"{poster_attr} controls playsinline preload="none" aria-label="{label}"></video></div>'
+            f'<div class="reel__frame"><video src="videos/{v.name}"{poster_attr} controls controlsList="nodownload noplaybackrate" disablePictureInPicture playsinline preload="none" aria-label="{label}"></video></div>'
             f"{caption}</figure>"
         )
 
