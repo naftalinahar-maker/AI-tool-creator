@@ -42,6 +42,7 @@ function np_assets() {
 	wp_enqueue_script( 'np-main', get_template_directory_uri() . '/assets/js/main.js', array(), NP_VERSION, true );
 	wp_enqueue_script( 'np-protect', get_template_directory_uri() . '/assets/js/protect.js', array(), NP_VERSION, true );
 	wp_enqueue_script( 'np-counters', get_template_directory_uri() . '/assets/js/counters.js', array(), NP_VERSION, true );
+	wp_enqueue_script( 'np-ui', get_template_directory_uri() . '/assets/js/ui.js', array(), NP_VERSION, true );
 }
 add_action( 'wp_enqueue_scripts', 'np_assets' );
 

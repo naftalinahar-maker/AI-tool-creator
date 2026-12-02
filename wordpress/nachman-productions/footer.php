@@ -54,6 +54,9 @@ $np_socials = array_filter(
 </footer>
 
 
+<?php if ( np_opt( 'np_wa_link' ) ) : ?>
+	<a class="wa-float" href="<?php echo esc_url( np_opt( 'np_wa_link' ) ); ?>" target="_blank" rel="noopener" aria-label="שלחו לנו הודעה בוואצאפ"><?php echo np_wa_icon( 60 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span class="wa-float__tip">שאלה? כתבו לנו בוואצאפ</span></a>
+<?php endif; ?>
 <?php wp_footer(); ?>
 </body>
 </html>
