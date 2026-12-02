@@ -38,7 +38,7 @@ $np_faq = array(
 	array( 'הסרט שלי ארוך מחצי שעה, מה עושים?', 'צרו קשר ונבדוק יחד – אפשר לחלק לכמה סרטים או למצוא פתרון אחר.' ),
 	array( 'איך שולחים את החומרים?', 'אחרי שממלאים את הטופס נחמן חוזר אליכם במייל, ופשוט משיבים עליו עם החומרים. לקבצים גדולים הכי נוח קישור הורדה – Google Drive, WeTransfer או כל שירות שיתוף קבצים אחר.' ),
 	array( 'באיזו איכות אקבל את הסרט?', 'עד 4K (אולטרה HD), בהתאם לאיכות החומרים שתשלחו. אפשר לבקש גם קובץ קל יותר לשיתוף ברשתות.' ),
-	array( 'באילו כלים נחמן עובד?', 'נחמן משלב כמה כלים ביחד: CapCut, Canva, Clipchamp ו-Google Vids, יחד עם כלי בינה מלאכותית שמזרזים את העבודה ומשפרים את התוצאה.' ),
+	array( 'באילו כלים נחמן עובד?', 'נחמן משלב חמישה כלים ביחד: CapCut, Filmora, Canva, Clipchamp ו-Google Vids, יחד עם כלי בינה מלאכותית שמזרזים את העבודה ומשפרים את התוצאה.' ),
 	array( 'כמה זמן לוקח לקבל את הסרט?', 'תלוי באורך הסרט ובכמות החומרים. כשתשלחו פרטים תקבלו הערכת זמן מדויקת.' ),
 );
 
@@ -113,7 +113,7 @@ $np_faq = array(
 				<ul class="about__facts">
 					<li><strong>+300</strong><span>סרטונים ערוכים</span></li>
 					<li><strong>3</strong><span>שנות ניסיון</span></li>
-					<li><strong>4</strong><span>כלי עריכה</span></li>
+					<li><strong>5</strong><span>כלי עריכה</span></li>
 					<li><strong>4K</strong><span>איכות + AI</span></li>
 				</ul>
 				<a class="btn btn--fire" href="#contact">בואו נעבוד יחד</a>
@@ -159,7 +159,7 @@ $np_faq = array(
 				</ul>
 			</div>
 			<div class="tools__grid" role="list" aria-label="כלי העריכה שנחמן עובד איתם">
-				<?php foreach ( array( array( 'CapCut', 'עריכה, אפקטים ומעברים' ), array( 'Canva', 'עיצוב, גרפיקה וטקסטים' ), array( 'Clipchamp', 'עריכה וכתוביות' ), array( 'Google Vids', 'סרטונים בעזרת AI' ) ) as $t ) : ?>
+				<?php foreach ( array( array( 'CapCut', 'עריכה, אפקטים ומעברים' ), array( 'Canva', 'עיצוב, גרפיקה וטקסטים' ), array( 'Clipchamp', 'עריכה וכתוביות' ), array( 'Google Vids', 'סרטונים בעזרת AI' ), array( 'Filmora', 'עריכה מתקדמת ואפקטים' ) ) as $t ) : ?>
 					<div class="tool reveal" role="listitem">
 						<span class="tool__name"><?php echo esc_html( $t[0] ); ?></span>
 						<span class="tool__desc"><?php echo esc_html( $t[1] ); ?></span>

@@ -515,3 +515,6 @@ p { margin: 0 0 1em; }
 
 /* Images can't be dragged out of the page */
 img { -webkit-user-drag: none; user-select: none; }
+
+/* Odd number of tool tiles: the last one spans the full row */
+.tools__grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
