@@ -31,6 +31,8 @@ def main(src, base, out):
     keep = []
     for pattern in (
         r'<meta charset[^>]*>',
+        r'<style id="np-guard-css">.*?</style>',
+        r'<script id="np-guard">.*?</script>',
         r'<meta name="viewport"[^>]*>',
         r'<meta name="theme-color"[^>]*>',
         r'<meta name="description"[^>]*>',
