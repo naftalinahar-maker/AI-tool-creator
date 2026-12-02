@@ -111,8 +111,8 @@ $np_faq = array(
 				<h2 class="section__title"><?php echo esc_html( np_opt( 'np_about_title' ) ); ?></h2>
 				<div class="about__text"><?php echo wp_kses_post( wpautop( np_opt( 'np_about' ) ) ); ?></div>
 				<ul class="about__facts">
-					<li><strong>+60</strong><span>סרטים ערוכים</span></li>
-					<li><strong>שנה</strong><span>של ניסיון</span></li>
+					<li><strong>+300</strong><span>סרטונים ערוכים</span></li>
+					<li><strong>3</strong><span>שנות ניסיון</span></li>
 					<li><strong>4</strong><span>כלי עריכה</span></li>
 					<li><strong>4K</strong><span>איכות + AI</span></li>
 				</ul>
