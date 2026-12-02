@@ -15,7 +15,7 @@
 	<link rel='preconnect' href='https://fonts.googleapis.com' />
 	<link href='https://fonts.gstatic.com' crossorigin rel='preconnect' />
 	<link rel='stylesheet' id='np-fonts-css' href='https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&#038;family=Secular+One&#038;display=swap' media='all' />
-	<link rel='stylesheet' id='np-main-css' href='/assets/css/main.css?v=fc5531fece' media='all' />
+	<link rel='stylesheet' id='np-main-css' href='/assets/css/main.css?v=37652a1b4a' media='all' />
 	<link rel="canonical" href="https://naftalinahar-maker.github.io/AI-tool-creator/">
 	<meta name="robots" content="index, follow, max-image-preview:large">
 	<meta property="og:type" content="website">
@@ -41,7 +41,7 @@
 <header class="site-header" id="top">
 	<div class="container site-header__inner">
 		<a class="brand" href="/" aria-label="נחמן הפקות – דף הבית">
-							<img class="brand__logo" src="/assets/img/logo.jpg?v=b65fec793e" alt="Nachman Productions – נחמן הפקות" width="800" height="270">
+							<img class="brand__logo" src="/assets/img/logo.webp?v=3cc039d751" alt="Nachman Productions – נחמן הפקות" width="800" height="270">
 						<span class="brand__name">נחמן הפקות</span>
 		</a>
 
@@ -60,8 +60,8 @@
 <main id="main">
 
 	<!-- HERO -->
-	<section class="hero" style="--hero-img:url('/assets/img/hero.jpg?v=2fa2e3789f')">
-		<video class="hero__video" src="/assets/video/hero.mp4?v=73c8a424c4" poster="/assets/video/hero-poster.jpg?v=9837ee7a8b" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" disablePictureInPicture controlsList="nodownload"></video>
+	<section class="hero" style="--hero-img:url('/assets/img/hero.webp?v=def2091cc2')">
+		<video class="hero__video" src="/assets/video/hero.mp4?v=73c8a424c4" poster="/assets/video/hero-poster.webp?v=aa04f020b5" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" disablePictureInPicture controlsList="nodownload"></video>
 		<div class="hero__embers" aria-hidden="true"></div>
 		<div class="container hero__inner">
 			<p class="eyebrow">נחמן הפקות · Nachman Productions</p>
@@ -91,6 +91,9 @@
 			<div><strong data-count="4" data-suffix="K">4K</strong><span>איכות אולטרה HD</span></div>
 		</div>
 	</div>
+
+	<!-- TOOLS MARQUEE -->
+	<div class="marquee" role="region" aria-label="הכלים שנחמן עובד איתם"><div class="marquee__track"><div class="marquee__group"><span class="marquee__label">עובדים עם:</span><span class="marquee__item">CapCut</span><span class="marquee__item">Filmora</span><span class="marquee__item">Canva</span><span class="marquee__item">Clipchamp</span><span class="marquee__item">Google Vids</span><span class="marquee__item">AI</span><span class="marquee__item">4K</span><span class="marquee__item">CapCut</span><span class="marquee__item">Filmora</span><span class="marquee__item">Canva</span><span class="marquee__item">Clipchamp</span><span class="marquee__item">Google Vids</span><span class="marquee__item">AI</span><span class="marquee__item">4K</span></div><div class="marquee__group" aria-hidden="true"><span class="marquee__label">עובדים עם:</span><span class="marquee__item">CapCut</span><span class="marquee__item">Filmora</span><span class="marquee__item">Canva</span><span class="marquee__item">Clipchamp</span><span class="marquee__item">Google Vids</span><span class="marquee__item">AI</span><span class="marquee__item">4K</span><span class="marquee__item">CapCut</span><span class="marquee__item">Filmora</span><span class="marquee__item">Canva</span><span class="marquee__item">Clipchamp</span><span class="marquee__item">Google Vids</span><span class="marquee__item">AI</span><span class="marquee__item">4K</span></div></div></div>
 
 	<!-- SERVICES -->
 	<section class="section" id="services">
@@ -149,7 +152,7 @@
 	<section class="section section--dark" id="about">
 		<div class="container about">
 			<div class="about__media reveal">
-								<img class="about__photo" src="/assets/img/nachman.jpg?v=bd893dfb70" alt="נחמן פומברג" width="588" height="1043" loading="lazy">
+								<img decoding="async" class="about__photo" src="/assets/img/nachman.webp?v=61420a0840" alt="נחמן פומברג" width="588" height="1043" loading="lazy">
 				<span class="about__tag">Nachman Productions</span>
 			</div>
 			<div class="about__body">
@@ -286,6 +289,20 @@
 					</article>
 							</div>
 			<p class="plans__note">🔥 המחירים הכי זולים בשוק 🔥</p>
+			<div class="smartcalc reveal" data-packs='[[1, 20, "סרטון בודד"], [10, 180, "חבילת 10 סרטונים"], [20, 350, "חבילת 20 סרטונים"]]'>
+				<div>
+					<h3 class="smartcalc__title">🧮 מחשבון חכם</h3>
+					<p class="smartcalc__q">כמה סרטונים אתם צריכים? נמצא לכם את השילוב הכי משתלם.</p>
+					<div class="smartcalc__controls">
+						<input class="smartcalc__input" type="number" min="1" max="60" value="5" inputmode="numeric" aria-label="מספר סרטונים">
+						<input class="smartcalc__range" type="range" min="1" max="40" value="5" aria-label="מספר סרטונים">
+					</div>
+				</div>
+				<div>
+					<div class="smartcalc__result" aria-live="polite"></div>
+					<a class="btn btn--fire btn--block smartcalc__cta" href="#contact">אני רוצה את זה</a>
+				</div>
+			</div>
 		</div>
 	</section>
 
@@ -447,7 +464,7 @@
 <footer class="site-footer">
 	<div class="container site-footer__inner">
 		<div class="site-footer__brand">
-			<img src="/assets/img/logo.jpg?v=b65fec793e" alt="נחמן הפקות" width="800" height="270" loading="lazy">
+			<img src="/assets/img/logo.webp?v=3cc039d751" alt="נחמן הפקות" width="800" height="270" loading="lazy">
 			<p>עריכת סרטים לכל מטרה, עד חצי שעה, במחיר הכי זול שיש.</p>
 		</div>
 
@@ -477,5 +494,6 @@
 <script src="/assets/js/counters.js?v=0806bf4ed0" defer></script>
 <a class="wa-float" href="https://katzr.net/a60665" target="_blank" rel="noopener" aria-label="שלחו לנו הודעה בוואצאפ"><svg class="wa-icon" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="#25D366"/><path fill="#fff" d="M24 10.5a13.4 13.4 0 0 0-11.5 20.3L10.6 37.5l6.9-1.8A13.4 13.4 0 1 0 24 10.5zm0 24.5c-2 0-4-.5-5.7-1.6l-.4-.2-4.1 1.1 1.1-4-.3-.4A11.1 11.1 0 1 1 24 35zm6.1-8.3c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2l-1 1.3c-.2.2-.4.3-.7.1a9.1 9.1 0 0 1-4.5-3.9c-.3-.6.3-.5 1-1.8.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.5-.6-.8-.6h-.6a1.2 1.2 0 0 0-.9.4 3.8 3.8 0 0 0-1.2 2.8 6.6 6.6 0 0 0 1.4 3.5 15.1 15.1 0 0 0 5.8 5.1c2.2.9 3 1 4.1.8a3.5 3.5 0 0 0 2.3-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4z"/></svg><span class="wa-float__tip">שאלה? כתבו לנו בוואצאפ</span></a>
 <script src="/assets/js/ui.js?v=95f98fa4dd" defer></script>
+<script src="/assets/js/more.js?v=d3dcefc640" defer></script>
 </body>
 </html>

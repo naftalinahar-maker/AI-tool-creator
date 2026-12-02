@@ -36,7 +36,7 @@ def main(site, media):
     cards = []
     for v in videos:
         shutil.copy2(v, dest / v.name)
-        poster = v.with_suffix(".jpg")
+        poster = v.with_suffix(".webp") if v.with_suffix(".webp").is_file() else v.with_suffix(".jpg")
         poster_attr = ""
         if poster.is_file():
             shutil.copy2(poster, dest / poster.name)

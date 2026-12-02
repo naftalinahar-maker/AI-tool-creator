@@ -47,8 +47,8 @@ $np_faq = array(
 <main id="main">
 
 	<!-- HERO -->
-	<section class="hero" style="--hero-img:url('<?php echo np_img( 'hero.jpg' ); ?>')">
-		<video class="hero__video" src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero.mp4' ); ?>" poster="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero-poster.jpg' ); ?>" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" disablePictureInPicture controlsList="nodownload"></video>
+	<section class="hero" style="--hero-img:url('<?php echo np_img( 'hero.webp' ); ?>')">
+		<video class="hero__video" src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero.mp4' ); ?>" poster="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero-poster.webp' ); ?>" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" disablePictureInPicture controlsList="nodownload"></video>
 		<div class="hero__embers" aria-hidden="true"></div>
 		<div class="container hero__inner">
 			<p class="eyebrow">נחמן הפקות · Nachman Productions</p>
@@ -79,6 +79,9 @@ $np_faq = array(
 		</div>
 	</div>
 
+	<!-- TOOLS MARQUEE -->
+	<div class="marquee" role="region" aria-label="הכלים שנחמן עובד איתם"><div class="marquee__track"><div class="marquee__group"><span class="marquee__label">עובדים עם:</span><span class="marquee__item">CapCut</span><span class="marquee__item">Filmora</span><span class="marquee__item">Canva</span><span class="marquee__item">Clipchamp</span><span class="marquee__item">Google Vids</span><span class="marquee__item">AI</span><span class="marquee__item">4K</span><span class="marquee__item">CapCut</span><span class="marquee__item">Filmora</span><span class="marquee__item">Canva</span><span class="marquee__item">Clipchamp</span><span class="marquee__item">Google Vids</span><span class="marquee__item">AI</span><span class="marquee__item">4K</span></div><div class="marquee__group" aria-hidden="true"><span class="marquee__label">עובדים עם:</span><span class="marquee__item">CapCut</span><span class="marquee__item">Filmora</span><span class="marquee__item">Canva</span><span class="marquee__item">Clipchamp</span><span class="marquee__item">Google Vids</span><span class="marquee__item">AI</span><span class="marquee__item">4K</span><span class="marquee__item">CapCut</span><span class="marquee__item">Filmora</span><span class="marquee__item">Canva</span><span class="marquee__item">Clipchamp</span><span class="marquee__item">Google Vids</span><span class="marquee__item">AI</span><span class="marquee__item">4K</span></div></div></div>
+
 	<!-- SERVICES -->
 	<section class="section" id="services">
 		<div class="container">
@@ -103,7 +106,7 @@ $np_faq = array(
 	<section class="section section--dark" id="about">
 		<div class="container about">
 			<div class="about__media reveal">
-				<?php $np_photo = np_opt( 'np_about_photo' ) ? np_opt( 'np_about_photo' ) : get_template_directory_uri() . '/assets/img/nachman.jpg?v=4'; ?>
+				<?php $np_photo = np_opt( 'np_about_photo' ) ? np_opt( 'np_about_photo' ) : get_template_directory_uri() . '/assets/img/nachman.webp?v=5'; ?>
 				<img class="about__photo" src="<?php echo esc_url( $np_photo ); ?>" alt="נחמן פומברג" width="588" height="1043" loading="lazy">
 				<span class="about__tag">Nachman Productions</span>
 			</div>
@@ -211,6 +214,20 @@ $np_faq = array(
 				<?php endforeach; ?>
 			</div>
 			<p class="plans__note">🔥 המחירים הכי זולים בשוק 🔥</p>
+			<div class="smartcalc reveal" data-packs="<?php echo esc_attr( wp_json_encode( array_values( array_map( function ( $p ) { return array( (int) $p[1], (float) $p[2], $p[0] ); }, np_packages() ) ) ) ); ?>">
+				<div>
+					<h3 class="smartcalc__title">🧮 מחשבון חכם</h3>
+					<p class="smartcalc__q">כמה סרטונים אתם צריכים? נמצא לכם את השילוב הכי משתלם.</p>
+					<div class="smartcalc__controls">
+						<input class="smartcalc__input" type="number" min="1" max="60" value="5" inputmode="numeric" aria-label="מספר סרטונים">
+						<input class="smartcalc__range" type="range" min="1" max="40" value="5" aria-label="מספר סרטונים">
+					</div>
+				</div>
+				<div>
+					<div class="smartcalc__result" aria-live="polite"></div>
+					<a class="btn btn--fire btn--block smartcalc__cta" href="#contact">אני רוצה את זה</a>
+				</div>
+			</div>
 		</div>
 	</section>
 

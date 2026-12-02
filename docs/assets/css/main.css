@@ -635,3 +635,81 @@ html, body, .site-header::before, .card, .plan, .step, .tool, .faq__item, .form,
 	.wa-float::after { animation: none; }
 	.js .hero__inner > * { animation: none; }
 }
+
+/* ==========================================================
+   Smart calculator · step form · tools marquee ·
+   cursor glow · scroll progress · back to top
+   ========================================================== */
+
+/* ---------- Smart calculator ---------- */
+.smartcalc {
+	max-width: 760px; margin: 40px auto 0; padding: 28px; border-radius: 24px;
+	background: var(--bg-3); border: 1px solid rgba(255, 138, 31, .4); box-shadow: var(--shadow);
+	display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center;
+}
+@media (max-width: 700px) { .smartcalc { grid-template-columns: 1fr; padding: 22px; gap: 18px; } }
+.smartcalc__title { font-size: 24px; margin: 0 0 6px; }
+.smartcalc__q { color: var(--muted); margin: 0 0 14px; }
+.smartcalc__controls { display: flex; align-items: center; gap: 14px; }
+.smartcalc__input {
+	width: 92px; padding: 10px 12px; text-align: center; font: 900 26px var(--body); color: var(--text);
+	background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+}
+.smartcalc__input:focus { outline: none; border-color: var(--fire-2); box-shadow: 0 0 0 3px rgba(255, 138, 31, .2); }
+.smartcalc__range { flex: 1; accent-color: var(--fire-2); direction: rtl; }
+.smartcalc__result { text-align: center; padding: 18px; border-radius: 18px; background: rgba(255, 138, 31, .07); border: 1px dashed rgba(255, 138, 31, .45); }
+.smartcalc__label { color: var(--muted); }
+.smartcalc__best b { color: var(--text); }
+.smartcalc__price { font: 900 52px/1.1 var(--body); margin: 6px 0; background: var(--fire); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.smartcalc__meta { color: var(--muted); font-size: 15px; }
+.smartcalc__save { color: #7df0a8; font-weight: 700; }
+html[data-theme="light"] .smartcalc__save { color: #15803d; }
+.smartcalc__tip { margin: 12px 0 0; font-size: 15px; font-weight: 700; color: var(--fire-1); }
+html[data-theme="light"] .smartcalc__tip { color: #b45309; }
+.smartcalc__cta { margin-top: 14px; }
+
+/* ---------- Step-by-step form ---------- */
+.fsteps__bar { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.fsteps__bar span { display: block; height: 100%; width: 33%; background: var(--fire); border-radius: 6px; transition: width .35s ease; }
+.fsteps__label { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.fstep { display: grid; gap: 14px; }
+.fstep[hidden] { display: none; }
+.fstep__title { margin: 0; font: 700 20px/1.3 var(--body); color: var(--text); }
+.fstep__nav { display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+.fstep__nav .btn { flex: 1 1 140px; }
+.fstep__nav .fstep__back { flex: 0 0 auto; }
+.fstep:not([hidden]) { animation: np-rise .35s ease both; }
+
+/* ---------- Tools marquee ---------- */
+.marquee { overflow: hidden; border-bottom: 1px solid var(--line); background: var(--bg); padding: 18px 0; direction: ltr;
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marquee__track { display: flex; width: max-content; animation: marquee 28s linear infinite; }
+.marquee:hover .marquee__track { animation-play-state: paused; }
+.marquee__group { display: flex; align-items: center; gap: 18px; padding-right: 18px; }
+.marquee__item { display: inline-flex; align-items: center; gap: 10px; padding: 10px 22px; border-radius: 999px; white-space: nowrap;
+	border: 1px solid var(--line); background: var(--bg-3); font: 700 18px/1 var(--head); color: var(--text); }
+.marquee__item::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--fire); box-shadow: 0 0 10px rgba(255, 138, 31, .7); }
+.marquee__label { font: 700 15px/1 var(--body); color: var(--fire-2); direction: rtl; white-space: nowrap; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee__track { animation: none; } }
+
+/* ---------- Cursor glow ---------- */
+.cursor-ring { position: fixed; left: 0; top: 0; z-index: 9998; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+	border: 2px solid rgba(255, 138, 31, .75); pointer-events: none; opacity: 0;
+	transition: opacity .2s, width .2s, height .2s, margin .2s, background-color .2s; }
+.cursor-ring.is-on { opacity: 1; }
+.cursor-ring.is-hot { width: 54px; height: 54px; margin: -27px 0 0 -27px; background: rgba(255, 138, 31, .12); }
+
+/* ---------- Scroll progress bar ---------- */
+.scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; background: var(--fire);
+	transform: scaleX(0); transform-origin: right center; pointer-events: none; }
+.admin-bar .scroll-progress { top: 32px; }
+
+/* ---------- Back to top ---------- */
+.to-top { position: fixed; right: 20px; bottom: 20px; z-index: 60; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255, 138, 31, .5);
+	background: var(--bg-3); color: var(--fire-2); display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow);
+	opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .25s, transform .25s; }
+.to-top.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { background: var(--fire); color: #1a0a02; }
+.to-top svg { width: 22px; height: 22px; }
+@media (max-width: 560px) { .to-top { right: 14px; bottom: 14px; width: 44px; height: 44px; } }

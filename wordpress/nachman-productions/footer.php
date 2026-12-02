@@ -17,7 +17,7 @@ $np_socials = array_filter(
 <footer class="site-footer">
 	<div class="container site-footer__inner">
 		<div class="site-footer__brand">
-			<img src="<?php echo np_img( 'logo.jpg' ); ?>" alt="נחמן הפקות" width="800" height="270" loading="lazy">
+			<img src="<?php echo np_img( 'logo.webp' ); ?>" alt="נחמן הפקות" width="800" height="270" loading="lazy">
 			<p>עריכת סרטים לכל מטרה, עד חצי שעה, במחיר הכי זול שיש.</p>
 		</div>
 

@@ -40,7 +40,7 @@
 			<?php if ( has_custom_logo() ) : ?>
 				<?php echo wp_get_attachment_image( get_theme_mod( 'custom_logo' ), 'medium', false, array( 'class' => 'brand__logo', 'alt' => 'נחמן הפקות' ) ); ?>
 			<?php else : ?>
-				<img class="brand__logo" src="<?php echo np_img( 'logo.jpg' ); ?>" alt="Nachman Productions – נחמן הפקות" width="800" height="270">
+				<img class="brand__logo" src="<?php echo np_img( 'logo.webp' ); ?>" alt="Nachman Productions – נחמן הפקות" width="800" height="270">
 			<?php endif; ?>
 			<span class="brand__name">נחמן הפקות</span>
 		</a>
