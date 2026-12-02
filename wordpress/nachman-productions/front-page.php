@@ -48,6 +48,7 @@ $np_faq = array(
 
 	<!-- HERO -->
 	<section class="hero" style="--hero-img:url('<?php echo np_img( 'hero.jpg' ); ?>')">
+		<video class="hero__video" src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero.mp4' ); ?>" poster="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero-poster.jpg' ); ?>" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" disablePictureInPicture controlsList="nodownload"></video>
 		<div class="hero__embers" aria-hidden="true"></div>
 		<div class="container hero__inner">
 			<p class="eyebrow">נחמן הפקות · Nachman Productions</p>
@@ -71,10 +72,10 @@ $np_faq = array(
 	<div class="strip">
 		<div class="container strip__inner">
 			<div><strong>כל</strong><span>סוגי הסרטים</span></div>
-			<div><strong>עד <?php echo (int) $np_max; ?></strong><span>דקות לסרט</span></div>
+			<div><strong data-count="<?php echo (int) $np_max; ?>" data-prefix="עד ">עד <?php echo (int) $np_max; ?></strong><span>דקות לסרט</span></div>
 			<div><strong>AI</strong><span>עריכה משולבת בינה מלאכותית</span></div>
 			<div><strong><?php echo np_money_html( $np_price ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></strong><span>לסרטון</span></div>
-			<div><strong>4K</strong><span>איכות אולטרה HD</span></div>
+			<div><strong data-count="4" data-suffix="K">4K</strong><span>איכות אולטרה HD</span></div>
 		</div>
 	</div>
 
@@ -111,10 +112,10 @@ $np_faq = array(
 				<h2 class="section__title"><?php echo esc_html( np_opt( 'np_about_title' ) ); ?></h2>
 				<div class="about__text"><?php echo wp_kses_post( wpautop( np_opt( 'np_about' ) ) ); ?></div>
 				<ul class="about__facts">
-					<li><strong>+300</strong><span>סרטונים ערוכים</span></li>
-					<li><strong>3</strong><span>שנות ניסיון</span></li>
-					<li><strong>5</strong><span>כלי עריכה</span></li>
-					<li><strong>4K</strong><span>איכות + AI</span></li>
+					<li><strong data-count="300" data-prefix="+">+300</strong><span>סרטונים ערוכים</span></li>
+					<li><strong data-count="3">3</strong><span>שנות ניסיון</span></li>
+					<li><strong data-count="5">5</strong><span>כלי עריכה</span></li>
+					<li><strong data-count="4" data-suffix="K">4K</strong><span>איכות + AI</span></li>
 				</ul>
 				<a class="btn btn--fire" href="#contact">בואו נעבוד יחד</a>
 			</div>
