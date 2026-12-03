@@ -1,0 +1,220 @@
+/* Nachman Productions – rotating headline, flipping price cards, confetti after a sent form,
+   and an accessibility menu (text size, contrast, links, motion, readable font, statement). */
+(function () {
+	'use strict';
+	var root = document.documentElement;
+	var reduceMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+	var still = function () { return reduceMQ.matches || root.classList.contains('a11y-still'); };
+
+	// ---------- Accessibility menu ----------
+	var KEY = 'np-a11y';
+	var state = { size: 0, contrast: false, links: false, still: false, font: false };
+	try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in saved) if (k in state) state[k] = saved[k]; } catch (e) { /* ignore */ }
+	var SIZES = [1, 1.15, 1.3];
+	var applyA11y = function () {
+		root.style.setProperty('--a11y-zoom', SIZES[state.size] || 1);
+		root.classList.toggle('a11y-zoom', state.size > 0);
+		root.classList.toggle('a11y-contrast', !!state.contrast);
+		root.classList.toggle('a11y-links', !!state.links);
+		root.classList.toggle('a11y-still', !!state.still);
+		root.classList.toggle('a11y-font', !!state.font);
+		var v = document.querySelector('.hero__video');
+		if (v) { if (state.still) v.pause(); else if (!reduceMQ.matches) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+		document.querySelectorAll('[data-a11y]').forEach(function (b) {
+			var key = b.getAttribute('data-a11y');
+			if (key in state && typeof state[key] === 'boolean') b.setAttribute('aria-pressed', state[key] ? 'true' : 'false');
+		});
+		var sz = document.querySelector('.a11y__size');
+		if (sz) sz.textContent = Math.round((SIZES[state.size] || 1) * 100) + '%';
+		try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+	};
+
+	var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.2" r="2.2" fill="currentColor"/><path d="M4 8.2c2.7.8 5.3 1.2 8 1.2s5.3-.4 8-1.2M12 9.4v5m0 0l-3.6 7M12 14.4l3.6 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	var wrap = document.createElement('div');
+	wrap.className = 'a11y';
+	wrap.innerHTML =
+		'<button type="button" class="a11y__btn" aria-expanded="false" aria-controls="a11y-panel" aria-label="תפריט נגישות">' + ICON + '</button>' +
+		'<div class="a11y__panel" id="a11y-panel" role="dialog" aria-label="תפריט נגישות" hidden>' +
+			'<div class="a11y__head"><b>נגישות</b><button type="button" class="a11y__close" aria-label="סגירת תפריט הנגישות">×</button></div>' +
+			'<div class="a11y__row"><span>גודל טקסט</span><div class="a11y__stepper">' +
+				'<button type="button" data-a11y="smaller" aria-label="הקטנת טקסט">א-</button><span class="a11y__size" aria-live="polite">100%</span>' +
+				'<button type="button" data-a11y="bigger" aria-label="הגדלת טקסט">א+</button></div></div>' +
+			'<button type="button" class="a11y__opt" data-a11y="contrast" aria-pressed="false">ניגודיות גבוהה</button>' +
+			'<button type="button" class="a11y__opt" data-a11y="links" aria-pressed="false">הדגשת קישורים</button>' +
+			'<button type="button" class="a11y__opt" data-a11y="still" aria-pressed="false">עצירת אנימציות</button>' +
+			'<button type="button" class="a11y__opt" data-a11y="font" aria-pressed="false">גופן קריא</button>' +
+			'<button type="button" class="a11y__reset" data-a11y="reset">איפוס הגדרות</button>' +
+			'<details class="a11y__statement"><summary>הצהרת נגישות</summary>' +
+				'<p>אנחנו בנחמן הפקות רוצים שכל אחד יוכל להשתמש באתר בנוחות. באתר יש תפריט נגישות להגדלת טקסט, ניגודיות גבוהה, הדגשת קישורים, עצירת אנימציות וגופן קריא. האתר מותאם לניווט במקלדת, לקוראי מסך ולמכשירים ניידים, ותומך בהגדרת "הפחתת תנועה" של המכשיר.</p>' +
+				'<p>אם נתקלתם בבעיית נגישות, נשמח לשמוע ולתקן: כתבו לנו דרך <a href="#contact">טופס יצירת הקשר</a> או בוואצאפ.</p>' +
+				'<p class="a11y__date">עודכן: דצמבר 2026</p>' +
+			'</details>' +
+		'</div>';
+	document.body.appendChild(wrap);
+	var abtn = wrap.querySelector('.a11y__btn');
+	var panel = wrap.querySelector('.a11y__panel');
+	var setOpen = function (o) {
+		panel.hidden = !o;
+		abtn.setAttribute('aria-expanded', o ? 'true' : 'false');
+		if (o) panel.querySelector('button').focus();
+	};
+	abtn.addEventListener('click', function () { setOpen(panel.hidden); });
+	wrap.querySelector('.a11y__close').addEventListener('click', function () { setOpen(false); abtn.focus(); });
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); abtn.focus(); } });
+	document.addEventListener('click', function (e) { if (!panel.hidden && !wrap.contains(e.target)) setOpen(false); });
+	panel.querySelector('a[href="#contact"]').addEventListener('click', function () { setOpen(false); });
+	panel.addEventListener('click', function (e) {
+		var b = e.target.closest('[data-a11y]');
+		if (!b) return;
+		var a = b.getAttribute('data-a11y');
+		if (a === 'bigger') state.size = Math.min(SIZES.length - 1, state.size + 1);
+		else if (a === 'smaller') state.size = Math.max(0, state.size - 1);
+		else if (a === 'reset') state = { size: 0, contrast: false, links: false, still: false, font: false };
+		else state[a] = !state[a];
+		applyA11y();
+	});
+	applyA11y();
+
+	// ---------- Rotating headline ----------
+	var h1 = document.querySelector('.hero__title');
+	var WORD = 'סרטים';
+	if (h1 && h1.textContent.indexOf(WORD) > -1 && !h1.querySelector('.rotator')) {
+		var full = h1.textContent.trim();
+		h1.setAttribute('aria-label', full);
+		var walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+		var node;
+		while ((node = walker.nextNode())) {
+			var at = node.nodeValue.indexOf(WORD);
+			if (at === -1) continue;
+			var after = node.splitText(at);
+			after.nodeValue = after.nodeValue.slice(WORD.length);
+			var span = document.createElement('span');
+			span.className = 'rotator';
+			span.setAttribute('aria-hidden', 'true');
+			span.textContent = WORD;
+			after.parentNode.insertBefore(span, after);
+			break;
+		}
+		var rot = h1.querySelector('.rotator');
+		var words = [WORD, 'חתונות', 'רילס', 'סרטוני עסקים', 'בר מצווה', 'סרטוני יוטיוב'];
+		var wi = 0;
+		var typeTo = function (target, done) {
+			var cur = rot.textContent;
+			var del = function () {
+				if (cur.length) { cur = cur.slice(0, -1); rot.textContent = cur; setTimeout(del, 45); }
+				else add(0);
+			};
+			var add = function (i) {
+				if (i <= target.length) { rot.textContent = target.slice(0, i); setTimeout(function () { add(i + 1); }, 85); }
+				else done();
+			};
+			del();
+		};
+		var cycle = function () {
+			if (still() || document.hidden) { setTimeout(cycle, 2600); return; }
+			wi = (wi + 1) % words.length;
+			typeTo(words[wi], function () { setTimeout(cycle, 2200); });
+		};
+		if (!reduceMQ.matches) { rot.classList.add('is-typing'); setTimeout(cycle, 2600); }
+	}
+
+	// ---------- Flipping price cards ----------
+	var FIT = [
+		'מתאים לסרט אחד – אירוע, מתנה או רילס בודד.',
+		'מתאים למי שמעלה תוכן לרשתות באופן קבוע.',
+		'הכי משתלם לעסקים ויוצרים שצריכים הרבה תוכן.'
+	];
+	var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+	document.querySelectorAll('.plan').forEach(function (plan, i) {
+		if (plan.querySelector('.plan__inner')) return;
+		var list = plan.querySelector('.plan__list');
+		var name = plan.querySelector('.plan__name');
+		if (!list || !name) return;
+		var badge = plan.querySelector('.plan__badge');
+		var inner = document.createElement('div');
+		inner.className = 'plan__inner';
+		var front = document.createElement('div');
+		front.className = 'plan__face plan__front';
+		var back = document.createElement('div');
+		back.className = 'plan__face plan__back';
+		Array.prototype.slice.call(plan.childNodes).forEach(function (n) { if (n !== badge) front.appendChild(n); });
+		back.innerHTML = '<h3 class="plan__name">' + name.textContent + '</h3><p class="plan__fit">' + (FIT[i] || '') + '</p>';
+		back.appendChild(list);
+		var cta = front.querySelector('.btn');
+		var more = document.createElement('button');
+		more.type = 'button';
+		more.className = 'plan__flip';
+		more.textContent = 'מה כלול? ↻';
+		front.insertBefore(more, cta);
+		var backBtn = document.createElement('button');
+		backBtn.type = 'button';
+		backBtn.className = 'plan__flip';
+		backBtn.textContent = '↻ חזרה למחיר';
+		back.appendChild(backBtn);
+		// The back gets its own order button; it hands off to the front one (which carries the package hooks).
+		if (cta) {
+			var cta2 = cta.cloneNode(true);
+			cta2.removeAttribute('data-package');
+			cta2.addEventListener('click', function (e) {
+				e.preventDefault();
+				flip(false);
+				setTimeout(function () { cta.click(); }, 0);
+			});
+			back.insertBefore(cta2, backBtn);
+		}
+		inner.appendChild(front); inner.appendChild(back);
+		plan.appendChild(inner);
+		plan.classList.add('plan--flip');
+		var flip = function (on) {
+			plan.classList.toggle('is-flipped', on);
+			if ('inert' in front) { front.inert = on; back.inert = !on; }
+			else { front.setAttribute('aria-hidden', on ? 'true' : 'false'); back.setAttribute('aria-hidden', on ? 'false' : 'true'); }
+		};
+		flip(false);
+		more.addEventListener('click', function () { flip(true); backBtn.focus({ preventScroll: true }); });
+		backBtn.addEventListener('click', function () { flip(false); more.focus({ preventScroll: true }); });
+		if (canHover) {
+			plan.addEventListener('mouseenter', function () { flip(true); });
+			plan.addEventListener('mouseleave', function () { flip(false); });
+		}
+	});
+
+	// ---------- Confetti when the form is sent ----------
+	var confetti = function () {
+		if (still()) return;
+		var c = document.createElement('canvas');
+		c.className = 'confetti';
+		c.setAttribute('aria-hidden', 'true');
+		document.body.appendChild(c);
+		var ctx = c.getContext('2d');
+		var dpr = Math.min(2, window.devicePixelRatio || 1);
+		var W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr;
+		var colors = ['#ffcf5a', '#ff8a1f', '#e2410f', '#ffffff', '#25d366'];
+		var parts = [];
+		for (var i = 0; i < 160; i++) {
+			parts.push({
+				x: W / 2 + (Math.random() - .5) * W * .3, y: H * .55,
+				vx: (Math.random() - .5) * 18 * dpr, vy: (-Math.random() * 18 - 8) * dpr,
+				s: (Math.random() * 7 + 5) * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .3,
+				c: colors[i % colors.length]
+			});
+		}
+		var start = performance.now();
+		(function frame(t) {
+			var age = t - start;
+			ctx.clearRect(0, 0, W, H);
+			ctx.globalAlpha = Math.max(0, 1 - Math.max(0, age - 1800) / 900);
+			parts.forEach(function (p) {
+				p.vy += .45 * dpr; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+				ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+				ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+			});
+			if (age < 2700) requestAnimationFrame(frame); else c.remove();
+		})(start);
+	};
+	var ok = document.querySelector('#form-ok, .form__msg--ok');
+	if (ok) {
+		if (!ok.hidden) setTimeout(confetti, 300); // WordPress: shown after the redirect
+		new MutationObserver(function () { if (!ok.hidden) confetti(); }).observe(ok, { attributes: true, attributeFilter: ['hidden'] });
+	}
+})();
