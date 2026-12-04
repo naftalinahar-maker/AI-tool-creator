@@ -1,0 +1,62 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<title>פלאייר – נחמן הפקות</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&family=Secular+One&display=swap">
+<style>
+	@page { size: A5; margin: 0; }
+	* { box-sizing: border-box; }
+	html, body { margin: 0; background: #0b0807; }
+	body { font-family: Heebo, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+	.flyer { width: 148mm; height: 210mm; position: relative; overflow: hidden; color: #f4ede6; background: #0b0807; display: flex; flex-direction: column; }
+	.top { position: relative; height: 74mm; background: url(hero.webp) center 35% / cover no-repeat; }
+	.top::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #0b0807 0%, rgba(11, 8, 7, .15) 55%, rgba(11, 8, 7, 0) 100%); }
+	.body { position: relative; flex: 1; padding: 0 11mm 9mm; margin-top: -6mm; display: flex; flex-direction: column; }
+	h1 { margin: 0; font: 400 25pt/1.1 "Secular One", Heebo; }
+	.fire { color: #ff8a1f; }
+	.lead { margin: 3mm 0 0; font-size: 11pt; line-height: 1.45; color: #d9cfc6; }
+	.chips { display: flex; flex-wrap: wrap; gap: 2mm; margin: 4.5mm 0 0; padding: 0; list-style: none; }
+	.chips li { padding: 1.6mm 3.4mm; border-radius: 99px; border: .3mm solid rgba(255, 138, 31, .55); font: 700 9pt/1 Heebo; background: rgba(255, 138, 31, .08); }
+	.prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 6mm 0 0; }
+	.p { text-align: center; padding: 3.5mm 2mm; border-radius: 3mm; border: .3mm solid rgba(255, 170, 90, .25); background: #1d1410; }
+	.p.best { border-color: #ff8a1f; background: #2a1a0f; }
+	.p b { display: block; font: 900 20pt/1 Heebo; color: #ff8a1f; }
+	.p span { display: block; margin-top: 1.3mm; font-size: 8.6pt; color: #d9cfc6; }
+	.cheap { margin: 4mm 0 0; text-align: center; font: 400 13pt/1 "Secular One", Heebo; color: #ffcf5a; }
+	.bottom { margin-top: auto; display: grid; grid-template-columns: 1fr 34mm; gap: 6mm; align-items: center; padding-top: 5mm; border-top: .3mm solid rgba(255, 170, 90, .25); }
+	.bottom h2 { margin: 0; font: 400 15pt/1.15 "Secular One", Heebo; }
+	.bottom p { margin: 1.6mm 0 0; font-size: 9.5pt; color: #d9cfc6; }
+	.bottom .phone { margin-top: 2.5mm; font: 900 14pt/1 Heebo; direction: ltr; text-align: right; color: #fff; }
+	.qr { background: #fff; border-radius: 2.4mm; padding: 2mm; }
+	.qr img { display: block; width: 100%; }
+	.qr span { display: block; text-align: center; font: 700 7.5pt/1.2 Heebo; color: #0b0807; margin-top: 1mm; }
+</style>
+</head>
+<body>
+	<section class="flyer">
+		<div class="top" role="img" aria-label="הלוגו של נחמן הפקות"></div>
+		<div class="body">
+			<h1>עריכת סרטים <span class="fire">במחיר שלא תאמינו</span></h1>
+			<p class="lead">שולחים חומרים מהטלפון – ומקבלים סרט ערוך ומוכן. כל סוגי הסרטים, עד חצי שעה, בעריכה משולבת AI ובאיכות עד 4K.</p>
+			<ul class="chips">
+				<li>🎉 אירועים ושמחות</li><li>📱 רילס וטיקטוק</li><li>▶️ יוטיוב</li><li>💼 סרטוני תדמית</li><li>🖼️ מצגות תמונות</li>
+			</ul>
+			<div class="prices">
+				<div class="p"><b>₪20</b><span>סרטון בודד</span></div>
+				<div class="p"><b>₪180</b><span>10 סרטונים</span></div>
+				<div class="p best"><b>₪350</b><span>20 סרטונים</span></div>
+			</div>
+			<p class="cheap">🔥 המחירים הכי זולים בשוק 🔥</p>
+			<div class="bottom">
+				<div>
+					<h2>נחמן <span class="fire">הפקות</span></h2>
+					<p>סרקו את הקוד להזמנה, לסרטונים לדוגמה ולמחשבון מחיר.</p>
+					<div class="phone">📞 058-448-8148</div>
+				</div>
+				<div class="qr"><img src="qr.svg" alt="QR לאתר"><span>סרקו לאתר</span></div>
+			</div>
+		</div>
+	</section>
+</body>
+</html>

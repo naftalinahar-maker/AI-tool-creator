@@ -218,3 +218,69 @@
 		new MutationObserver(function () { if (!ok.hidden) confetti(); }).observe(ok, { attributes: true, attributeFilter: ['hidden'] });
 	}
 })();
+
+/* ---------- Secret dragon (5 quick clicks on the logo) + install as an app ---------- */
+(function () {
+	'use strict';
+	var toast = function (text) {
+		var t = document.createElement('div');
+		t.className = 'np-toast';
+		t.setAttribute('role', 'status');
+		t.textContent = text;
+		document.body.appendChild(t);
+		requestAnimationFrame(function () { t.classList.add('is-on'); });
+		setTimeout(function () { t.classList.remove('is-on'); setTimeout(function () { t.remove(); }, 400); }, 3200);
+	};
+	var root = document.documentElement;
+	var still = function () {
+		return (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || root.classList.contains('a11y-still');
+	};
+	var dragon = function () {
+		toast('🔥 מצאתם את הדרקון הסודי של נחמן הפקות!');
+		if (still()) return;
+		var d = document.createElement('div');
+		d.className = 'egg-dragon';
+		d.setAttribute('aria-hidden', 'true');
+		d.innerHTML = '<span class="egg-dragon__fire">🔥</span><span class="egg-dragon__body">🐉</span>';
+		document.body.appendChild(d);
+		setTimeout(function () { d.remove(); }, 3600);
+	};
+	var brand = document.querySelector('.brand');
+	if (brand && document.querySelector('.hero')) {
+		var clicks = [];
+		brand.addEventListener('click', function (e) {
+			e.preventDefault(); // on the home page the logo scrolls to the top instead of reloading
+			window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
+			var now = Date.now();
+			clicks = clicks.filter(function (t) { return now - t < 2500; });
+			clicks.push(now);
+			if (clicks.length >= 5) { clicks = []; dragon(); }
+		});
+	}
+	// Install as an app (only where the site ships a web app manifest).
+	if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]') && location.protocol === 'https:') {
+		window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+	}
+	var deferred = null;
+	window.addEventListener('beforeinstallprompt', function (e) {
+		e.preventDefault();
+		deferred = e;
+		var bottom = document.querySelector('.site-footer__bottom');
+		if (!bottom || bottom.querySelector('.install-btn')) return;
+		var b = document.createElement('button');
+		b.type = 'button';
+		b.className = 'install-btn';
+		b.textContent = '📲 התקינו את האתר כאפליקציה';
+		b.addEventListener('click', function () {
+			if (!deferred) return;
+			deferred.prompt();
+			deferred.userChoice.then(function () { deferred = null; b.remove(); });
+		});
+		bottom.insertBefore(b, bottom.lastElementChild);
+	});
+	window.addEventListener('appinstalled', function () {
+		var b = document.querySelector('.install-btn');
+		if (b) b.remove();
+		toast('✅ האתר הותקן כאפליקציה!');
+	});
+})();
