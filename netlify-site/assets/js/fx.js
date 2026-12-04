@@ -219,7 +219,7 @@
 	}
 })();
 
-/* ---------- Secret dragon (5 quick clicks on the logo) + install as an app ---------- */
+/* ---------- Dragon on a logo click + install as an app ---------- */
 (function () {
 	'use strict';
 	var toast = function (text) {
@@ -236,7 +236,6 @@
 		return (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || root.classList.contains('a11y-still');
 	};
 	var dragon = function () {
-		toast('🔥 מצאתם את הדרקון הסודי של נחמן הפקות!');
 		if (still()) return;
 		var d = document.createElement('div');
 		d.className = 'egg-dragon';
@@ -247,14 +246,10 @@
 	};
 	var brand = document.querySelector('.brand');
 	if (brand && document.querySelector('.hero')) {
-		var clicks = [];
 		brand.addEventListener('click', function (e) {
 			e.preventDefault(); // on the home page the logo scrolls to the top instead of reloading
 			window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
-			var now = Date.now();
-			clicks = clicks.filter(function (t) { return now - t < 5000; });
-			clicks.push(now);
-			if (clicks.length >= 5) { clicks = []; dragon(); }
+			if (!document.querySelector('.egg-dragon')) dragon();
 		});
 	}
 	// Install as an app (only where the site ships a web app manifest).
