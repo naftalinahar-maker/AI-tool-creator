@@ -252,7 +252,7 @@
 			e.preventDefault(); // on the home page the logo scrolls to the top instead of reloading
 			window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
 			var now = Date.now();
-			clicks = clicks.filter(function (t) { return now - t < 2500; });
+			clicks = clicks.filter(function (t) { return now - t < 5000; });
 			clicks.push(now);
 			if (clicks.length >= 5) { clicks = []; dragon(); }
 		});
