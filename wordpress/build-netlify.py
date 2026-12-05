@@ -38,6 +38,7 @@ def main(src, base, out):
         r'<meta property="og:[^>]*>',
         r'<meta name="twitter:[^>]*>',
         r'<script type="application/ld\+json">.*?</script>',
+        r'<meta name="google-site-verification"[^>]*>',
         r'<meta name="viewport"[^>]*>',
         r'<meta name="theme-color"[^>]*>',
         r'<meta name="description"[^>]*>',
