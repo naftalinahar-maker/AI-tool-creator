@@ -1,0 +1,17 @@
+name: Tell search engines about the site
+on:
+  push:
+    branches: [claude/modest-einstein-8s3t69]
+    paths: ['docs/**']
+  workflow_dispatch:
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for GitHub Pages to publish
+        run: sleep 150
+      - name: Send pages to IndexNow (Bing, Yandex and others)
+        run: |
+          curl -sS -o /dev/null -w "IndexNow HTTP %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            -d '{"host":"naftalinahar-maker.github.io","key":"84914c5ebe362b104c3fb113a7dc6226","keyLocation":"https://naftalinahar-maker.github.io/AI-tool-creator/84914c5ebe362b104c3fb113a7dc6226.txt","urlList":["https://naftalinahar-maker.github.io/AI-tool-creator/","https://naftalinahar-maker.github.io/AI-tool-creator/tips.html","https://naftalinahar-maker.github.io/AI-tool-creator/legal.html"]}'
