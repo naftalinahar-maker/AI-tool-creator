@@ -185,7 +185,7 @@ def main(site):
 		home = home.replace('\t<link rel="apple-touch-icon"', f'\t<link rel="manifest" href="{pre}manifest.webmanifest">\n\t<link rel="apple-touch-icon"', 1)
 	if 'class="splash"' not in home:
 		logo = re.search(r'src="([^"]*logo\.webp[^"]*)"', home).group(1)
-		splash = f'<div class="splash" aria-hidden="true"><div class="splash__glow"></div><img class="splash__logo" src="{logo}" alt="" width="480" height="162"></div>\n'
+		splash = f'<div class="splash" aria-hidden="true"><div class="splash__glow"></div><div class="splash__inner"><img class="splash__logo" src="{logo}" alt="" width="480" height="162"><div class="splash__bar"></div><div class="splash__pct"></div></div></div>\n'
 		home = re.sub(r"(<body[^>]*>\n)", lambda m: m.group(1) + splash, home, count=1)
 	if "site-footer__links" not in home:
 		home = home.replace('<a href="#top">חזרה למעלה ↑</a>',

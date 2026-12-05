@@ -33,7 +33,7 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<?php if ( is_front_page() ) : ?><div class="splash" aria-hidden="true"><div class="splash__glow"></div><img class="splash__logo" src="<?php echo np_img( 'logo.webp' ); ?>" alt="" width="480" height="162"></div><?php endif; ?>
+<?php if ( is_front_page() ) : ?><div class="splash" aria-hidden="true"><div class="splash__glow"></div><div class="splash__inner"><img class="splash__logo" src="<?php echo np_img( 'logo.webp' ); ?>" alt="" width="480" height="162"><div class="splash__bar"></div><div class="splash__pct"></div></div></div><?php endif; ?>
 <a class="skip-link" href="#main">דלג לתוכן</a>
 
 <header class="site-header" id="top">

@@ -905,3 +905,22 @@ html.js:not(.no-splash) .hero__inner > :nth-child(5) { animation-delay: 1.9s; }
 }
 @keyframes egg-flap { to { transform: translateY(-10px) scale(1.04); } }
 @keyframes egg-fire { to { transform: scale(1.25); opacity: .75; } }
+
+/* ---------- Splash progress bar + percent ---------- */
+@property --np-pct { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.splash { animation-delay: 1.65s; }
+.splash__inner { position: relative; display: flex; flex-direction: column; align-items: center; }
+.splash__bar { position: relative; width: min(62vw, 280px); height: 2px; margin-top: 26px; border-radius: 2px; overflow: hidden; background: rgba(255, 138, 31, .16); }
+.splash__bar::after { content: ""; position: absolute; inset: 0; transform-origin: right center; transform: scaleX(0);
+	background: linear-gradient(90deg, #e2410f, #ff8a1f 55%, #ffcf5a); box-shadow: 0 0 10px rgba(255, 138, 31, .8);
+	animation: splash-bar 1.45s cubic-bezier(.3, .6, .4, 1) .1s forwards; }
+.splash__pct { margin-top: 14px; direction: ltr; font: 500 14px/1 Heebo, Arial, sans-serif; letter-spacing: .32em; color: rgba(255, 207, 90, .55);
+	counter-reset: np-pct var(--np-pct); animation: splash-pct 1.45s cubic-bezier(.3, .6, .4, 1) .1s forwards; }
+.splash__pct::before { content: counter(np-pct) "%"; }
+@keyframes splash-bar { to { transform: scaleX(1); } }
+@keyframes splash-pct { to { --np-pct: 100; } }
+html.js:not(.no-splash) .hero__inner > * { animation-delay: 1.75s; }
+html.js:not(.no-splash) .hero__inner > :nth-child(2) { animation-delay: 1.85s; }
+html.js:not(.no-splash) .hero__inner > :nth-child(3) { animation-delay: 1.95s; }
+html.js:not(.no-splash) .hero__inner > :nth-child(4) { animation-delay: 2.05s; }
+html.js:not(.no-splash) .hero__inner > :nth-child(5) { animation-delay: 2.15s; }
