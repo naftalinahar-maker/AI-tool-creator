@@ -304,8 +304,8 @@
 	'use strict';
 	var btn = document.querySelector('[data-np-game]');
 	if (!btn) return;
-	var bestEl = document.querySelector('.game__best b');
-	try { var b = +localStorage.getItem('np-game-best') || 0; if (bestEl && b) { bestEl.textContent = b; bestEl.parentNode.hidden = false; } } catch (e) { /* ignore */ }
+	// Scores are not kept; also clear a record saved by an earlier version of the game.
+	try { localStorage.removeItem('np-game-best'); } catch (e) { /* ignore */ }
 	btn.addEventListener('click', function () {
 		if (window.npGame) { window.npGame.open(); return; }
 		btn.disabled = true;

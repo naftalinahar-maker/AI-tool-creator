@@ -4,7 +4,6 @@
 	if (window.npGame) { window.npGame.open(); return; }
 
 	var SITE = 'https://naftalinahar-maker.github.io/AI-tool-creator/';
-	var KEY = 'np-game-best';
 	var LENGTH = 30;
 	var ITEMS = [
 		{ icon: '🐉', pts: 1, label: 'דרקון', weight: 78 },
@@ -12,8 +11,6 @@
 		{ icon: '🐞', pts: -2, label: 'באג בעריכה', weight: 12, cls: 'bug' }
 	];
 
-	var best = 0;
-	try { best = +localStorage.getItem(KEY) || 0; } catch (e) { /* ignore */ }
 
 	var el = document.createElement('div');
 	el.className = 'npg';
@@ -26,7 +23,6 @@
 			'<div class="npg__hud" aria-live="off">' +
 				'<span>נקודות: <b class="npg__score">0</b></span>' +
 				'<span>זמן: <b class="npg__time">' + LENGTH + '</b></span>' +
-				'<span>שיא: <b class="npg__best">' + best + '</b></span>' +
 			'</div>' +
 			'<div class="npg__board"></div>' +
 			'<div class="npg__screen">' +
@@ -41,7 +37,6 @@
 	var screen = el.querySelector('.npg__screen');
 	var scoreEl = el.querySelector('.npg__score');
 	var timeEl = el.querySelector('.npg__time');
-	var bestEl = el.querySelector('.npg__best');
 	var score = 0, left = 0, running = false, spawnT = 0, clockT = 0, lastFocus = null;
 
 	function pick() {
@@ -118,14 +113,9 @@
 	function end() {
 		stop();
 		board.innerHTML = '';
-		var record = score > best;
-		if (record) {
-			best = score; bestEl.textContent = best;
-			try { localStorage.setItem(KEY, String(best)); } catch (e) { /* ignore */ }
-		}
 		var share = 'הצלחתי לתפוס ' + score + ' נקודות במשחק הדרקון של נחמן הפקות 🐉 נסו לנצח אותי: ' + SITE;
 		screen.innerHTML =
-			'<h3 class="npg__title">' + (record ? 'שיא חדש! 🏆 ' : '') + score + ' נקודות</h3>' +
+			'<h3 class="npg__title">' + score + ' נקודות</h3>' +
 			'<p class="npg__text">' + verdict(score) + '</p>' +
 			'<div class="npg__actions">' +
 				'<button class="btn btn--fire npg__start" type="button">עוד סיבוב</button>' +

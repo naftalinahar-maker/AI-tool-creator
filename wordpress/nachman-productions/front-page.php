@@ -364,7 +364,6 @@ $np_faq = array(
 				<p class="section__lead">משחק של 30 שניות: כמה דרקונים תצליחו לתפוס? אתגרו חברים ונראה מי הכי מהיר.</p>
 			</header>
 			<button class="btn btn--fire" type="button" data-np-game="<?php echo esc_url( get_template_directory_uri() . '/assets/js/game.js' ); ?>">🎮 לשחק עכשיו</button>
-			<p class="game__best" hidden>השיא שלך: <b>0</b></p>
 		</div>
 	</section>
 
