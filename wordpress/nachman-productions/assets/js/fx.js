@@ -492,6 +492,8 @@
 	});
 	var DEF = { to: 'מי שמקבל/ת', msg: 'כאן תופיע ההקדשה שלכם', from: '…' };
 	function val(n) { return (form.elements[n].value || '').trim(); }
+	// Plain text only for the email (no emoji or special symbols), exactly like the regular contact form.
+	function plain(t) { return t.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\r/g, ''); }
 	function paint() {
 		card.querySelector('[data-g="to"]').textContent = val('gift_to') || DEF.to;
 		card.querySelector('[data-g="from"]').textContent = val('gift_from') || DEF.from;
@@ -507,7 +509,7 @@
 		ok.hidden = true; err.hidden = true;
 		var bad = Array.prototype.filter.call(form.querySelectorAll('[required]'), function (f) { return !f.checkValidity(); });
 		if (bad.length) { bad[0].focus(); bad[0].reportValidity && bad[0].reportValidity(); return; }
-		var msg = 'הזמנת כרטיס מתנה 🎁\nלמי: ' + val('gift_to') + '\nממי: ' + val('gift_from') +
+		var msg = 'הזמנת כרטיס מתנה\nלמי: ' + val('gift_to') + '\nממי: ' + val('gift_from') +
 			'\nמה: ' + sel.value + '\nהקדשה: ' + (val('gift_msg') || '—') + '\nמייל של המזמין: ' + val('gift_email');
 		var contact = document.querySelector('form[name="contact"][data-service]');
 		var btn = form.querySelector('button[type="submit"]');
@@ -524,7 +526,7 @@
 				service_id: contact.getAttribute('data-service'),
 				template_id: contact.getAttribute('data-template'),
 				user_id: contact.getAttribute('data-key'),
-				template_params: { name: val('gift_from'), email: val('gift_email'), film_type: '🎁 כרטיס מתנה', 'package': sel.value, message: msg }
+				template_params: { name: val('gift_from'), email: val('gift_email'), film_type: 'כרטיס מתנה', 'package': sel.value, message: plain(msg) }
 			})
 		}).then(function (r) {
 			if (r.ok) { form.reset(); paint(); ok.hidden = false; return; }
