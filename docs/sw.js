@@ -1,12 +1,35 @@
-/* Nachman Productions – service worker: lets the site install as an app and open offline.
-   Pages: network first (always fresh), fall back to the cached copy when offline.
-   Files (CSS/JS/images): served from cache, refreshed in the background.
-   Videos are never cached (too large; they stream from the network). */
-var CACHE = 'np-v3';
-var CORE = ['./', 'index.html', 'tips.html', 'legal.html', 'manifest.webmanifest', 'assets/img/logo.webp', 'assets/img/icon-192.png'];
+/* Nachman Productions – service worker: lets the site install as an app and work offline.
+   On the first visit it saves every page and every file the pages use (CSS, JS, images, fonts),
+   so the whole site opens without internet afterwards.
+   Pages: network first (always fresh), but after 4 seconds on a weak connection, or offline,
+   the saved copy is shown. Files: served from the saved copy and refreshed in the background.
+   Videos are not saved (too large); they stream when there is a connection. */
+var CACHE = 'np-v4';
+var PAGES = ['./', 'tips.html', 'legal.html'];
+var CORE = PAGES.concat(['manifest.webmanifest']);
+var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+
+function assetsOf(html) {
+	var out = [], re = /(?:src|href|poster|data-np-game|data-src)=["']((?:assets|videos)\/[^"'#]+)["']/g, m;
+	while ((m = re.exec(html))) if (!/\.(mp4|webm|mov)(\?|$)/i.test(m[1])) out.push(m[1]);
+	return out;
+}
 
 self.addEventListener('install', function (e) {
-	e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
+	e.waitUntil(caches.open(CACHE).then(function (c) {
+		return c.addAll(CORE).then(function () {
+			// Read the saved pages and save every file they use.
+			return Promise.all(PAGES.map(function (p) {
+				return c.match(p).then(function (res) { return res ? res.text() : ''; });
+			}));
+		}).then(function (htmls) {
+			var seen = {};
+			htmls.forEach(function (h) { assetsOf(h).forEach(function (u) { seen[u] = 1; }); });
+			return Promise.all(Object.keys(seen).map(function (u) {
+				return c.add(u).catch(function () { /* one missing file must not stop the rest */ });
+			}));
+		});
+	}).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -15,29 +38,44 @@ self.addEventListener('activate', function (e) {
 	}).then(function () { return self.clients.claim(); }));
 });
 
+function save(req, res) {
+	if (res && (res.ok || res.type === 'opaque')) {
+		var copy = res.clone();
+		caches.open(CACHE).then(function (c) { c.put(req, copy); });
+	}
+	return res;
+}
+
 self.addEventListener('fetch', function (e) {
 	var req = e.request;
 	if (req.method !== 'GET') return;
 	var url = new URL(req.url);
-	if (url.origin !== location.origin) return;
+	var font = FONT_HOSTS.indexOf(url.hostname) > -1;
+	if (url.origin !== location.origin && !font) return;
 	if (/\.(mp4|webm|mov)$/i.test(url.pathname) || req.headers.has('range')) return;
 
 	if (req.mode === 'navigate') {
-		e.respondWith(fetch(req).then(function (res) {
-			var copy = res.clone();
-			caches.open(CACHE).then(function (c) { c.put(req, copy); });
-			return res;
-		}).catch(function () {
-			return caches.match(req).then(function (hit) { return hit || caches.match('./'); });
+		e.respondWith(new Promise(function (resolve) {
+			var done = false;
+			var fallback = function () {
+				return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || caches.match('./'); });
+			};
+			var timer = setTimeout(function () {
+				fallback().then(function (hit) { if (hit && !done) { done = true; resolve(hit); } });
+			}, 4000);
+			fetch(req).then(function (res) {
+				save(req, res);
+				if (!done) { done = true; clearTimeout(timer); resolve(res); }
+			}).catch(function () {
+				clearTimeout(timer);
+				fallback().then(function (hit) { if (!done) { done = true; resolve(hit || Response.error()); } });
+			});
 		}));
 		return;
 	}
 
 	e.respondWith(caches.match(req).then(function (hit) {
-		var net = fetch(req).then(function (res) {
-			if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
-			return res;
-		}).catch(function () { return hit; });
+		var net = fetch(req).then(function (res) { return save(req, res); }).catch(function () { return hit; });
 		return hit || net;
 	}));
 });

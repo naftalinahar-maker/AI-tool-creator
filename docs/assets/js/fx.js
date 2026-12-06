@@ -280,20 +280,28 @@
 	});
 })();
 
-/* np-hero-lazy: the background video starts downloading only after the page has finished loading,
-   and not at all for data-saver or reduced-motion visitors (they keep the still poster). */
+/* np-hero-lazy: the background video starts downloading only after the page has finished loading
+   (reduced-motion visitors keep the still poster). If the phone blocks autoplay (e.g. battery saver),
+   it starts on the first touch instead. */
 (function () {
 	'use strict';
 	var v = document.querySelector('.hero__video[data-src]');
 	if (!v) return;
-	var c = navigator.connection;
-	if ((c && (c.saveData || /2g/.test(c.effectiveType || ''))) ||
-		(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+	if ((window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
 		document.documentElement.classList.contains('a11y-still')) return;
+	var kick = function () {
+		if (!document.documentElement.classList.contains('a11y-still')) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+		window.removeEventListener('pointerdown', kick); window.removeEventListener('scroll', kick);
+	};
 	var go = function () {
+		v.muted = true;
 		v.src = v.getAttribute('data-src');
 		v.removeAttribute('data-src');
-		var p = v.play(); if (p && p.catch) p.catch(function () {});
+		var p = v.play();
+		if (p && p.catch) p.catch(function () {
+			window.addEventListener('pointerdown', kick, { passive: true });
+			window.addEventListener('scroll', kick, { passive: true });
+		});
 	};
 	if (document.readyState === 'complete') setTimeout(go, 300);
 	else window.addEventListener('load', function () { setTimeout(go, 300); });
@@ -364,4 +372,84 @@
 	var header = document.querySelector('.site-header');
 	document.body.insertBefore(bar, header || document.body.firstChild);
 	document.documentElement.classList.add('is-hanukkah');
+})();
+
+/* np-quiz: "which package suits you?" – three quick questions, then a recommendation that
+   preselects the package in the contact form. Prices are read from the pricing cards. */
+(function () {
+	'use strict';
+	var box = document.querySelector('[data-quiz]');
+	if (!box) return;
+	var qs = box.querySelectorAll('.quiz__q');
+	var result = box.querySelector('.quiz__result');
+	var dots = box.querySelectorAll('.quiz__dot');
+	var plans = document.querySelectorAll('#pricing .plan');
+	var info = Array.prototype.map.call(plans, function (pl) {
+		var a = pl.querySelector('[data-package]'), n = pl.querySelector('.plan__name'), pr = pl.querySelector('.plan__price .num');
+		return { pkg: a ? a.getAttribute('data-package') : '', name: n ? n.textContent.trim() : '', price: pr ? +pr.textContent.replace(/[^0-9.]/g, '') : 0 };
+	});
+	var answers = [];
+	var WHY = {
+		event: 'מושלם כדי לשמור את הרגעים הכי חשובים – ערוך, מרגש ומוכן לשיתוף עם המשפחה.',
+		social: 'לתוכן ברשתות – עריכה קצבית שגורמת לאנשים להישאר עד הסוף.',
+		biz: 'סרטון מקצועי לעסק, במחיר שלא פוגע ברווח.'
+	};
+	function show(i) {
+		Array.prototype.forEach.call(qs, function (q, k) { q.hidden = k !== i; });
+		result.hidden = i < qs.length;
+		Array.prototype.forEach.call(dots, function (d, k) { d.classList.toggle('is-on', k <= i); });
+		var cur = i < qs.length ? qs[i] : result;
+		cur.classList.remove('quiz__anim'); void cur.offsetWidth; cur.classList.add('quiz__anim');
+	}
+	function finish() {
+		var idx = answers[1] === '20' ? 2 : answers[1] === '10' ? 1 : 0;
+		var p = info[idx] || {}, single = info[0] ? info[0].price : 0;
+		var why = WHY[answers[0]] || '';
+		if (idx > 0 && single) {
+			var count = idx === 1 ? 10 : 20, save = count * single - p.price;
+			if (save > 0) why += ' בחבילה הזאת כל סרטון יוצא ₪' + Math.round(p.price / count * 10) / 10 + ', וחוסכים ₪' + save + '.';
+		} else if (answers[0] !== 'event' && info[1] && single) {
+			why += ' טיפ: אם תעלו תוכן באופן קבוע, חבילת 10 חוסכת ₪' + (10 * single - info[1].price) + '.';
+		}
+		why += answers[2] === 'xl' ? ' הסרטון ארוך מחצי שעה? כתבו לנו ונמצא פתרון – למשל לחלק אותו לכמה סרטונים.' : ' כל סרטון עד חצי שעה כלול במחיר.';
+		result.querySelector('.quiz__name').textContent = p.name || '';
+		result.querySelector('.quiz__price').textContent = p.price ? '₪' + p.price : '';
+		result.querySelector('.quiz__why').textContent = why;
+		result.querySelector('.quiz__cta').setAttribute('data-package', p.pkg || '');
+		show(qs.length);
+	}
+	box.addEventListener('click', function (e) {
+		var opt = e.target.closest('.quiz__opt');
+		if (opt) {
+			var q = opt.closest('.quiz__q'), i = Array.prototype.indexOf.call(qs, q);
+			answers[i] = opt.getAttribute('data-v');
+			if (i + 1 < qs.length) show(i + 1); else finish();
+			var next = box.querySelector('.quiz__q:not([hidden]) .quiz__opt, .quiz__result:not([hidden]) .quiz__cta');
+			if (next && e.detail === 0) next.focus();
+			return;
+		}
+		if (e.target.closest('.quiz__again')) { answers = []; show(0); var f = box.querySelector('.quiz__opt'); if (f) f.focus(); }
+	});
+	show(0);
+})();
+
+/* np-offline: tell visitors when they are offline (the site keeps working from the saved copy). */
+(function () {
+	'use strict';
+	var t = null;
+	function note(off) {
+		if (!t) {
+			t = document.createElement('div');
+			t.className = 'offline-note';
+			t.setAttribute('role', 'status');
+			document.body.appendChild(t);
+		}
+		t.textContent = off ? '📴 אין חיבור לאינטרנט – האתר עובד מהעותק השמור. סרטונים ושליחת טופס יחזרו כשהחיבור יחזור.' : '✅ החיבור חזר!';
+		t.classList.add('is-on');
+		clearTimeout(t._h);
+		if (!off) t._h = setTimeout(function () { t.classList.remove('is-on'); }, 2500);
+	}
+	window.addEventListener('offline', function () { note(true); });
+	window.addEventListener('online', function () { note(false); });
+	if (navigator.onLine === false) note(true);
 })();

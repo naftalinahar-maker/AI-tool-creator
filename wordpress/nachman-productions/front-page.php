@@ -232,6 +232,57 @@ $np_faq = array(
 	</section>
 
 	<!-- PROCESS -->
+	<section class="section quiz" id="quiz">
+		<div class="container container--narrow">
+			<header class="section__head" style="margin-inline:auto;text-align:center">
+				<p class="eyebrow">לא בטוחים מה לבחור?</p>
+				<h2 class="section__title">איזה סרטון <span class="text-fire">מתאים לכם?</span></h2>
+				<p class="section__lead">3 שאלות קצרות, ותדעו בדיוק איזו חבילה הכי משתלמת לכם.</p>
+			</header>
+			<div class="quiz__box" data-quiz>
+				<div class="quiz__dots" aria-hidden="true"><span class="quiz__dot"></span><span class="quiz__dot"></span><span class="quiz__dot"></span><span class="quiz__dot"></span></div>
+				<div class="quiz__q">
+					<p class="quiz__step">שאלה 1 מתוך 3</p>
+					<h3 class="quiz__title">בשביל מה הסרטון?</h3>
+					<div class="quiz__opts">
+						<button class="quiz__opt" type="button" data-v="event">🎉 אירוע או מזכרת משפחתית</button>
+						<button class="quiz__opt" type="button" data-v="social">📱 רשתות חברתיות או יוטיוב</button>
+						<button class="quiz__opt" type="button" data-v="biz">💼 לעסק</button>
+					</div>
+				</div>
+				<div class="quiz__q" hidden>
+					<p class="quiz__step">שאלה 2 מתוך 3</p>
+					<h3 class="quiz__title">כמה סרטונים תצטרכו בחודשים הקרובים?</h3>
+					<div class="quiz__opts">
+						<button class="quiz__opt" type="button" data-v="1">1️⃣ סרטון אחד</button>
+						<button class="quiz__opt" type="button" data-v="10">🔟 בערך 2 עד 10</button>
+						<button class="quiz__opt" type="button" data-v="20">🚀 יותר מ-10</button>
+					</div>
+				</div>
+				<div class="quiz__q" hidden>
+					<p class="quiz__step">שאלה 3 מתוך 3</p>
+					<h3 class="quiz__title">כמה ארוך כל סרטון?</h3>
+					<div class="quiz__opts">
+						<button class="quiz__opt" type="button" data-v="short">⚡ עד 5 דקות</button>
+						<button class="quiz__opt" type="button" data-v="mid">🎞️ 5 עד 15 דקות</button>
+						<button class="quiz__opt" type="button" data-v="long">🎬 15 עד 30 דקות</button>
+						<button class="quiz__opt" type="button" data-v="xl">⏳ יותר מחצי שעה</button>
+					</div>
+				</div>
+				<div class="quiz__result" hidden aria-live="polite">
+					<p class="quiz__step">ההמלצה שלנו בשבילכם</p>
+					<h3 class="quiz__name"></h3>
+					<p class="quiz__price"></p>
+					<p class="quiz__why"></p>
+					<div class="quiz__actions">
+						<a class="btn btn--fire quiz__cta" href="#contact" data-package="">אני רוצה את זה</a>
+						<button class="btn btn--ghost quiz__again" type="button">להתחיל מחדש</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
 	<section class="section section--dark" id="process">
 		<div class="container">
 			<header class="section__head">
