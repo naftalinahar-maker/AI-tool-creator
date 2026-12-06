@@ -72,7 +72,7 @@
 		b.style.left = x + 'px'; b.style.top = y + 'px';
 		// The game speeds up as time runs out.
 		var progress = 1 - left / LENGTH;
-		var life = 1150 - progress * 550;
+		var life = 1650 - progress * 500;
 		var gone = setTimeout(function () { b.remove(); }, life);
 		b.addEventListener('pointerdown', function (e) {
 			e.preventDefault();
@@ -84,7 +84,7 @@
 			b.remove();
 		});
 		board.appendChild(b);
-		spawnT = setTimeout(spawn, 520 - progress * 220 + Math.random() * 180);
+		spawnT = setTimeout(spawn, 640 - progress * 200 + Math.random() * 200);
 	}
 
 	function tick() {
@@ -109,9 +109,9 @@
 	}
 
 	function verdict(s) {
-		if (s >= 35) return 'אגדה! 🔥 אפילו הדרקון מתרשם.';
-		if (s >= 25) return 'מהירות של עורך מקצועי! ✂️';
-		if (s >= 15) return 'יפה מאוד! עוד קצת אימון ואתם שם.';
+		if (s >= 25) return 'אגדה! 🔥 אפילו הדרקון מתרשם.';
+		if (s >= 18) return 'מהירות של עורך מקצועי! ✂️';
+		if (s >= 10) return 'יפה מאוד! עוד קצת אימון ואתם שם.';
 		return 'הדרקונים ניצחו הפעם 😅 נסו שוב!';
 	}
 
