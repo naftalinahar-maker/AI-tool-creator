@@ -355,6 +355,19 @@ $np_faq = array(
 	</section>
 	<?php endif; ?>
 
+	<section class="section section--dark game" id="game">
+		<div class="container container--narrow">
+			<header class="section__head" style="margin-inline:auto">
+				<p class="eyebrow">רגע של כיף</p>
+				<p class="game__icons" aria-hidden="true">🐉🎬🐞</p>
+				<h2 class="section__title">תפוס את <span class="text-fire">הדרקון</span></h2>
+				<p class="section__lead">משחק של 30 שניות: כמה דרקונים תצליחו לתפוס? אתגרו חברים ונראה מי הכי מהיר.</p>
+			</header>
+			<button class="btn btn--fire" type="button" data-np-game="<?php echo esc_url( get_template_directory_uri() . '/assets/js/game.js' ); ?>">🎮 לשחק עכשיו</button>
+			<p class="game__best" hidden>השיא שלך: <b>0</b></p>
+		</div>
+	</section>
+
 </main>
 
 <?php

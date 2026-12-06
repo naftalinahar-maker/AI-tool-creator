@@ -1,0 +1,172 @@
+/* "תפוס את הדרקון" – a 30-second tap game. Loaded only when a visitor opens it. */
+(function () {
+	'use strict';
+	if (window.npGame) { window.npGame.open(); return; }
+
+	var SITE = 'https://naftalinahar-maker.github.io/AI-tool-creator/';
+	var KEY = 'np-game-best';
+	var LENGTH = 30;
+	var ITEMS = [
+		{ icon: '🐉', pts: 1, label: 'דרקון', weight: 78 },
+		{ icon: '🎬', pts: 3, label: 'קלאפר זהב', weight: 10, cls: 'gold' },
+		{ icon: '🐞', pts: -2, label: 'באג בעריכה', weight: 12, cls: 'bug' }
+	];
+
+	var best = 0;
+	try { best = +localStorage.getItem(KEY) || 0; } catch (e) { /* ignore */ }
+
+	var el = document.createElement('div');
+	el.className = 'npg';
+	el.setAttribute('role', 'dialog');
+	el.setAttribute('aria-modal', 'true');
+	el.setAttribute('aria-label', 'משחק: תפוס את הדרקון');
+	el.innerHTML =
+		'<div class="npg__box">' +
+			'<button class="npg__close" type="button" aria-label="סגירת המשחק">✕</button>' +
+			'<div class="npg__hud" aria-live="off">' +
+				'<span>נקודות: <b class="npg__score">0</b></span>' +
+				'<span>זמן: <b class="npg__time">' + LENGTH + '</b></span>' +
+				'<span>שיא: <b class="npg__best">' + best + '</b></span>' +
+			'</div>' +
+			'<div class="npg__board"></div>' +
+			'<div class="npg__screen">' +
+				'<h3 class="npg__title">תפוס את הדרקון! 🐉</h3>' +
+				'<p class="npg__text">יש לך 30 שניות. לחצו על כמה שיותר דרקונים לפני שהם בורחים.</p>' +
+				'<ul class="npg__rules"><li>🐉 דרקון = +1</li><li>🎬 קלאפר זהב = +3</li><li>🐞 באג בעריכה = −2</li></ul>' +
+				'<div class="npg__actions"><button class="btn btn--fire npg__start" type="button">יאללה, מתחילים!</button></div>' +
+			'</div>' +
+		'</div>';
+
+	var board = el.querySelector('.npg__board');
+	var screen = el.querySelector('.npg__screen');
+	var scoreEl = el.querySelector('.npg__score');
+	var timeEl = el.querySelector('.npg__time');
+	var bestEl = el.querySelector('.npg__best');
+	var score = 0, left = 0, running = false, spawnT = 0, clockT = 0, lastFocus = null;
+
+	function pick() {
+		var r = Math.random() * 100, acc = 0;
+		for (var i = 0; i < ITEMS.length; i++) { acc += ITEMS[i].weight; if (r < acc) return ITEMS[i]; }
+		return ITEMS[0];
+	}
+
+	function pop(x, y, text, cls) {
+		var p = document.createElement('span');
+		p.className = 'npg__pop' + (cls ? ' npg__pop--' + cls : '');
+		p.textContent = text;
+		p.style.left = x + 'px'; p.style.top = y + 'px';
+		board.appendChild(p);
+		setTimeout(function () { p.remove(); }, 700);
+	}
+
+	function spawn() {
+		if (!running) return;
+		var it = pick();
+		var b = document.createElement('button');
+		b.type = 'button';
+		b.className = 'npg__item' + (it.cls ? ' npg__item--' + it.cls : '');
+		b.textContent = it.icon;
+		b.setAttribute('aria-label', it.label);
+		var w = board.clientWidth, h = board.clientHeight, size = 64;
+		var x = Math.random() * Math.max(0, w - size), y = Math.random() * Math.max(0, h - size);
+		b.style.left = x + 'px'; b.style.top = y + 'px';
+		// The game speeds up as time runs out.
+		var progress = 1 - left / LENGTH;
+		var life = 1150 - progress * 550;
+		var gone = setTimeout(function () { b.remove(); }, life);
+		b.addEventListener('pointerdown', function (e) {
+			e.preventDefault();
+			if (!running) return;
+			clearTimeout(gone);
+			score = Math.max(0, score + it.pts);
+			scoreEl.textContent = score;
+			pop(x + size / 2, y, (it.pts > 0 ? '+' : '') + it.pts, it.pts < 0 ? 'bad' : (it.pts > 1 ? 'gold' : ''));
+			b.remove();
+		});
+		board.appendChild(b);
+		spawnT = setTimeout(spawn, 520 - progress * 220 + Math.random() * 180);
+	}
+
+	function tick() {
+		left--;
+		timeEl.textContent = left;
+		if (left <= 0) end(); else clockT = setTimeout(tick, 1000);
+	}
+
+	function start() {
+		score = 0; left = LENGTH; running = true;
+		scoreEl.textContent = '0'; timeEl.textContent = LENGTH;
+		board.innerHTML = '';
+		screen.hidden = true;
+		board.focus();
+		clockT = setTimeout(tick, 1000);
+		spawn();
+	}
+
+	function stop() {
+		running = false;
+		clearTimeout(spawnT); clearTimeout(clockT);
+	}
+
+	function verdict(s) {
+		if (s >= 35) return 'אגדה! 🔥 אפילו הדרקון מתרשם.';
+		if (s >= 25) return 'מהירות של עורך מקצועי! ✂️';
+		if (s >= 15) return 'יפה מאוד! עוד קצת אימון ואתם שם.';
+		return 'הדרקונים ניצחו הפעם 😅 נסו שוב!';
+	}
+
+	function end() {
+		stop();
+		board.innerHTML = '';
+		var record = score > best;
+		if (record) {
+			best = score; bestEl.textContent = best;
+			try { localStorage.setItem(KEY, String(best)); } catch (e) { /* ignore */ }
+		}
+		var share = 'הצלחתי לתפוס ' + score + ' נקודות במשחק הדרקון של נחמן הפקות 🐉 נסו לנצח אותי: ' + SITE;
+		screen.innerHTML =
+			'<h3 class="npg__title">' + (record ? 'שיא חדש! 🏆 ' : '') + score + ' נקודות</h3>' +
+			'<p class="npg__text">' + verdict(score) + '</p>' +
+			'<div class="npg__actions">' +
+				'<button class="btn btn--fire npg__start" type="button">עוד סיבוב</button>' +
+				'<a class="btn btn--ghost" href="https://wa.me/?text=' + encodeURIComponent(share) + '" target="_blank" rel="noopener">אתגרו חבר בוואטסאפ</a>' +
+			'</div>' +
+			'<p class="npg__cta">אוהבים מהירות? גם העריכה של נחמן מהירה – <a href="#contact" class="npg__order">סרטון ב-₪20 בלבד</a></p>';
+		screen.hidden = false;
+		screen.querySelector('.npg__start').focus();
+	}
+
+	function open() {
+		lastFocus = document.activeElement;
+		if (!el.parentNode) document.body.appendChild(el);
+		el.hidden = false;
+		document.documentElement.classList.add('npg-open');
+		screen.hidden = false;
+		el.querySelector('.npg__start').focus();
+	}
+
+	function close() {
+		stop();
+		board.innerHTML = '';
+		el.hidden = true;
+		document.documentElement.classList.remove('npg-open');
+		if (lastFocus && lastFocus.focus) lastFocus.focus();
+	}
+
+	el.addEventListener('click', function (e) {
+		var t = e.target;
+		if (t.closest('.npg__start')) start();
+		else if (t.closest('.npg__close') || t === el) close();
+		else if (t.closest('.npg__order')) close();
+	});
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape' && !el.hidden && el.parentNode) close();
+	});
+	document.addEventListener('visibilitychange', function () {
+		if (document.hidden && running) end();
+	});
+	board.tabIndex = -1;
+
+	window.npGame = { open: open };
+	open();
+})();

@@ -298,3 +298,70 @@
 	if (document.readyState === 'complete') setTimeout(go, 300);
 	else window.addEventListener('load', function () { setTimeout(go, 300); });
 })();
+
+/* np-game: the "catch the dragon" game is downloaded only when someone presses play. */
+(function () {
+	'use strict';
+	var btn = document.querySelector('[data-np-game]');
+	if (!btn) return;
+	var bestEl = document.querySelector('.game__best b');
+	try { var b = +localStorage.getItem('np-game-best') || 0; if (bestEl && b) { bestEl.textContent = b; bestEl.parentNode.hidden = false; } } catch (e) { /* ignore */ }
+	btn.addEventListener('click', function () {
+		if (window.npGame) { window.npGame.open(); return; }
+		btn.disabled = true;
+		var s = document.createElement('script');
+		s.src = btn.getAttribute('data-np-game');
+		s.onload = s.onerror = function () { btn.disabled = false; };
+		document.body.appendChild(s);
+	});
+})();
+
+/* np-hanukkah: a festive strip with a menorah showing tonight's candles, only during Hanukkah
+   (dates come from the Hebrew calendar, so it works every year by itself). */
+(function () {
+	'use strict';
+	var fmt;
+	try { fmt = new Intl.DateTimeFormat('en-u-ca-hebrew', { month: 'long', day: 'numeric' }); } catch (e) { return; }
+	var heb = function (d) {
+		var o = {};
+		fmt.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+		return { m: o.month, d: +o.day };
+	};
+	var isFirstDay = function (d) { var h = heb(d); return h.m === 'Kislev' && h.d === 25; };
+	var today = new Date(), day = 864e5, candles = 0;
+	var forced = /[?&]hanukkah=(\d)/.exec(location.search);
+	if (forced) candles = Math.min(8, Math.max(1, +forced[1]));
+	else if (isFirstDay(new Date(+today + day))) candles = 1;          // the evening before: first candle
+	else for (var k = 0; k < 8; k++) {
+		if (isFirstDay(new Date(+today - k * day))) { candles = Math.min(8, k + 2); break; }
+	}
+	if (!candles) return;
+	try { if (sessionStorage.getItem('np-hanukkah-off')) return; } catch (e) { /* ignore */ }
+
+	var NAMES = ['', 'הנר הראשון', 'הנר השני', 'הנר השלישי', 'הנר הרביעי', 'הנר החמישי', 'הנר השישי', 'הנר השביעי', 'הנר השמיני'];
+	var svg = '<svg class="hnk__menorah" viewBox="0 0 180 96" aria-hidden="true">';
+	var slots = [0, 1, 2, 3, 5, 6, 7, 8];
+	var lit = slots.slice(8 - candles);                                  // first candle is on the right
+	for (var i = 0; i < 9; i++) {
+		var x = 10 + i * 20, top = i === 4 ? 14 : 26, on = i === 4 || lit.indexOf(i) > -1;
+		svg += '<rect x="' + (x - 3) + '" y="' + top + '" width="6" height="' + (50 - top) + '" rx="2" fill="#f4ede6"/>';
+		if (on) svg += '<path class="hnk__flame" style="animation-delay:' + (i * 0.13).toFixed(2) + 's" d="M' + x + ' ' + (top - 14) +
+			'c5 6 5 10 0 13c-5-3-5-7 0-13z" fill="url(#hnkf)"/>';
+	}
+	svg += '<path d="M10 50h160M90 50v30M62 86h56" stroke="#ffcf5a" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+		'<defs><linearGradient id="hnkf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e2410f"/><stop offset=".55" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffcf5a"/></linearGradient></defs></svg>';
+
+	var bar = document.createElement('div');
+	bar.className = 'hnk';
+	bar.setAttribute('role', 'note');
+	bar.innerHTML = svg +
+		'<p class="hnk__text"><b>חנוכה שמח! 🕎</b> <span>הערב מדליקים את ' + NAMES[candles] + '. נחמן הפקות מאחלים חג מלא אור 🍩</span></p>' +
+		'<button class="hnk__close" type="button" aria-label="סגירת ברכת החג">✕</button>';
+	bar.querySelector('.hnk__close').addEventListener('click', function () {
+		bar.remove();
+		try { sessionStorage.setItem('np-hanukkah-off', '1'); } catch (e) { /* ignore */ }
+	});
+	var header = document.querySelector('.site-header');
+	document.body.insertBefore(bar, header || document.body.firstChild);
+	document.documentElement.classList.add('is-hanukkah');
+})();

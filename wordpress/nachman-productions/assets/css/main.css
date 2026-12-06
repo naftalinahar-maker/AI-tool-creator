@@ -924,3 +924,47 @@ html.js:not(.no-splash) .hero__inner > :nth-child(2) { animation-delay: 1.85s; }
 html.js:not(.no-splash) .hero__inner > :nth-child(3) { animation-delay: 1.95s; }
 html.js:not(.no-splash) .hero__inner > :nth-child(4) { animation-delay: 2.05s; }
 html.js:not(.no-splash) .hero__inner > :nth-child(5) { animation-delay: 2.15s; }
+
+/* ---------- Game: catch the dragon ---------- */
+.game { text-align: center; }
+.game__icons { font-size: 44px; letter-spacing: 10px; margin-bottom: 8px; }
+.game__best { margin-top: 14px; color: var(--muted, #cdbfb2); }
+.game__best b { color: var(--fire-1); }
+html.npg-open { overflow: hidden; }
+.npg { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; padding: 16px; background: rgba(5, 3, 2, .82); backdrop-filter: blur(4px); }
+.npg[hidden] { display: none; }
+.npg__box { position: relative; width: min(100%, 620px); height: min(86vh, 640px); display: flex; flex-direction: column; border-radius: 22px; overflow: hidden;
+	background: radial-gradient(circle at 50% 30%, #2a1710, #0b0807 70%); border: 1px solid rgba(255, 138, 31, .5); box-shadow: 0 20px 60px -10px rgba(255, 110, 20, .45); color: #f4ede6; }
+.npg__close { position: absolute; top: 10px; left: 10px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .4); color: #fff; font-size: 18px; cursor: pointer; }
+.npg__hud { display: flex; justify-content: center; gap: 22px; padding: 16px 56px 12px; font-size: 17px; border-bottom: 1px solid rgba(255, 138, 31, .25); }
+.npg__hud b { color: #ffcf5a; font-size: 20px; }
+.npg__board { position: relative; flex: 1; touch-action: manipulation; user-select: none; -webkit-user-select: none; outline: none; }
+.npg__item { position: absolute; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 138, 31, .35), transparent 70%);
+	font-size: 44px; line-height: 64px; cursor: pointer; animation: npg-in .18s ease-out both; -webkit-tap-highlight-color: transparent; }
+.npg__item--gold { background: radial-gradient(circle, rgba(255, 207, 90, .75), transparent 70%); }
+.npg__item--bug { background: radial-gradient(circle, rgba(120, 200, 120, .3), transparent 70%); }
+.npg__pop { position: absolute; transform: translate(-50%, 0); font-weight: 800; font-size: 24px; color: #ffcf5a; pointer-events: none; animation: npg-pop .7s ease-out forwards; }
+.npg__pop--gold { font-size: 30px; color: #fff3b0; }
+.npg__pop--bad { color: #ff6b5a; }
+.npg__screen { position: absolute; inset: 58px 0 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; background: rgba(11, 8, 7, .78); }
+.npg__screen[hidden] { display: none; }
+.npg__title { font-family: var(--head); font-size: clamp(26px, 6vw, 36px); color: #ffcf5a; }
+.npg__text { font-size: 18px; max-width: 420px; }
+.npg__rules { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 16px; color: #cdbfb2; }
+.npg__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+.npg__cta { margin-top: 8px; font-size: 15px; color: #cdbfb2; }
+@keyframes npg-in { from { transform: scale(.3); opacity: 0; } }
+@keyframes npg-pop { to { transform: translate(-50%, -46px); opacity: 0; } }
+
+/* ---------- Hanukkah strip (shown only during the holiday) ---------- */
+.hnk { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 16px 8px 52px;
+	background: linear-gradient(90deg, #0d1b3d, #1b2f66 50%, #0d1b3d); border-bottom: 1px solid rgba(255, 207, 90, .45); color: #f4ede6; }
+.hnk__menorah { width: 78px; height: auto; flex: none; }
+.hnk__text { margin: 0; font-size: 15px; line-height: 1.45; }
+.hnk__text b { color: #ffcf5a; margin-left: 4px; }
+.hnk__close { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .3); background: transparent; color: #fff; cursor: pointer; }
+.hnk__flame { transform-box: fill-box; transform-origin: 50% 100%; animation: hnk-flicker 1.4s ease-in-out infinite alternate; }
+@keyframes hnk-flicker { 0% { transform: scale(1, 1); } 50% { transform: scale(.88, 1.1); } 100% { transform: scale(1.05, .94); } }
+@media (max-width: 560px) { .hnk { gap: 10px; padding: 8px 10px 8px 48px; } .hnk__menorah { width: 70px; } .hnk__text { font-size: 13.5px; } .hnk__text span { display: block; } }
+@media (prefers-reduced-motion: reduce) { .hnk__flame, .npg__item, .npg__pop { animation: none; } }
+html.a11y-still .hnk__flame { animation: none; }
