@@ -283,6 +283,41 @@ $np_faq = array(
 		</div>
 	</section>
 
+	<section class="section section--dark gift" id="gift">
+		<div class="container">
+			<header class="section__head" style="margin-inline:auto;text-align:center">
+				<p class="eyebrow">מתנה מקורית</p>
+				<h2 class="section__title">🎁 כרטיס <span class="text-fire">מתנה</span></h2>
+				<p class="section__lead">יום הולדת, בר מצווה או סתם כי בא לכם לפנק? תנו עריכה של סרטון במתנה, עם כרטיס יפה להדפסה או לשליחה.</p>
+			</header>
+			<div class="gift__grid">
+				<form class="gift__form" data-gift novalidate>
+					<label class="field"><span>מה נותנים?</span>
+						<select name="gift_package" data-gift-pkg></select>
+					</label>
+					<label class="field"><span>למי המתנה?</span><input name="gift_to" maxlength="40" placeholder="למשל: סבתא רחל" required></label>
+					<label class="field"><span>ממי?</span><input name="gift_from" maxlength="40" placeholder="השם שלכם" required></label>
+					<label class="field"><span>הקדשה (לא חובה)</span><textarea name="gift_msg" rows="3" maxlength="140" placeholder="מזל טוב! שיהיו לך הרבה רגעים יפים לשמור"></textarea></label>
+					<label class="field"><span>המייל שלכם (לשם נשלח הכרטיס)</span><input name="gift_email" type="email" dir="ltr" required></label>
+					<button class="btn btn--fire btn--block" type="submit">🎁 להזמין כרטיס מתנה</button>
+					<p class="gift__note">אחרי ההזמנה נחמן יחזור אליכם עם פרטי תשלום. מיד אחרי התשלום תקבלו את הכרטיס עם קוד אישי.</p>
+					<p class="form__msg form__msg--ok gift__ok" role="status" hidden>תודה! ההזמנה נשלחה, ונחמן יחזור אליכם בהקדם 🎉</p>
+					<p class="form__msg form__msg--err gift__err" role="alert" hidden>משהו השתבש בשליחה. נסו שוב, או שלחו לנו הודעה בוואטסאפ.</p>
+				</form>
+				<div class="gift__preview" aria-label="תצוגה מקדימה של הכרטיס">
+					<div class="gcard">
+						<div class="gcard__top"><span class="gcard__badge">🎁 כרטיס מתנה</span><span class="gcard__brand">נחמן הפקות</span></div>
+						<p class="gcard__to">ל<b data-g="to">מי שמקבל/ת</b></p>
+						<p class="gcard__what" data-g="pkg"></p>
+						<p class="gcard__msg" data-g="msg">כאן תופיע ההקדשה שלכם</p>
+						<p class="gcard__from">באהבה, <b data-g="from">…</b></p>
+						<div class="gcard__code"><span>קוד אישי</span><b>יישלח אחרי התשלום</b></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
 	<section class="section section--dark" id="process">
 		<div class="container">
 			<header class="section__head">
@@ -401,7 +436,7 @@ $np_faq = array(
 					</div>
 				</figure>
 			</div>
-			<p class="promo__cta"><a class="btn btn--fire" href="#contact">שכנעתם אותי – הזמינו עריכה</a></p>
+			<p class="promo__cta"><a class="btn btn--fire" href="#contact">שכנעתם אותי – הזמינו עריכה</a> <button class="btn btn--ghost share-btn" type="button" data-np-share>📲 שתפו חבר</button></p>
 		</div>
 	</section>
 	<?php endif; ?>

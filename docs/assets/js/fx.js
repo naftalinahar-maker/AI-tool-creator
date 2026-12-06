@@ -453,3 +453,85 @@
 	window.addEventListener('online', function () { note(false); });
 	if (navigator.onLine === false) note(true);
 })();
+
+/* np-share: share the site with the phone's share menu (falls back to WhatsApp). */
+(function () {
+	'use strict';
+	var btns = document.querySelectorAll('[data-np-share]');
+	if (!btns.length) return;
+	var canon = document.querySelector('link[rel="canonical"]');
+	var url = canon ? canon.href : location.href.split('#')[0];
+	var text = 'נחמן הפקות – עריכת סרטים מקצועית במחיר הכי זול, סרטון מ-₪20 🎬';
+	Array.prototype.forEach.call(btns, function (b) {
+		b.addEventListener('click', function () {
+			if (navigator.share) {
+				navigator.share({ title: 'נחמן הפקות', text: text, url: url }).catch(function () { /* closed */ });
+			} else {
+				window.open('https://wa.me/?text=' + encodeURIComponent(text + '\n' + url), '_blank', 'noopener');
+			}
+		});
+	});
+})();
+
+/* np-gift: gift card order form with a live card preview. The order goes to Nachman by email
+   (or WhatsApp when the site has no email service); the personal code is sent after payment. */
+(function () {
+	'use strict';
+	var form = document.querySelector('[data-gift]');
+	if (!form) return;
+	var sel = form.querySelector('[data-gift-pkg]');
+	var card = document.querySelector('.gcard');
+	var ok = form.querySelector('.gift__ok'), err = form.querySelector('.gift__err');
+	// Packages come from the pricing cards, so prices stay in one place.
+	Array.prototype.forEach.call(document.querySelectorAll('#pricing .plan'), function (pl) {
+		var n = pl.querySelector('.plan__name'), pr = pl.querySelector('.plan__price .num');
+		if (!n) return;
+		var o = document.createElement('option');
+		o.textContent = o.value = n.textContent.trim() + (pr ? ' – ₪' + pr.textContent.trim() : '');
+		sel.appendChild(o);
+	});
+	var DEF = { to: 'מי שמקבל/ת', msg: 'כאן תופיע ההקדשה שלכם', from: '…' };
+	function val(n) { return (form.elements[n].value || '').trim(); }
+	function paint() {
+		card.querySelector('[data-g="to"]').textContent = val('gift_to') || DEF.to;
+		card.querySelector('[data-g="from"]').textContent = val('gift_from') || DEF.from;
+		card.querySelector('[data-g="msg"]').textContent = val('gift_msg') || DEF.msg;
+		card.querySelector('[data-g="pkg"]').textContent = 'עריכה מקצועית במתנה: ' + (sel.value || '');
+	}
+	form.addEventListener('input', paint);
+	form.addEventListener('change', paint);
+	paint();
+
+	form.addEventListener('submit', function (e) {
+		e.preventDefault();
+		ok.hidden = true; err.hidden = true;
+		var bad = Array.prototype.filter.call(form.querySelectorAll('[required]'), function (f) { return !f.checkValidity(); });
+		if (bad.length) { bad[0].focus(); bad[0].reportValidity && bad[0].reportValidity(); return; }
+		var msg = 'הזמנת כרטיס מתנה 🎁\nלמי: ' + val('gift_to') + '\nממי: ' + val('gift_from') +
+			'\nמה: ' + sel.value + '\nהקדשה: ' + (val('gift_msg') || '—') + '\nמייל של המזמין: ' + val('gift_email');
+		var contact = document.querySelector('form[name="contact"][data-service]');
+		var btn = form.querySelector('button[type="submit"]');
+		if (!contact || !window.fetch) {
+			window.open('https://wa.me/972584488148?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+			ok.hidden = false;
+			return;
+		}
+		btn.disabled = true;
+		fetch('https://api.emailjs.com/api/v1.0/email/send', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				service_id: contact.getAttribute('data-service'),
+				template_id: contact.getAttribute('data-template'),
+				user_id: contact.getAttribute('data-key'),
+				template_params: { name: val('gift_from'), email: val('gift_email'), film_type: '🎁 כרטיס מתנה', 'package': sel.value, message: msg }
+			})
+		}).then(function (r) {
+			if (!r.ok) throw new Error(r.status);
+			form.reset(); paint(); ok.hidden = false;
+		}).catch(function () { err.hidden = false; }).then(function () {
+			btn.disabled = false;
+			(ok.hidden ? err : ok).scrollIntoView({ block: 'center', behavior: 'smooth' });
+		});
+	});
+})();

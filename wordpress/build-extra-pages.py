@@ -209,6 +209,7 @@ def main(site):
 	# --- App files
 	shutil.copy(MEDIA / "manifest.webmanifest", site / "manifest.webmanifest")
 	shutil.copy(MEDIA / "sw.js", site / "sw.js")
+	shutil.copy(MEDIA / "gift-maker.html", site / "gift-maker.html")  # private tool, not linked or in the sitemap
 	img = ROOT / "wordpress" / "nachman-productions" / "assets" / "img"
 	for f in ("icon-192.png", "icon-512.png", "icon-maskable-512.png"):
 		shutil.copy(img / f, site / "assets" / "img" / f)

@@ -18,7 +18,7 @@
 	<link rel='preconnect' href='https://fonts.googleapis.com' />
 	<link href='https://fonts.gstatic.com' crossorigin rel='preconnect' />
 	<link rel='stylesheet' id='np-fonts-css' href='https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&#038;family=Secular+One&#038;display=swap' media='print' onload="this.media='all'" /><noscript><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&#038;family=Secular+One&#038;display=swap' /></noscript>
-	<link rel='stylesheet' id='np-main-css' href='assets/css/main.css?v=2badddf29e' media='all' />
+	<link rel='stylesheet' id='np-main-css' href='assets/css/main.css?v=4804c258c9' media='all' />
 	<link rel="canonical" href="https://naftalinahar-maker.github.io/AI-tool-creator/">
 	<meta name="robots" content="index, follow, max-image-preview:large">
 	<meta property="og:type" content="website">
@@ -369,6 +369,41 @@
 		</div>
 	</section>
 
+	<section class="section section--dark gift" id="gift">
+		<div class="container">
+			<header class="section__head" style="margin-inline:auto;text-align:center">
+				<p class="eyebrow">מתנה מקורית</p>
+				<h2 class="section__title">🎁 כרטיס <span class="text-fire">מתנה</span></h2>
+				<p class="section__lead">יום הולדת, בר מצווה או סתם כי בא לכם לפנק? תנו עריכה של סרטון במתנה, עם כרטיס יפה להדפסה או לשליחה.</p>
+			</header>
+			<div class="gift__grid">
+				<form class="gift__form" data-gift novalidate>
+					<label class="field"><span>מה נותנים?</span>
+						<select name="gift_package" data-gift-pkg></select>
+					</label>
+					<label class="field"><span>למי המתנה?</span><input name="gift_to" maxlength="40" placeholder="למשל: סבתא רחל" required></label>
+					<label class="field"><span>ממי?</span><input name="gift_from" maxlength="40" placeholder="השם שלכם" required></label>
+					<label class="field"><span>הקדשה (לא חובה)</span><textarea name="gift_msg" rows="3" maxlength="140" placeholder="מזל טוב! שיהיו לך הרבה רגעים יפים לשמור"></textarea></label>
+					<label class="field"><span>המייל שלכם (לשם נשלח הכרטיס)</span><input name="gift_email" type="email" dir="ltr" required></label>
+					<button class="btn btn--fire btn--block" type="submit">🎁 להזמין כרטיס מתנה</button>
+					<p class="gift__note">אחרי ההזמנה נחמן יחזור אליכם עם פרטי תשלום. מיד אחרי התשלום תקבלו את הכרטיס עם קוד אישי.</p>
+					<p class="form__msg form__msg--ok gift__ok" role="status" hidden>תודה! ההזמנה נשלחה, ונחמן יחזור אליכם בהקדם 🎉</p>
+					<p class="form__msg form__msg--err gift__err" role="alert" hidden>משהו השתבש בשליחה. נסו שוב, או שלחו לנו הודעה בוואטסאפ.</p>
+				</form>
+				<div class="gift__preview" aria-label="תצוגה מקדימה של הכרטיס">
+					<div class="gcard">
+						<div class="gcard__top"><span class="gcard__badge">🎁 כרטיס מתנה</span><span class="gcard__brand">נחמן הפקות</span></div>
+						<p class="gcard__to">ל<b data-g="to">מי שמקבל/ת</b></p>
+						<p class="gcard__what" data-g="pkg"></p>
+						<p class="gcard__msg" data-g="msg">כאן תופיע ההקדשה שלכם</p>
+						<p class="gcard__from">באהבה, <b data-g="from">…</b></p>
+						<div class="gcard__code"><span>קוד אישי</span><b>יישלח אחרי התשלום</b></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
 	<section class="section section--dark" id="process">
 		<div class="container">
 			<header class="section__head">
@@ -518,7 +553,7 @@
 					</div>
 				</figure>
 			</div>
-			<p class="promo__cta"><a class="btn btn--fire" href="#contact">שכנעתם אותי – הזמינו עריכה</a></p>
+			<p class="promo__cta"><a class="btn btn--fire" href="#contact">שכנעתם אותי – הזמינו עריכה</a> <button class="btn btn--ghost share-btn" type="button" data-np-share>📲 שתפו חבר</button></p>
 		</div>
 	</section>
 
@@ -559,6 +594,7 @@
 	<div class="container site-footer__bottom">
 		<span>© 2026 נחמן הפקות · Nachman Productions</span>
 		<span class="site-footer__links"><a href="tips.html">טיפים לצילום</a><a href="legal.html">מדיניות פרטיות ותנאי שימוש</a></span>
+		<button class="share-link" type="button" data-np-share>📲 שתפו את האתר</button>
 		<a href="#top">חזרה למעלה ↑</a>
 	</div>
 </footer>
@@ -571,6 +607,6 @@
 <a class="wa-float" href="https://katzr.net/a60665" target="_blank" rel="noopener" aria-label="שלחו לנו הודעה בוואצאפ"><svg class="wa-icon" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="#25D366"/><path fill="#fff" d="M24 10.5a13.4 13.4 0 0 0-11.5 20.3L10.6 37.5l6.9-1.8A13.4 13.4 0 1 0 24 10.5zm0 24.5c-2 0-4-.5-5.7-1.6l-.4-.2-4.1 1.1 1.1-4-.3-.4A11.1 11.1 0 1 1 24 35zm6.1-8.3c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2l-1 1.3c-.2.2-.4.3-.7.1a9.1 9.1 0 0 1-4.5-3.9c-.3-.6.3-.5 1-1.8.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.5-.6-.8-.6h-.6a1.2 1.2 0 0 0-.9.4 3.8 3.8 0 0 0-1.2 2.8 6.6 6.6 0 0 0 1.4 3.5 15.1 15.1 0 0 0 5.8 5.1c2.2.9 3 1 4.1.8a3.5 3.5 0 0 0 2.3-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4z"/></svg><span class="wa-float__tip">שאלה? כתבו לנו בוואצאפ</span></a>
 <script src="assets/js/ui.js?v=95f98fa4dd" defer></script>
 <script src="assets/js/more.js?v=d3dcefc640" defer></script>
-<script src="assets/js/fx.js?v=3d2537d6a1" defer></script>
+<script src="assets/js/fx.js?v=beb1ebf0c4" defer></script>
 </body>
 </html>

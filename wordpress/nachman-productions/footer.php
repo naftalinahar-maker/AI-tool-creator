@@ -49,6 +49,7 @@ $np_socials = array_filter(
 	</div>
 	<div class="container site-footer__bottom">
 		<span>© <?php echo esc_html( wp_date( 'Y' ) ); ?> נחמן הפקות · Nachman Productions</span>
+		<button class="share-link" type="button" data-np-share>📲 שתפו את האתר</button>
 		<a href="#top">חזרה למעלה ↑</a>
 	</div>
 </footer>
