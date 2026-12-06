@@ -527,9 +527,20 @@
 				template_params: { name: val('gift_from'), email: val('gift_email'), film_type: '🎁 כרטיס מתנה', 'package': sel.value, message: msg }
 			})
 		}).then(function (r) {
-			if (!r.ok) throw new Error(r.status);
-			form.reset(); paint(); ok.hidden = false;
-		}).catch(function () { err.hidden = false; }).then(function () {
+			if (r.ok) { form.reset(); paint(); ok.hidden = false; return; }
+			return r.text().then(function (t) { throw new Error(r.status + ' ' + t); });
+		}).catch(function (x) {
+			// Show the technical reason (helps fixing it) and a WhatsApp button so the order still gets through.
+			var why = err.querySelector('.gift__why');
+			if (!why) {
+				why = document.createElement('small'); why.className = 'gift__why'; err.appendChild(why);
+				var wa = document.createElement('a'); wa.className = 'btn btn--ghost btn--sm gift__wa'; wa.target = '_blank'; wa.rel = 'noopener';
+				wa.textContent = '💬 שלחו את ההזמנה בוואטסאפ'; err.appendChild(wa);
+			}
+			why.textContent = String(x && x.message || x);
+			err.querySelector('.gift__wa').href = 'https://wa.me/972584488148?text=' + encodeURIComponent(msg);
+			err.hidden = false;
+		}).then(function () {
 			btn.disabled = false;
 			(ok.hidden ? err : ok).scrollIntoView({ block: 'center', behavior: 'smooth' });
 		});

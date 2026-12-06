@@ -1023,3 +1023,6 @@ html[data-theme="light"] .quiz__opt { border-color: rgba(60, 30, 10, .2); backgr
 .promo__cta .share-btn { margin-inline-start: 10px; }
 .share-link { background: none; border: 0; padding: 0; color: var(--fire-1); font: inherit; cursor: pointer; }
 .share-link:hover { text-decoration: underline; }
+
+.gift__why { display: block; margin-top: 6px; direction: ltr; text-align: left; font-size: 12px; opacity: .8; overflow-wrap: anywhere; }
+.gift__wa { margin-top: 10px; }
