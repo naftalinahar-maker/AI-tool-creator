@@ -2,7 +2,7 @@
    Pages: network first (always fresh), fall back to the cached copy when offline.
    Files (CSS/JS/images): served from cache, refreshed in the background.
    Videos are never cached (too large; they stream from the network). */
-var CACHE = 'np-v2';
+var CACHE = 'np-v3';
 var CORE = ['./', 'index.html', 'tips.html', 'legal.html', 'manifest.webmanifest', 'assets/img/logo.webp', 'assets/img/icon-192.png'];
 
 self.addEventListener('install', function (e) {

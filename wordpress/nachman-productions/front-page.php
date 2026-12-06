@@ -48,7 +48,7 @@ $np_faq = array(
 
 	<!-- HERO -->
 	<section class="hero" style="--hero-img:url('<?php echo np_img( 'hero.webp' ); ?>')">
-		<video class="hero__video" src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero.mp4' ); ?>" poster="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero-poster.webp' ); ?>" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" disablePictureInPicture controlsList="nodownload"></video>
+		<video class="hero__video" data-src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero.mp4' ); ?>" poster="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero-poster.webp' ); ?>" autoplay muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" disablePictureInPicture controlsList="nodownload"></video>
 		<div class="hero__embers" aria-hidden="true"></div>
 		<div class="container hero__inner">
 			<p class="eyebrow">נחמן הפקות · Nachman Productions</p>

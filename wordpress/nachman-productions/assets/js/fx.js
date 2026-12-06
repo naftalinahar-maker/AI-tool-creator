@@ -279,3 +279,22 @@
 		toast('✅ האתר הותקן כאפליקציה!');
 	});
 })();
+
+/* np-hero-lazy: the background video starts downloading only after the page has finished loading,
+   and not at all for data-saver or reduced-motion visitors (they keep the still poster). */
+(function () {
+	'use strict';
+	var v = document.querySelector('.hero__video[data-src]');
+	if (!v) return;
+	var c = navigator.connection;
+	if ((c && (c.saveData || /2g/.test(c.effectiveType || ''))) ||
+		(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+		document.documentElement.classList.contains('a11y-still')) return;
+	var go = function () {
+		v.src = v.getAttribute('data-src');
+		v.removeAttribute('data-src');
+		var p = v.play(); if (p && p.catch) p.catch(function () {});
+	};
+	if (document.readyState === 'complete') setTimeout(go, 300);
+	else window.addEventListener('load', function () { setTimeout(go, 300); });
+})();

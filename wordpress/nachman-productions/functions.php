@@ -49,6 +49,18 @@ function np_assets() {
 add_action( 'wp_enqueue_scripts', 'np_assets' );
 
 /**
+ * Load Google Fonts without blocking the first paint.
+ */
+function np_async_fonts( $tag, $handle, $href ) {
+	if ( 'np-fonts' !== $handle ) {
+		return $tag;
+	}
+	$async = str_replace( "media='all'", "media='print' onload=\"this.media='all'\"", $tag );
+	return $async . '<noscript><link rel="stylesheet" href="' . esc_url( $href ) . '" /></noscript>' . "\n";
+}
+add_filter( 'style_loader_tag', 'np_async_fonts', 10, 3 );
+
+/**
  * Preconnect for Google Fonts.
  */
 function np_resource_hints( $urls, $relation ) {
