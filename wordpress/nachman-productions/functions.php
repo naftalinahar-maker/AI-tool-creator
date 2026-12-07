@@ -176,3 +176,11 @@ function np_videos( $key = 'np_videos' ) {
 	}
 	return $out;
 }
+
+/**
+ * Title of the home page (browser tab and Google).
+ */
+function np_front_title( $title ) {
+	return is_front_page() ? 'נחמן הפקות – עריכת סרטים במחירים הכי זולים!' : $title;
+}
+add_filter( 'pre_get_document_title', 'np_front_title' );

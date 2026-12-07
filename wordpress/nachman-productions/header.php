@@ -21,7 +21,7 @@
 	<meta property="og:type" content="website">
 	<meta property="og:locale" content="he_IL">
 	<meta property="og:site_name" content="נחמן הפקות">
-	<meta property="og:title" content="נחמן הפקות – עריכת סרטים במחירים הכי זולים">
+	<meta property="og:title" content="נחמן הפקות – עריכת סרטים במחירים הכי זולים!">
 	<meta property="og:description" content="נחמן הפקות – עריכת סרטים מקצועית במחיר הכי זול: כל סוגי הסרטים עד חצי שעה, עריכה משולבת AI ואיכות 4K. סרטון מ-₪20 בלבד.">
 	<meta property="og:url" content="<?php echo esc_url( home_url( '/' ) ); ?>">
 	<meta property="og:image" content="<?php echo np_img( 'og.jpg' ); ?>">
