@@ -96,7 +96,7 @@
 			break;
 		}
 		var rot = h1.querySelector('.rotator');
-		var words = [WORD, 'חתונות', 'רילס', 'סרטוני עסקים', 'בר מצווה', 'סרטוני יוטיוב'];
+		var words = [WORD, 'רילס', 'סרטוני עסקים', 'סרטוני יוטיוב', 'טיולים', 'מזכרות'];
 		var wi = 0;
 		var typeTo = function (target, done) {
 			var cur = rot.textContent;
@@ -120,7 +120,7 @@
 
 	// ---------- Flipping price cards ----------
 	var FIT = [
-		'מתאים לסרט אחד – אירוע, מתנה או רילס בודד.',
+		'מתאים לסרט אחד – מזכרת, מתנה או רילס בודד.',
 		'מתאים למי שמעלה תוכן לרשתות באופן קבוע.',
 		'הכי משתלם לעסקים ויוצרים שצריכים הרבה תוכן.'
 	];
@@ -344,6 +344,28 @@
 		if (isFirstDay(new Date(+today - k * day))) { candles = Math.min(8, k + 2); break; }
 	}
 	if (!candles) return;
+	document.documentElement.classList.add('is-hanukkah');
+
+	// Hanukkah-only game: the dreidel. Its code is downloaded only when someone presses play.
+	var fx = document.querySelector('script[src*="/fx.js"], script[src^="fx.js"], script[src*="assets/js/fx.js"]');
+	var gameSrc = fx ? fx.src.replace(/fx\.js(\?[^#]*)?$/, 'sevivon.js$1') : '';
+	function playSevivon(btn) {
+		if (window.npSevivon) { window.npSevivon.open(); return; }
+		if (!gameSrc) return;
+		if (btn) btn.disabled = true;
+		var sc = document.createElement('script');
+		sc.src = gameSrc;
+		sc.onload = sc.onerror = function () { if (btn) btn.disabled = false; };
+		document.body.appendChild(sc);
+	}
+	var gameSec = document.querySelector('#game .container');
+	if (gameSec) {
+		var gb = document.createElement('div');
+		gb.className = 'hnk-game';
+		gb.innerHTML = '<p class="hnk-game__tag">🕎 רק בחנוכה!</p><button class="btn btn--ghost" type="button">🎲 משחק חנוכה: סביבון נחמן</button>';
+		gb.querySelector('button').addEventListener('click', function () { playSevivon(this); });
+		gameSec.appendChild(gb);
+	}
 	try { if (sessionStorage.getItem('np-hanukkah-off')) return; } catch (e) { /* ignore */ }
 
 	var NAMES = ['', 'הנר הראשון', 'הנר השני', 'הנר השלישי', 'הנר הרביעי', 'הנר החמישי', 'הנר השישי', 'הנר השביעי', 'הנר השמיני'];
@@ -364,14 +386,15 @@
 	bar.setAttribute('role', 'note');
 	bar.innerHTML = svg +
 		'<p class="hnk__text"><b>חנוכה שמח! 🕎</b> <span>הערב מדליקים את ' + NAMES[candles] + '. נחמן הפקות מאחלים חג מלא אור 🍩</span></p>' +
+		'<button class="hnk__play" type="button">🎲 שחקו בסביבון</button>' +
 		'<button class="hnk__close" type="button" aria-label="סגירת ברכת החג">✕</button>';
+	bar.querySelector('.hnk__play').addEventListener('click', function () { playSevivon(this); });
 	bar.querySelector('.hnk__close').addEventListener('click', function () {
 		bar.remove();
 		try { sessionStorage.setItem('np-hanukkah-off', '1'); } catch (e) { /* ignore */ }
 	});
 	var header = document.querySelector('.site-header');
 	document.body.insertBefore(bar, header || document.body.firstChild);
-	document.documentElement.classList.add('is-hanukkah');
 })();
 
 /* np-quiz: "which package suits you?" – three quick questions, then a recommendation that
@@ -547,4 +570,92 @@
 			(ok.hidden ? err : ok).scrollIntoView({ block: 'center', behavior: 'smooth' });
 		});
 	});
+})();
+
+/* np-easter: secret dragon rain. Type "נחמן" / "nachman" / "dragon" on the keyboard,
+   or tap the © line at the bottom of the page 5 times quickly. */
+(function () {
+	'use strict';
+	var busy = false;
+	function rain() {
+		if (busy) return;
+		busy = true;
+		var still = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-still');
+		var box = document.createElement('div');
+		box.className = 'dragon-rain';
+		box.setAttribute('aria-hidden', 'true');
+		var ICONS = ['🐉', '🐉', '🐉', '🔥', '🐲', '✨'];
+		var n = still ? 0 : (window.innerWidth < 600 ? 28 : 46);
+		for (var i = 0; i < n; i++) {
+			var d = document.createElement('span');
+			d.textContent = ICONS[Math.floor(Math.random() * ICONS.length)];
+			d.style.left = (Math.random() * 100) + '%';
+			d.style.fontSize = (22 + Math.random() * 34) + 'px';
+			d.style.animationDuration = (2.2 + Math.random() * 2.2) + 's';
+			d.style.animationDelay = (Math.random() * 1.6) + 's';
+			box.appendChild(d);
+		}
+		var msg = document.createElement('div');
+		msg.className = 'dragon-rain__msg';
+		msg.setAttribute('role', 'status');
+		msg.textContent = '🐉 מצאתם את הסוד של נחמן הפקות!';
+		document.body.appendChild(box);
+		document.body.appendChild(msg);
+		setTimeout(function () { box.remove(); msg.remove(); busy = false; }, 5200);
+	}
+	var typed = '';
+	document.addEventListener('keydown', function (e) {
+		var t = e.target;
+		if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+		if (!e.key || e.key.length !== 1) return;
+		typed = (typed + e.key.toLowerCase()).slice(-8);
+		if (/(נחמן|nachman|dragon)$/.test(typed)) { typed = ''; rain(); }
+	});
+	var copy = document.querySelector('.site-footer__bottom > span:first-child');
+	if (copy) {
+		var taps = [];
+		copy.addEventListener('click', function () {
+			var now = Date.now();
+			taps = taps.filter(function (x) { return now - x < 2500; });
+			taps.push(now);
+			if (taps.length >= 5) { taps = []; rain(); }
+		});
+	}
+	window.npDragonRain = rain;
+})();
+
+/* np-night: between 22:00 and 6:00 the site gets a starry night look with a moon,
+   and the contact form says replies come in the morning. */
+(function () {
+	'use strict';
+	var forced = /[?&]night=1/.test(location.search);
+	var h = new Date().getHours();
+	if (!forced && !(h >= 22 || h < 6)) return;
+	var root = document.documentElement;
+	root.classList.add('is-night');
+	var sky = document.createElement('div');
+	sky.className = 'night-sky';
+	sky.setAttribute('aria-hidden', 'true');
+	var n = window.innerWidth < 600 ? 40 : 80, html = '';
+	for (var i = 0; i < n; i++) {
+		var size = Math.random() < 0.15 ? 3 : (Math.random() < 0.5 ? 2 : 1);
+		html += '<i style="left:' + (Math.random() * 100).toFixed(2) + '%;top:' + (Math.random() * 100).toFixed(2) + '%;width:' + size + 'px;height:' + size +
+			'px;animation-delay:' + (Math.random() * 4).toFixed(2) + 's"></i>';
+	}
+	sky.innerHTML = html;
+	document.body.appendChild(sky);
+	var hero = document.querySelector('.hero');
+	if (hero) {
+		var moon = document.createElement('div');
+		moon.className = 'night-moon';
+		moon.setAttribute('aria-hidden', 'true');
+		hero.appendChild(moon);
+	}
+	var form = document.querySelector('#contact form');
+	if (form) {
+		var note = document.createElement('p');
+		note.className = 'night-note';
+		note.textContent = '🌙 לילה טוב! אפשר לשלוח עכשיו – נחמן יענה מחר בבוקר.';
+		form.parentNode.insertBefore(note, form);
+	}
 })();

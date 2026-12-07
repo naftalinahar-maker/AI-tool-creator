@@ -1029,3 +1029,49 @@ html[data-theme="light"] .quiz__opt { border-color: rgba(60, 30, 10, .2); backgr
 
 /* Services: with 7 cards, the last one ("כל סרט אחר") stretches so the grid has no gap. */
 @media (min-width: 561px) { #services .grid--4 > .card:last-child:nth-child(4n + 3) { grid-column: span 2; } }
+
+/* ---------- Hanukkah game: the dreidel ---------- */
+.hnk__play { flex: none; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255, 207, 90, .6); background: rgba(255, 207, 90, .12); color: #ffcf5a; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.hnk__play:hover { background: rgba(255, 207, 90, .22); }
+@media (max-width: 560px) { .hnk { flex-wrap: wrap; } .hnk__text { flex: 1 1 calc(100% - 90px); min-width: 0; } .hnk__play { font-size: 13px; padding: 5px 12px; } }
+.hnk-game { margin-top: 26px; padding-top: 22px; border-top: 1px dashed rgba(255, 207, 90, .3); }
+.hnk-game__tag { margin: 0 0 10px; color: #ffcf5a; font-weight: 700; }
+.sev__box { background: radial-gradient(circle at 50% 35%, #1b2f66, #0b1020 70%); border-color: rgba(255, 207, 90, .55); }
+.sev__score { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 18px 56px 10px; text-align: center; }
+.sev__score span { display: block; font-size: 14px; color: #cdd5f0; }
+.sev__score b { font-size: 22px; color: #ffcf5a; }
+.sev__pot b { font-size: 26px; }
+.sev__round { margin: 0; text-align: center; color: #cdd5f0; font-size: 15px; }
+.sev__stage { flex: 1; display: grid; place-items: center; perspective: 600px; }
+.sev__top { position: relative; width: 120px; height: 150px; border-radius: 18px 18px 60px 60px; display: grid; place-items: center;
+	background: linear-gradient(135deg, #ffcf5a, #ff8a1f 55%, #e2410f); box-shadow: 0 18px 40px -10px rgba(255, 140, 30, .7), inset 0 -10px 20px rgba(0, 0, 0, .25); }
+.sev__top::before { content: ""; position: absolute; top: -34px; left: 50%; width: 14px; height: 38px; margin-left: -7px; border-radius: 6px; background: #ffcf5a; }
+.sev__top::after { content: ""; position: absolute; bottom: -22px; left: 50%; border: 14px solid transparent; border-top: 24px solid #e2410f; margin-left: -14px; }
+.sev__letter { font-family: var(--head); font-size: 76px; line-height: 1; color: #1b0d05; }
+.sev__top.is-spin { animation: sev-spin 1.5s cubic-bezier(.2, .7, .3, 1); }
+@keyframes sev-spin { 0% { transform: rotateY(0) rotateZ(0); } 50% { transform: rotateY(1440deg) rotateZ(-8deg); } 100% { transform: rotateY(2160deg) rotateZ(0); } }
+.sev__msg { min-height: 3em; margin: 0; padding: 0 20px; text-align: center; font-size: 17px; line-height: 1.5; }
+.sev__actions { display: flex; justify-content: center; padding: 14px 16px 22px; }
+.sev__screen { inset: 0; background: rgba(11, 16, 32, .9); }
+.sev .npg__rules b { color: #ffcf5a; font-size: 20px; }
+
+/* ---------- Easter egg: dragon rain ---------- */
+.dragon-rain { position: fixed; inset: 0; z-index: 10002; overflow: hidden; pointer-events: none; }
+.dragon-rain span { position: absolute; top: -70px; animation: dragon-fall linear both; filter: drop-shadow(0 0 10px rgba(255, 110, 20, .6)); }
+@keyframes dragon-fall { to { transform: translateY(calc(100vh + 140px)) rotate(360deg); } }
+.dragon-rain__msg { position: fixed; z-index: 10003; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 16px 26px; border-radius: 18px;
+	background: rgba(11, 8, 7, .9); border: 1px solid #ffcf5a; color: #ffcf5a; font-family: var(--head); font-size: clamp(20px, 5vw, 30px); text-align: center;
+	box-shadow: 0 0 60px rgba(255, 110, 20, .5); animation: rain-msg 5.2s ease both; pointer-events: none; }
+@keyframes rain-msg { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.7); } 10%, 85% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; } }
+
+/* ---------- Night mode (22:00–6:00) ---------- */
+.night-sky { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.night-sky i { position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .8); opacity: .55; animation: twinkle 3.2s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .15; } to { opacity: .8; } }
+.night-moon { position: absolute; z-index: 1; top: 34px; left: 6%; width: 78px; height: 78px; border-radius: 50%; pointer-events: none;
+	box-shadow: -16px 10px 0 0 #fff3c4; filter: drop-shadow(0 0 22px rgba(255, 243, 196, .55)); transform: rotate(-20deg); }
+.night-note { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; background: rgba(27, 47, 102, .5); border: 1px solid rgba(160, 180, 255, .35); font-size: 15px; text-align: center; }
+html[data-theme="light"] .night-sky, html[data-theme="light"] .night-moon { display: none; }
+@media (max-width: 560px) { .night-moon { width: 54px; height: 54px; top: 18px; box-shadow: -11px 7px 0 0 #fff3c4; } }
+@media (prefers-reduced-motion: reduce) { .night-sky i, .sev__top.is-spin { animation: none; } }
+html.a11y-still .night-sky i { animation: none; }
