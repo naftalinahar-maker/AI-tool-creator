@@ -1026,3 +1026,6 @@ html[data-theme="light"] .quiz__opt { border-color: rgba(60, 30, 10, .2); backgr
 
 .gift__why { display: block; margin-top: 6px; direction: ltr; text-align: left; font-size: 12px; opacity: .8; overflow-wrap: anywhere; }
 .gift__wa { margin-top: 10px; }
+
+/* Services: with 7 cards, the last one ("כל סרט אחר") stretches so the grid has no gap. */
+@media (min-width: 561px) { #services .grid--4 > .card:last-child:nth-child(4n + 3) { grid-column: span 2; } }
