@@ -1075,3 +1075,19 @@ html[data-theme="light"] .night-sky, html[data-theme="light"] .night-moon { disp
 @media (max-width: 560px) { .night-moon { width: 54px; height: 54px; top: 18px; box-shadow: -11px 7px 0 0 #fff3c4; } }
 @media (prefers-reduced-motion: reduce) { .night-sky i, .sev__top.is-spin { animation: none; } }
 html.a11y-still .night-sky i { animation: none; }
+
+/* ---------- Dragon mouse cursor 🐲 (computers with a mouse only) ---------- */
+@media (hover: hover) and (pointer: fine) {
+	html, body, body * {
+		cursor: url(../img/cursor-dragon-32.png) 3 18, auto !important;
+		cursor: -webkit-image-set(url(../img/cursor-dragon-32.png) 1x, url(../img/cursor-dragon-64.png) 2x) 3 18, auto !important;
+		cursor: image-set(url(../img/cursor-dragon-32.png) 1x, url(../img/cursor-dragon-64.png) 2x) 3 18, auto !important;
+	}
+	body a, body button, body select, body summary, body label, body [role="button"], body .npg__item, body .quiz__opt {
+		cursor: url(../img/cursor-dragon-32.png) 3 18, pointer !important;
+		cursor: -webkit-image-set(url(../img/cursor-dragon-32.png) 1x, url(../img/cursor-dragon-64.png) 2x) 3 18, pointer !important;
+		cursor: image-set(url(../img/cursor-dragon-32.png) 1x, url(../img/cursor-dragon-64.png) 2x) 3 18, pointer !important;
+	}
+	body input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), body textarea { cursor: text !important; }
+	body button:disabled { cursor: not-allowed !important; }
+}
