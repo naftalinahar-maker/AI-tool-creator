@@ -190,7 +190,7 @@ def page_from_home(home, title, desc, path, body, ld=None):
 	footer = re.search(r'<footer class="site-footer".*?</footer>', home, re.S).group(0).replace('href="#top"', 'href="#top-of-page"').replace('href="#', 'href="./#').replace('href="./#top-of-page"', 'href="#top"')
 	wa = re.search(r'<a class="wa-float".*?</a>', home, re.S)
 	scripts = "\n".join(s for s in re.findall(r"<script src=[^>]*></script>", home)
-	                    if any(k in s for k in ("main.js", "protect.js", "ui.js", "more.js", "fx.js")))
+	                    if any(k in s for k in ("main.js", "protect.js", "ui.js", "more.js", "site-config.js", "fx.js")))
 	html_tag = re.search(r"<html[^>]*>", home).group(0)
 	return (f"<!doctype html>\n{html_tag}\n{head}\n<body class=\"page\">\n<a class=\"skip-link\" href=\"#main\">דלג לתוכן</a>\n"
 	        f"{header}\n<main id=\"main\">\n{body}</main>\n{footer}\n{wa.group(0) if wa else ''}\n{scripts}\n</body>\n</html>\n")

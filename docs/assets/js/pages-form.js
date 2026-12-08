@@ -28,7 +28,7 @@
 					email: data.get('email') || '',
 					film_type: data.get('film_type') || '—',
 					'package': data.get('package') || '—',
-					message: plain((window.npBirthday ? 'הנחת יום הולדת של נחמן: 25% (ההזמנה נשלחה ביום ההולדת)\n' : '') + (data.get('message') || '—'))
+					message: plain((window.npBirthday ? 'הנחת יום הולדת של נחמן: ' + (window.npBirthdayPct || 0) + '% (ההזמנה נשלחה ביום ההולדת)\n' : '') + (data.get('message') || '—'))
 				}
 			})
 		}).then(function (r) {

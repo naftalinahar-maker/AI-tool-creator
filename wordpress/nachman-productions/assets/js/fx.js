@@ -77,8 +77,12 @@
 
 	// ---------- Rotating headline ----------
 	var h1 = document.querySelector('.hero__title');
+	var CFG = window.NP_CONFIG || {};
+	var words = (CFG.rotator && CFG.rotator.length) ? CFG.rotator.filter(Boolean) : ['סרטים', 'רילס', 'סרטוני עסקים', 'סרטוני יוטיוב', 'טיולים', 'מזכרות'];
 	var WORD = 'סרטים';
-	if (h1 && h1.textContent.indexOf(WORD) > -1 && !h1.querySelector('.rotator')) {
+	for (var wq = 0; wq < words.length; wq++) if (h1 && h1.textContent.indexOf(words[wq]) > -1) { WORD = words[wq]; break; }
+	if (words.indexOf(WORD) < 0) words.unshift(WORD);
+	if (h1 && words.length > 1 && h1.textContent.indexOf(WORD) > -1 && !h1.querySelector('.rotator')) {
 		var full = h1.textContent.trim();
 		h1.setAttribute('aria-label', full);
 		var walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
@@ -96,8 +100,7 @@
 			break;
 		}
 		var rot = h1.querySelector('.rotator');
-		var words = [WORD, 'רילס', 'סרטוני עסקים', 'סרטוני יוטיוב', 'טיולים', 'מזכרות'];
-		var wi = 0;
+		var wi = words.indexOf(WORD);
 		var typeTo = function (target, done) {
 			var cur = rot.textContent;
 			var del = function () {
@@ -757,12 +760,18 @@
    ?bday=1 forces it (for testing). */
 (function () {
 	'use strict';
+	var B = (window.NP_CONFIG && window.NP_CONFIG.birthday) || {};
+	var MONTHS = { 'תשרי': ['Tishri'], 'חשוון': ['Heshvan'], 'חשון': ['Heshvan'], 'כסלו': ['Kislev'], 'טבת': ['Tevet'], 'שבט': ['Shevat'],
+		'אדר': ['Adar', 'Adar II'], 'אדר א': ['Adar I'], 'אדר ב': ['Adar II'], 'ניסן': ['Nisan'], 'אייר': ['Iyar'], 'סיוון': ['Sivan'], 'סיון': ['Sivan'],
+		'תמוז': ['Tamuz'], 'אב': ['Av'], 'אלול': ['Elul'] };
+	var bMonth = MONTHS[String(B.month || 'טבת').replace(/['׳"״]/g, '').trim()] || ['Tevet'], bDay = +B.day || 7;
+	var pct = Math.max(0, Math.min(90, +(B.discount != null ? B.discount : 25))), factor = 1 - pct / 100;
 	var forced = /[?&]bday=1/.test(location.search), is = forced;
 	if (!is) {
 		try {
 			var o = {};
 			new Intl.DateTimeFormat('en-u-ca-hebrew', { month: 'long', day: 'numeric' }).formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
-			is = o.month === 'Tevet' && +o.day === 7;
+			is = bMonth.indexOf(o.month) > -1 && +o.day === bDay;
 		} catch (e) { return; }
 	}
 	if (!is) return;
@@ -774,27 +783,30 @@
 	// Banner
 	var bar = document.createElement('div');
 	bar.className = 'bday-bar'; bar.setAttribute('role', 'status');
-	bar.innerHTML = '<span class="bday-bar__cake" aria-hidden="true">🎂</span><span class="bday-bar__txt"><strong>היום יום ההולדת של נחמן!</strong> לכבוד זה: <b>25% הנחה</b> על כל הזמנה שנשלחת היום 🎉</span>';
+	bar.innerHTML = '<span class="bday-bar__cake" aria-hidden="true">🎂</span><span class="bday-bar__txt"><strong>היום יום ההולדת של נחמן!</strong> ' + (pct ? 'לכבוד זה: <b>' + pct + '% הנחה</b> על כל הזמנה שנשלחת היום 🎉' : 'תודה שאתם כאן 🎉') + '</span>';
 	var main = document.querySelector('main') || document.body.firstChild;
 	main.parentNode.insertBefore(bar, main);
 
+	window.npBirthdayPct = pct;
 	// Prices
+	if (pct) {
 	Array.prototype.forEach.call(document.querySelectorAll('#pricing .plan'), function (p) {
 		var num = p.querySelector('.plan__price .num'); if (!num) return;
 		var price = parseFloat(num.getAttribute('data-to') || num.textContent.replace(/[^\d.]/g, ''));
 		if (!price) return;
 		var b = document.createElement('p'); b.className = 'plan__bday';
-		b.textContent = '🎂 היום רק ' + nis(price * 0.75);
+		b.textContent = '🎂 היום רק ' + nis(price * factor);
 		p.querySelector('.plan__price').classList.add('is-old');
 		p.querySelector('.plan__price').insertAdjacentElement('afterend', b);
 	});
 	var pk = document.getElementById('form-package');
 	if (pk) Array.prototype.forEach.call(pk.options, function (op) {
 		var m = /₪\s?(\d+(?:\.\d+)?)/.exec(op.value); if (!m) return;
-		var t = op.value + ' -> ' + nis(+m[1] * 0.75) + ' (הנחת יום הולדת 25%)';
-		op.textContent = op.value.replace(/₪\s?\d+(\.\d+)?/, nis(+m[1] * 0.75)) + ' 🎂 (במקום ₪' + m[1] + ')';
+		var t = op.value + ' -> ' + nis(+m[1] * factor) + ' (הנחת יום הולדת ' + pct + '%)';
+		op.textContent = op.value.replace(/₪\s?\d+(\.\d+)?/, nis(+m[1] * factor)) + ' 🎂 (במקום ₪' + m[1] + ')';
 		op.value = t;
 	});
+	}
 
 	// Balloons, once per visit
 	if (still) return;
@@ -818,9 +830,14 @@
 	'use strict';
 	var spots = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
 	var info = document.querySelector('.hunt-info__count');
-	if (spots.length < 5) return;
+	if (spots.length < 1) return;
 	for (var i = spots.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = spots[i]; spots[i] = spots[j]; spots[j] = t; }
-	var TOTAL = 5, found = 0, badge = null;
+	var TOTAL = Math.max(0, Math.min(10, Math.round(+((window.NP_CONFIG || {}).huntDragons != null ? window.NP_CONFIG.huntDragons : 5)))), found = 0, badge = null;
+	var hi = document.querySelector('.hunt-info');
+	if (!TOTAL) { if (hi) hi.hidden = true; return; }
+	TOTAL = Math.min(TOTAL, spots.length);
+	if (hi) { var hp = hi.querySelector('p'); if (hp) hp.innerHTML = hp.innerHTML.replace(/\d+ דרקונים/, TOTAL + ' דרקונים'); }
+	if (info) info.textContent = 'מצאתם 0 מתוך ' + TOTAL;
 	function say() {
 		var txt = 'מצאתם ' + found + ' מתוך ' + TOTAL;
 		if (info) info.textContent = txt;
@@ -849,7 +866,7 @@
 				if (window.npDragonRain) window.npDragonRain();
 				setTimeout(function () {
 					var m = document.querySelector('.dragon-rain__msg');
-					if (m) m.textContent = '🏆 כל הכבוד! מצאתם את כל 5 הדרקונים!';
+					if (m) m.textContent = '🏆 כל הכבוד! מצאתם את כל ' + TOTAL + ' הדרקונים!';
 				}, 30);
 				if (info) info.textContent = '🏆 מצאתם את כולם! תרעננו את הדף – והם יתחבאו מחדש.';
 			}
@@ -863,41 +880,11 @@
 	'use strict';
 	var box = document.querySelector('[data-ideas]'); if (!box) return;
 	var out = box.querySelector('.ideas__text'), btn = box.querySelector('.ideas__btn'), use = box.querySelector('.ideas__use');
-	var IDEAS = [
-		'🐶 יום בחיים של הכלב (או החתול) שלכם – מהבוקר עד הלילה',
-		'🎂 סרטון הפתעה ליום הולדת עם ברכות מכל המשפחה',
-		'🍳 מתכון אהוב של סבתא – מצולם צעד אחרי צעד',
-		'🧳 סיכום הטיול האחרון שלכם בדקה אחת',
-		'📸 "אז והיום" – תמונות ישנות מול תמונות חדשות',
-		'🏠 סיור בחדר שלכם, כמו בתוכנית טלוויזיה',
-		'⚽ הרגעים הכי טובים מהמשחק או מהאימון',
-		'🎨 ציור או יצירה מההתחלה ועד הסוף – בהילוך מהיר',
-		'🌱 צמח שגדל – צילום כל יום במשך שבוע',
-		'🎤 ראיון קצר עם סבא או סבתא על הילדות שלהם',
-		'🛍️ סרטון שמציג מוצר של העסק שלכם ב־30 שניות',
-		'😂 בלופרים – כל הטעויות המצחיקות מהצילומים',
-		'🎒 יום ראשון בבית הספר – לפני ואחרי',
-		'🏖️ קיץ במשפחה – כל הרגעים הכי שמחים',
-		'🧩 אתגר משפחתי מצחיק – מי מנצח?',
-		'📚 המלצה על הספר האהוב עליכם בדקה',
-		'🎁 פתיחת מתנות – עם מוזיקה וכתוביות',
-		'🚲 רכיבה באופניים עם מצלמה על הקסדה',
-		'🕯️ הדלקת נרות חנוכה עם כל המשפחה',
-		'🍰 הכנת עוגה – ועכשיו טועמים!',
-		'🏫 סיכום שנה של הכיתה או של החוג',
-		'🌅 שקיעה יפה בהילוך מהיר – עם מוזיקה רגועה',
-		'🐾 טיול בגן החיות – החיות הכי מצחיקות',
-		'🎮 הסבר על המשחק האהוב עליכם',
-		'💪 אימון כושר קצר שכולם יכולים לעשות בבית',
-		'🎶 קליפ לשיר שאתם אוהבים – עם כל החברים',
-		'🧹 "לפני ואחרי" של סידור החדר',
-		'✈️ איך אורזים מזוודה בדקה',
-		'🌧️ יום גשום בבית – מה עושים?',
-		'🎬 סרט קצר עם עלילה – אתם הבמאים!'
-	];
+	var IDEAS = ((window.NP_CONFIG || {}).ideas || []).filter(Boolean);
+	if (!IDEAS.length) IDEAS = ["🐶 יום בחיים של הכלב (או החתול) שלכם – מהבוקר עד הלילה", "🎂 סרטון הפתעה ליום הולדת עם ברכות מכל המשפחה", "🍳 מתכון אהוב של סבתא – מצולם צעד אחרי צעד", "🧳 סיכום הטיול האחרון שלכם בדקה אחת", "📸 \"אז והיום\" – תמונות ישנות מול תמונות חדשות", "🏠 סיור בחדר שלכם, כמו בתוכנית טלוויזיה", "⚽ הרגעים הכי טובים מהמשחק או מהאימון", "🎨 ציור או יצירה מההתחלה ועד הסוף – בהילוך מהיר", "🌱 צמח שגדל – צילום כל יום במשך שבוע", "🎤 ראיון קצר עם סבא או סבתא על הילדות שלהם", "🛍️ סרטון שמציג מוצר של העסק שלכם ב־30 שניות", "😂 בלופרים – כל הטעויות המצחיקות מהצילומים", "🎒 יום ראשון בבית הספר – לפני ואחרי", "🏖️ קיץ במשפחה – כל הרגעים הכי שמחים", "🧩 אתגר משפחתי מצחיק – מי מנצח?", "📚 המלצה על הספר האהוב עליכם בדקה", "🎁 פתיחת מתנות – עם מוזיקה וכתוביות", "🚲 רכיבה באופניים עם מצלמה על הקסדה", "🕯️ הדלקת נרות חנוכה עם כל המשפחה", "🍰 הכנת עוגה – ועכשיו טועמים!", "🏫 סיכום שנה של הכיתה או של החוג", "🌅 שקיעה יפה בהילוך מהיר – עם מוזיקה רגועה", "🐾 טיול בגן החיות – החיות הכי מצחיקות", "🎮 הסבר על המשחק האהוב עליכם", "💪 אימון כושר קצר שכולם יכולים לעשות בבית", "🎶 קליפ לשיר שאתם אוהבים – עם כל החברים", "🧹 \"לפני ואחרי\" של סידור החדר", "✈️ איך אורזים מזוודה בדקה", "🌧️ יום גשום בבית – מה עושים?", "🎬 סרט קצר עם עלילה – אתם הבמאים!"];
 	var last = -1;
 	btn.addEventListener('click', function () {
-		var i; do { i = Math.floor(Math.random() * IDEAS.length); } while (i === last);
+		var i; do { i = Math.floor(Math.random() * IDEAS.length); } while (i === last && IDEAS.length > 1);
 		last = i;
 		out.textContent = IDEAS[i];
 		out.classList.remove('is-new'); void out.offsetWidth; out.classList.add('is-new');
@@ -907,5 +894,16 @@
 	use.addEventListener('click', function () {
 		var ta = document.querySelector('form[name="contact"] textarea[name="message"]');
 		if (ta) ta.value = 'רעיון לסרטון: ' + out.textContent.replace(/^\S+\s/, '') + (ta.value ? '\n' + ta.value : '');
+	});
+})();
+
+/* np-avail: the "free / busy" light in the hero, from the site settings. */
+(function () {
+	'use strict';
+	var C = window.NP_CONFIG; if (!C) return;
+	Array.prototype.forEach.call(document.querySelectorAll('.avail'), function (a) {
+		a.classList.toggle('avail--busy', !!C.busy); a.classList.toggle('avail--free', !C.busy);
+		var t = a.querySelector('.avail__txt'), txt = C.busy ? C.busyText : C.freeText;
+		if (t && txt) t.textContent = txt;
 	});
 })();

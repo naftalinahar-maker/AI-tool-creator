@@ -98,6 +98,7 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 	<button class="b" id="view" title="תצוגת מחשב / טלפון">📱 טלפון</button>
 	<button class="b" id="showhid" title="להראות גם דברים שמופיעים רק אחרי לחיצה (תשובות, הודעות, שאלות בחידון)">👁️ מוסתרים</button>
 	<button class="b" id="pgset" title="שם הדף ותיאור לגוגל">⚙️ הגדרות דף</button>
+	<button class="b" id="cfgbtn" title="מילים מתחלפות, רעיונות, יום הולדת, רמזור, ציד דרקונים">🧩 הגדרות מיוחדות</button>
 	<span class="sp"></span>
 	<span id="state" class="hint"><span class="dot"></span> טוען…</span>
 	<button class="b" id="key" title="חיבור ל-GitHub">🔑</button>
@@ -213,6 +214,31 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 	<button data-cmd="removeFormat" title="ניקוי עיצוב">🧽</button>
 	<button data-cmd="done" title="סיום">✔️</button>
 </div>
+<dialog id="cfgdlg" style="max-width:640px">
+	<h2>🧩 הגדרות מיוחדות</h2>
+	<p class="hint">דברים שהאתר עושה לבד. השינויים כאן נשמרים לכל האתר מיד כשלוחצים "שמירה ופרסום".</p>
+	<div class="grp"><label for="c-rot">🔄 המילים המתחלפות בכותרת הראשית (מילה בכל שורה)</label>
+		<textarea id="c-rot" rows="6" style="width:100%"></textarea>
+		<p class="hint" style="margin:4px 0 0">המילה הראשונה שמופיעה בכותרת היא זו שמתחלפת.</p></div>
+	<div class="grp"><label for="c-ideas">🎲 הרעיונות במכונת הרעיונות (רעיון בכל שורה)</label>
+		<textarea id="c-ideas" rows="8" style="width:100%"></textarea></div>
+	<div class="grp"><span class="lbl">🎂 יום ההולדת (לפי הלוח העברי)</span>
+		<div class="row">
+			<select class="b" id="c-day"></select>
+			<select class="b" id="c-month"><option>תשרי</option><option>חשוון</option><option>כסלו</option><option>טבת</option><option>שבט</option><option>אדר</option><option>ניסן</option><option>אייר</option><option>סיוון</option><option>תמוז</option><option>אב</option><option>אלול</option></select>
+			<label class="row" style="gap:6px">הנחה: <input id="c-pct" type="number" min="0" max="90" style="width:70px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#120d0b;color:var(--text)">%</label>
+		</div></div>
+	<div class="grp"><span class="lbl">🚦 רמזור בראש האתר</span>
+		<div class="row"><label class="row" style="gap:6px"><input type="radio" name="c-busy" value="0"> 🟢 פנוי</label><label class="row" style="gap:6px"><input type="radio" name="c-busy" value="1"> 🟡 עמוס</label></div>
+		<label for="c-free" style="margin-top:8px">מה כתוב כשפנוי</label><input id="c-free" type="text">
+		<label for="c-bt" style="margin-top:8px">מה כתוב כשעמוס</label><input id="c-bt" type="text"></div>
+	<div class="grp"><label for="c-hunt">🐲 כמה דרקונים מתחבאים באתר (0 = בלי ציד)</label>
+		<input id="c-hunt" type="number" min="0" max="10" style="width:90px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#120d0b;color:var(--text)"></div>
+	<div class="row" style="justify-content:flex-end;margin-top:12px">
+		<button class="b" id="cfgcancel">ביטול</button>
+		<button class="b b--fire" id="cfgok">💾 שמירה ופרסום</button>
+	</div>
+</dialog>
 <dialog id="setdlg">
 	<h2>⚙️ הגדרות דף</h2>
 	<label class="lbl" for="settitle">שם הדף (מופיע בלשונית ובגוגל)</label>
@@ -934,6 +960,51 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 			var o = $('page').querySelector('option[value="' + file + '"]'); if (o) o.remove();
 			$('page').value = 'index.html'; load('index.html');
 		}).catch(function (e) { toast('לא הצלחתי למחוק: ' + e.message, 7000); });
+	};
+
+
+	// ---------- special settings (assets/js/site-config.js)
+	var CFGPATH = DIR + 'assets/js/site-config.js', cfgSha = null, cfgHead = '';
+	for (var dd = 1; dd <= 30; dd++) { var od = document.createElement('option'); od.value = dd; od.textContent = 'יום ' + dd; $('c-day').appendChild(od); }
+	var cdlg = $('cfgdlg');
+	function lines(id) { return $(id).value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+	$('cfgbtn').onclick = function () {
+		if (!key()) { toast('כדי לשנות הגדרות צריך קודם להתחבר (🔑).'); $('key').click(); return; }
+		gh(CFGPATH + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now()).then(function (j) {
+			cfgSha = j.sha;
+			var txt = b64dec(j.content), m = /^([\s\S]*?window\.NP_CONFIG\s*=\s*)(\{[\s\S]*\})\s*;?\s*$/.exec(txt);
+			if (!m) throw new Error('קובץ ההגדרות לא תקין');
+			cfgHead = m[1];
+			var c = JSON.parse(m[2]);
+			$('c-rot').value = (c.rotator || []).join('\n');
+			$('c-ideas').value = (c.ideas || []).join('\n');
+			var b = c.birthday || {};
+			$('c-day').value = b.day || 7; $('c-month').value = b.month || 'טבת'; $('c-pct').value = b.discount != null ? b.discount : 25;
+			Array.prototype.forEach.call(document.getElementsByName('c-busy'), function (r) { r.checked = (r.value === '1') === !!c.busy; });
+			$('c-free').value = c.freeText || ''; $('c-bt').value = c.busyText || '';
+			$('c-hunt').value = c.huntDragons != null ? c.huntDragons : 5;
+			cfgdlgData = c;
+			cdlg.showModal();
+		}).catch(function (e) { toast('לא הצלחתי לפתוח את ההגדרות: ' + e.message, 6000); });
+	};
+	var cfgdlgData = {};
+	$('cfgcancel').onclick = function () { cdlg.close(); };
+	$('cfgok').onclick = function () {
+		var c = cfgdlgData || {};
+		c.rotator = lines('c-rot');
+		c.ideas = lines('c-ideas');
+		c.birthday = { day: +$('c-day').value, month: $('c-month').value, discount: Math.max(0, Math.min(90, +$('c-pct').value || 0)) };
+		var busyR = document.querySelector('input[name="c-busy"]:checked'); c.busy = !!busyR && busyR.value === '1';
+		c.freeText = $('c-free').value.trim(); c.busyText = $('c-bt').value.trim();
+		c.huntDragons = Math.max(0, Math.min(10, Math.round(+$('c-hunt').value || 0)));
+		if (!c.rotator.length) { toast('צריך לפחות מילה אחת במילים המתחלפות.'); return; }
+		if (!c.ideas.length) { toast('צריך לפחות רעיון אחד.'); return; }
+		var btn = this; btn.disabled = true;
+		var body = (cfgHead || 'window.NP_CONFIG = ') + JSON.stringify(c, null, 1) + ';\n';
+		gh(CFGPATH, { method: 'PUT', body: JSON.stringify({ message: 'הגדרות מיוחדות מהעורך', content: b64enc(body), sha: cfgSha, branch: BRANCH }) }).then(function (r) {
+			cfgSha = r.content.sha; cdlg.close();
+			toast('💾 נשמר! תוך דקה-שתיים זה יופיע באתר.', 6000);
+		}).catch(function (e) { toast('השמירה נכשלה: ' + e.message, 7000); }).then(function () { btn.disabled = false; });
 	};
 
 	listPages();
