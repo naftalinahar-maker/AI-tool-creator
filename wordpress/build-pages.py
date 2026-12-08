@@ -19,7 +19,7 @@ EMAILJS = {
     "public_key": "JI8U8XBdhgaZi4hVj",
 }
 
-PAGES_JS = """/* Contact form via EmailJS (sends from Nachman's Gmail). */
+PAGES_JS = r"""/* Contact form via EmailJS (sends from Nachman's Gmail). */
 (function () {
 	'use strict';
 	var form = document.querySelector('form[name="contact"]');
@@ -27,6 +27,8 @@ PAGES_JS = """/* Contact form via EmailJS (sends from Nachman's Gmail). */
 	var ok = document.getElementById('form-ok');
 	var err = document.getElementById('form-err');
 
+	// EmailJS fails on emoji, so send plain text only.
+	var plain = function (t) { return String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/[ \t]{2,}/g, ' '); };
 	form.addEventListener('submit', function (e) {
 		e.preventDefault();
 		var data = new FormData(form);
@@ -47,11 +49,16 @@ PAGES_JS = """/* Contact form via EmailJS (sends from Nachman's Gmail). */
 					email: data.get('email') || '',
 					film_type: data.get('film_type') || '—',
 					'package': data.get('package') || '—',
-					message: data.get('message') || '—'
+					message: plain((window.npBirthday ? 'הנחת יום הולדת של נחמן: 5% (ההזמנה נשלחה ביום ההולדת)\n' : '') + (data.get('message') || '—'))
 				}
 			})
 		}).then(function (r) {
-			if (r.ok) { form.reset(); show(ok); return; }
+			if (r.ok) {
+				var first = String(data.get('name') || '').trim().split(/\s+/)[0];
+				form.reset(); show(ok);
+				location.href = 'thanks.html' + (first ? '?n=' + encodeURIComponent(first) : '');
+				return;
+			}
 			return r.text().then(function (t) { throw new Error(r.status + ' ' + t); });
 		}).catch(function (e) {
 			// Show EmailJS's reason so problems can be diagnosed.

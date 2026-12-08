@@ -143,6 +143,30 @@ def legal_body():
 """
 
 
+def thanks_body():
+	return """	<article class="article thanks">
+		<div class="container container--narrow">
+			<span class="thanks__dragon" aria-hidden="true">🐲</span>
+			<p class="eyebrow">הפנייה התקבלה</p>
+			<h1 class="section__title"><span data-thanks-name>תודה!</span> <span class="text-fire">נחמן יחזור אליך בקרוב</span> 🎉</h1>
+			<p class="section__lead">קיבלנו את הפרטים שלך. ככה זה ממשיך מכאן:</p>
+			<ol class="thanks__steps">
+				<li><span aria-hidden="true">📧</span><div><strong>בודקים את המייל</strong>שלחנו לך עכשיו מייל עם הסבר איך לשלוח את החומרים. לא מוצאים? תבדקו גם בספאם.</div></li>
+				<li><span aria-hidden="true">📤</span><div><strong>שולחים את החומרים</strong>עונים על המייל עם הסרטונים והתמונות. לקבצים גדולים – קישור Google Drive או WeTransfer.</div></li>
+				<li><span aria-hidden="true">🎬</span><div><strong>נחמן עורך</strong>הסרט נערך עם מוזיקה, כתוביות ומעברים – בדיוק כמו שביקשת.</div></li>
+				<li><span aria-hidden="true">🎁</span><div><strong>מקבלים סרט מוכן</strong>הסרט הערוך מגיע אליך, מוכן לשיתוף ולשמירה.</div></li>
+			</ol>
+			<div class="thanks__btns">
+				<a class="btn btn--fire" href="./">חזרה לאתר</a>
+				<a class="btn btn--ghost" href="tips.html">📸 טיפים לצילום</a>
+				<a class="btn btn--ghost" href="https://wa.me/972584488148" target="_blank" rel="noopener">💬 וואטסאפ לנחמן</a>
+			</div>
+		</div>
+	</article>
+	<script>(function(){var n=new URLSearchParams(location.search).get('n');if(n){n=n.slice(0,30);var e=document.querySelector('[data-thanks-name]');if(e)e.textContent='תודה, '+n+'!';}})();</script>
+"""
+
+
 def page_from_home(home, title, desc, path, body, ld=None):
 	head = re.search(r"<head>.*?</head>", home, re.S).group(0)
 	# Keep everything but the home page's title/description/SEO blocks, then add this page's.
@@ -205,6 +229,10 @@ def main(site):
 		"איך לצלם בטלפון סרטון שייערך מעולה: אור, יציבות, קול, כיוון הצילום ושליחת הקבצים. טיפים פשוטים מנחמן הפקות.", "tips.html", tips_body(), ld), encoding="utf-8")
 	(site / "legal.html").write_text(page_from_home(home, "מדיניות פרטיות ותנאי שימוש – נחמן הפקות",
 		"מדיניות הפרטיות ותנאי השימוש של נחמן הפקות: איזה מידע נאסף בטופס, איך משתמשים בו, והתנאים לשירות העריכה.", "legal.html", legal_body()), encoding="utf-8")
+
+	thanks = page_from_home(home, "תודה! – נחמן הפקות", "הפנייה לנחמן הפקות התקבלה.", "thanks.html", thanks_body())
+	thanks = thanks.replace("</head>", '\t<meta name="robots" content="noindex">\n</head>', 1)
+	(site / "thanks.html").write_text(thanks, encoding="utf-8")  # shown after the contact form; not in the sitemap
 
 	# --- App files
 	shutil.copy(MEDIA / "manifest.webmanifest", site / "manifest.webmanifest")

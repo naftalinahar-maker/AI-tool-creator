@@ -702,3 +702,210 @@
 		io.observe(box);
 	} else start(true);
 })();
+
+/* np-sound: a soft camera "click" on buttons and links, with an on/off switch next to the theme button. */
+(function () {
+	'use strict';
+	var KEY = 'np-sound', on = true, ctx = null;
+	try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* ignore */ }
+	var AC = window.AudioContext || window.webkitAudioContext;
+	if (!AC) return;
+	function shutter() {
+		if (!on) return;
+		try {
+			ctx = ctx || new AC();
+			if (ctx.state === 'suspended') ctx.resume();
+			var t = ctx.currentTime, len = Math.floor(ctx.sampleRate * 0.09);
+			var buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+			for (var i = 0; i < len; i++) {
+				var env = i < len * 0.35 ? Math.exp(-i / (len * 0.05)) : 0.55 * Math.exp(-(i - len * 0.35) / (len * 0.06));
+				d[i] = (Math.random() * 2 - 1) * env;
+			}
+			var src = ctx.createBufferSource(); src.buffer = buf;
+			var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.8;
+			var g = ctx.createGain(); g.gain.value = 0.35;
+			src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t);
+		} catch (e) { /* ignore */ }
+	}
+	window.npClick = shutter;
+	document.addEventListener('click', function (e) {
+		var el = e.target.closest && e.target.closest('a, button, summary, [role="button"], input[type="submit"]');
+		if (el && !el.classList.contains('sound-toggle')) shutter();
+	}, true);
+	function label(b) {
+		b.setAttribute('aria-pressed', on ? 'true' : 'false');
+		b.setAttribute('aria-label', on ? 'השתקת צלילי לחיצה' : 'הפעלת צלילי לחיצה');
+		b.querySelector('.sound-toggle__icon').textContent = on ? '🔊' : '🔇';
+		b.querySelector('.theme-toggle__label').textContent = on ? 'צלילים: פועלים' : 'צלילים: כבויים';
+	}
+	Array.prototype.forEach.call(document.querySelectorAll('.theme-toggle:not(.sound-toggle)'), function (t) {
+		var b = document.createElement('button');
+		b.type = 'button'; b.className = 'theme-toggle sound-toggle';
+		b.innerHTML = '<span class="sound-toggle__icon" aria-hidden="true"></span><span class="theme-toggle__label"></span>';
+		label(b);
+		b.addEventListener('click', function () {
+			on = !on;
+			try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) { /* ignore */ }
+			Array.prototype.forEach.call(document.querySelectorAll('.sound-toggle'), label);
+			shutter();
+		});
+		t.parentNode.insertBefore(b, t.nextSibling);
+	});
+})();
+
+/* np-bday: Nachman's birthday (7 Tevet, Hebrew calendar) - balloons, a banner and 5% off that day.
+   ?bday=1 forces it (for testing). */
+(function () {
+	'use strict';
+	var forced = /[?&]bday=1/.test(location.search), is = forced;
+	if (!is) {
+		try {
+			var o = {};
+			new Intl.DateTimeFormat('en-u-ca-hebrew', { month: 'long', day: 'numeric' }).formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
+			is = o.month === 'Tevet' && +o.day === 7;
+		} catch (e) { return; }
+	}
+	if (!is) return;
+	window.npBirthday = true;
+	document.documentElement.classList.add('is-bday');
+	var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-still');
+	var nis = function (n) { return '₪' + (Math.round(n * 100) / 100); };
+
+	// Banner
+	var bar = document.createElement('div');
+	bar.className = 'bday-bar'; bar.setAttribute('role', 'status');
+	bar.innerHTML = '<span class="bday-bar__cake" aria-hidden="true">🎂</span><span class="bday-bar__txt"><strong>היום יום ההולדת של נחמן!</strong> לכבוד זה: <b>5% הנחה</b> על כל הזמנה שנשלחת היום 🎉</span>';
+	var main = document.querySelector('main') || document.body.firstChild;
+	main.parentNode.insertBefore(bar, main);
+
+	// Prices
+	Array.prototype.forEach.call(document.querySelectorAll('#pricing .plan'), function (p) {
+		var num = p.querySelector('.plan__price .num'); if (!num) return;
+		var price = parseFloat(num.getAttribute('data-to') || num.textContent.replace(/[^\d.]/g, ''));
+		if (!price) return;
+		var b = document.createElement('p'); b.className = 'plan__bday';
+		b.textContent = '🎂 היום רק ' + nis(price * 0.95);
+		p.querySelector('.plan__price').classList.add('is-old');
+		p.querySelector('.plan__price').insertAdjacentElement('afterend', b);
+	});
+	var pk = document.getElementById('form-package');
+	if (pk) Array.prototype.forEach.call(pk.options, function (op) {
+		var m = /₪\s?(\d+(?:\.\d+)?)/.exec(op.value); if (!m) return;
+		var t = op.value + ' -> ' + nis(+m[1] * 0.95) + ' (הנחת יום הולדת 5%)';
+		op.textContent = op.value.replace(/₪\s?\d+(\.\d+)?/, nis(+m[1] * 0.95)) + ' 🎂 (במקום ₪' + m[1] + ')';
+		op.value = t;
+	});
+
+	// Balloons, once per visit
+	if (still) return;
+	try { if (sessionStorage.getItem('np-bday')) return; sessionStorage.setItem('np-bday', '1'); } catch (e) { /* ignore */ }
+	var box = document.createElement('div'); box.className = 'bday-sky'; box.setAttribute('aria-hidden', 'true');
+	var ICONS = ['🎈', '🎈', '🎈', '🎉', '🎊', '🎂', '🐲'];
+	for (var i = 0; i < (innerWidth < 600 ? 22 : 36); i++) {
+		var s = document.createElement('span');
+		s.textContent = ICONS[Math.floor(Math.random() * ICONS.length)];
+		s.style.left = (Math.random() * 96) + '%';
+		s.style.fontSize = (24 + Math.random() * 30) + 'px';
+		s.style.animationDuration = (3.5 + Math.random() * 3) + 's';
+		s.style.animationDelay = (Math.random() * 2) + 's';
+		box.appendChild(s);
+	}
+	setTimeout(function () { document.body.appendChild(box); setTimeout(function () { box.remove(); }, 9000); }, 1200);
+})();
+
+/* np-hunt: 5 little dragons hide in random places on every visit. Find them all! */
+(function () {
+	'use strict';
+	var spots = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
+	var info = document.querySelector('.hunt-info__count');
+	if (spots.length < 5) return;
+	for (var i = spots.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = spots[i]; spots[i] = spots[j]; spots[j] = t; }
+	var TOTAL = 5, found = 0, badge = null;
+	function say() {
+		var txt = 'מצאתם ' + found + ' מתוך ' + TOTAL;
+		if (info) info.textContent = txt;
+		if (!badge) {
+			badge = document.createElement('div'); badge.className = 'hunt-badge'; badge.setAttribute('role', 'status');
+			document.body.appendChild(badge);
+		}
+		badge.textContent = '🐲 ' + found + '/' + TOTAL;
+		badge.classList.remove('is-pop'); void badge.offsetWidth; badge.classList.add('is-pop');
+	}
+	spots.slice(0, TOTAL).forEach(function (sec, n) {
+		if (getComputedStyle(sec).position === 'static') sec.style.position = 'relative';
+		var d = document.createElement('button');
+		d.type = 'button'; d.className = 'hunt-dragon';
+		d.setAttribute('aria-label', 'דרקון מוסתר ' + (n + 1));
+		d.textContent = '🐲';
+		d.style.top = (8 + Math.random() * 80) + '%';
+		d.style.insetInlineStart = (3 + Math.random() * 88) + '%';
+		d.style.transform = 'rotate(' + Math.round(Math.random() * 50 - 25) + 'deg)' + (Math.random() < .5 ? ' scaleX(-1)' : '');
+		d.addEventListener('click', function () {
+			found++;
+			d.classList.add('is-found'); d.disabled = true;
+			setTimeout(function () { d.remove(); }, 700);
+			say();
+			if (found === TOTAL) {
+				if (window.npDragonRain) window.npDragonRain();
+				setTimeout(function () {
+					var m = document.querySelector('.dragon-rain__msg');
+					if (m) m.textContent = '🏆 כל הכבוד! מצאתם את כל 5 הדרקונים!';
+				}, 30);
+				if (info) info.textContent = '🏆 מצאתם את כולם! תרעננו את הדף – והם יתחבאו מחדש.';
+			}
+		});
+		sec.appendChild(d);
+	});
+})();
+
+/* np-ideas: "no idea for a video?" - a random idea on every click. */
+(function () {
+	'use strict';
+	var box = document.querySelector('[data-ideas]'); if (!box) return;
+	var out = box.querySelector('.ideas__text'), btn = box.querySelector('.ideas__btn'), use = box.querySelector('.ideas__use');
+	var IDEAS = [
+		'🐶 יום בחיים של הכלב (או החתול) שלכם – מהבוקר עד הלילה',
+		'🎂 סרטון הפתעה ליום הולדת עם ברכות מכל המשפחה',
+		'🍳 מתכון אהוב של סבתא – מצולם צעד אחרי צעד',
+		'🧳 סיכום הטיול האחרון שלכם בדקה אחת',
+		'📸 "אז והיום" – תמונות ישנות מול תמונות חדשות',
+		'🏠 סיור בחדר שלכם, כמו בתוכנית טלוויזיה',
+		'⚽ הרגעים הכי טובים מהמשחק או מהאימון',
+		'🎨 ציור או יצירה מההתחלה ועד הסוף – בהילוך מהיר',
+		'🌱 צמח שגדל – צילום כל יום במשך שבוע',
+		'🎤 ראיון קצר עם סבא או סבתא על הילדות שלהם',
+		'🛍️ סרטון שמציג מוצר של העסק שלכם ב־30 שניות',
+		'😂 בלופרים – כל הטעויות המצחיקות מהצילומים',
+		'🎒 יום ראשון בבית הספר – לפני ואחרי',
+		'🏖️ קיץ במשפחה – כל הרגעים הכי שמחים',
+		'🧩 אתגר משפחתי מצחיק – מי מנצח?',
+		'📚 המלצה על הספר האהוב עליכם בדקה',
+		'🎁 פתיחת מתנות – עם מוזיקה וכתוביות',
+		'🚲 רכיבה באופניים עם מצלמה על הקסדה',
+		'🕯️ הדלקת נרות חנוכה עם כל המשפחה',
+		'🍰 הכנת עוגה – ועכשיו טועמים!',
+		'🏫 סיכום שנה של הכיתה או של החוג',
+		'🌅 שקיעה יפה בהילוך מהיר – עם מוזיקה רגועה',
+		'🐾 טיול בגן החיות – החיות הכי מצחיקות',
+		'🎮 הסבר על המשחק האהוב עליכם',
+		'💪 אימון כושר קצר שכולם יכולים לעשות בבית',
+		'🎶 קליפ לשיר שאתם אוהבים – עם כל החברים',
+		'🧹 "לפני ואחרי" של סידור החדר',
+		'✈️ איך אורזים מזוודה בדקה',
+		'🌧️ יום גשום בבית – מה עושים?',
+		'🎬 סרט קצר עם עלילה – אתם הבמאים!'
+	];
+	var last = -1;
+	btn.addEventListener('click', function () {
+		var i; do { i = Math.floor(Math.random() * IDEAS.length); } while (i === last);
+		last = i;
+		out.textContent = IDEAS[i];
+		out.classList.remove('is-new'); void out.offsetWidth; out.classList.add('is-new');
+		btn.textContent = '🎲 רעיון אחר';
+		use.hidden = false;
+	});
+	use.addEventListener('click', function () {
+		var ta = document.querySelector('form[name="contact"] textarea[name="message"]');
+		if (ta) ta.value = 'רעיון לסרטון: ' + out.textContent.replace(/^\S+\s/, '') + (ta.value ? '\n' + ta.value : '');
+	});
+})();

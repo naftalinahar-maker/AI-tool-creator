@@ -50,6 +50,7 @@ $np_faq = array(
 		<video class="hero__video" data-src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero.mp4' ); ?>" poster="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero-poster.webp' ); ?>" autoplay muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" disablePictureInPicture controlsList="nodownload"></video>
 		<div class="hero__embers" aria-hidden="true"></div>
 		<div class="container hero__inner">
+			<p class="avail avail--free" role="status"><span class="avail__dot" aria-hidden="true"></span><span class="avail__txt">פנוי לעבודה – אפשר להזמין עכשיו</span></p>
 			<p class="eyebrow">נחמן הפקות · Nachman Productions</p>
 			<h1 class="hero__title"><?php echo esc_html( np_opt( 'np_tagline' ) ); ?></h1>
 			<p class="hero__text"><?php echo esc_html( np_opt( 'np_hero_text' ) ); ?></p>
@@ -379,6 +380,23 @@ $np_faq = array(
 	</section>
 
 	<!-- CONTACT -->
+	<section class="section" id="ideas">
+		<div class="container">
+			<header class="section__head" style="margin-inline:auto;text-align:center">
+				<p class="eyebrow">מכונת רעיונות</p>
+				<h2 class="section__title">אין לכם רעיון <span class="text-fire">לסרטון?</span> 🤔</h2>
+				<p class="section__lead">לחצו על הכפתור, וקבלו רעיון לסרטון. כל לחיצה – רעיון אחר!</p>
+			</header>
+			<div class="ideas" data-ideas>
+				<p class="ideas__text" aria-live="polite">💡 הרעיון יופיע כאן</p>
+				<div class="ideas__row">
+					<button class="btn btn--fire ideas__btn" type="button">🎲 תנו לי רעיון</button>
+					<a class="btn btn--ghost ideas__use" href="#contact" hidden>אהבתי! בואו נעשה את זה ←</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
 	<section class="section section--fire" id="contact">
 		<div class="container contact">
 			<div class="contact__info">
@@ -479,6 +497,11 @@ $np_faq = array(
 				<p class="section__lead">משחק של 30 שניות: כמה דרקונים תצליחו לתפוס? אתגרו חברים ונראה מי הכי מהיר.</p>
 			</header>
 			<button class="btn btn--fire" type="button" data-np-game="<?php echo esc_url( get_template_directory_uri() . '/assets/js/game.js' ); ?>">🎮 לשחק עכשיו</button>
+			<div class="hunt-info">
+				<strong>🔎 ציד דרקונים</strong>
+				<p>באתר מסתתרים 5 דרקונים קטנים 🐲. בכל פעם שנכנסים לאתר, הם מתחבאים במקומות אחרים! גללו, חפשו ולחצו עליהם. מצאתם את כולם?</p>
+				<span class="hunt-info__count">מצאתם 0 מתוך 5</span>
+			</div>
 			<a class="ba-corner" href="#before-after">
 				<span class="ba-corner__pics" aria-hidden="true"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/' ); ?>ba-yoga-before.webp" alt="" width="54" height="96" loading="lazy"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/' ); ?>ba-yoga-after.webp" alt="" width="54" height="96" loading="lazy"></span>
 				<span class="ba-corner__txt"><strong>🐲 סיימתם לשחק?</strong><span>בואו לראות איך נחמן הופך סרטון רגיל לסרטון מדהים.</span></span>
