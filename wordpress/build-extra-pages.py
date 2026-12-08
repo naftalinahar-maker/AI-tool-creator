@@ -238,6 +238,7 @@ def main(site):
 	shutil.copy(MEDIA / "manifest.webmanifest", site / "manifest.webmanifest")
 	shutil.copy(MEDIA / "sw.js", site / "sw.js")
 	shutil.copy(MEDIA / "gift-maker.html", site / "gift-maker.html")  # private tool, not linked or in the sitemap
+	shutil.copy(MEDIA / "editor.html", site / "editor.html")  # private visual editor (publishes through the GitHub API)
 	img = ROOT / "wordpress" / "nachman-productions" / "assets" / "img"
 	for f in ("icon-192.png", "icon-512.png", "icon-maskable-512.png"):
 		shutil.copy(img / f, site / "assets" / "img" / f)
