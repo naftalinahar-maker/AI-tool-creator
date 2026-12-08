@@ -44,6 +44,8 @@ select.b { padding: 6px 8px; }
 .imgprev { max-width: 100%; max-height: 140px; border-radius: 8px; display: block; margin-bottom: 8px; background: #000; }
 .nav { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .nav li > button { flex: none; }
+.blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.blocks .b { padding: 12px 8px; white-space: normal; }
 .nav li { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 9px; background: #120d0b; border: 1px solid var(--line); }
 .nav li.off { opacity: .5; }
 .nav li .t { flex: 1; min-width: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -84,6 +86,7 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 		<option value="tips.html">טיפים לצילום</option>
 		<option value="legal.html">פרטיות ותנאים</option>
 		<option value="thanks.html">דף תודה</option>
+		<option value="__new">➕ דף חדש…</option>
 	</select>
 	<button class="b" id="undo" title="ביטול (Ctrl+Z)" disabled>↶ ביטול</button>
 	<button class="b" id="redo" title="חזרה (Ctrl+Y)" disabled>↷ חזרה</button>
@@ -95,7 +98,7 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 </div>
 <div class="main">
 	<aside class="panel">
-		<div class="tabs"><button class="on" data-tab="edit">✏️ עריכה</button><button data-tab="nav">🧭 ניווט</button></div>
+		<div class="tabs"><button class="on" data-tab="edit">✏️ עריכה</button><button data-tab="add">➕ הוספה</button><button data-tab="nav">🧭 ניווט</button></div>
 		<div class="pane" id="pane-edit">
 			<p class="hint" id="nosel">👈 לחצו על משהו בדף כדי לערוך אותו.<br><br>
 			• לחיצה על טקסט – כותבים ישר בתוכו.<br>
@@ -136,6 +139,19 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 				</div>
 			</div>
 		</div>
+		<div class="pane" id="pane-add" hidden>
+			<p class="hint">בוחרים משהו בדף, ולוחצים כאן – והדבר החדש יופיע מיד אחריו. (אם לא בחרתם כלום – הוא יופיע בסוף הדף.)</p>
+			<div class="blocks">
+				<button class="b" data-add="section">🧱 חלק חדש</button>
+				<button class="b" data-add="h2">🔠 כותרת</button>
+				<button class="b" data-add="p">📝 פסקה</button>
+				<button class="b" data-add="btn">🔘 כפתור</button>
+				<button class="b" data-add="img">🖼️ תמונה</button>
+				<button class="b" data-add="list">📋 רשימה</button>
+				<button class="b" data-add="video">🎬 סרטון (יוטיוב / דרייב)</button>
+				<button class="b" data-add="space">↕️ רווח</button>
+			</div>
+		</div>
 		<div class="pane" id="pane-nav" hidden>
 			<p class="hint">כל החלקים של הדף, לפי הסדר. 👁️ = מוצג, 🙈 = מוסתר.</p>
 			<ul class="nav" id="nav"></ul>
@@ -154,6 +170,18 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 	<button data-act="del">🗑️ מחיקה</button>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+
+<dialog id="pagedlg">
+	<h2>📄 דף חדש</h2>
+	<label class="lbl" for="pgtitle">איך קוראים לדף? (זה יהיה גם הכותרת שלו)</label>
+	<input id="pgtitle" type="text" placeholder="למשל: העבודות שלי" style="direction:rtl">
+	<label class="row" style="margin-top:12px;gap:8px"><input type="checkbox" id="pgmenu" checked style="width:auto"> להוסיף קישור לדף בתפריט של האתר</label>
+	<p class="hint">הדף ייווצר עם הלוגו, התפריט והתחתית של האתר. אחר כך מוסיפים לו תוכן בלשונית "➕ הוספה".</p>
+	<div class="row" style="justify-content:flex-end;margin-top:12px">
+		<button class="b" id="pgcancel">ביטול</button>
+		<button class="b b--fire" id="pgok">יצירת הדף</button>
+	</div>
+</dialog>
 
 <dialog id="keydlg">
 	<h2>🔑 חיבור ל-GitHub</h2>
@@ -317,12 +345,12 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 		});
 		d.addEventListener('keydown', onKey);
 	}
-	function select(el) {
+	function select(el, stay) {
 		if (editing && editing !== el) stopEdit();
 		var old = doc.querySelector('[data-ed-sel]'); if (old) old.removeAttribute('data-ed-sel');
 		sel = el; if (el) el.setAttribute('data-ed-sel', '');
 		showProps();
-		tab('edit');
+		if (!stay) tab('edit');
 	}
 	var before = null;
 	function startEdit(el) {
@@ -464,7 +492,7 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 	}
 	function tab(n) {
 		Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === n); });
-		$('pane-edit').hidden = n !== 'edit'; $('pane-nav').hidden = n !== 'nav';
+		$('pane-edit').hidden = n !== 'edit'; $('pane-nav').hidden = n !== 'nav'; $('pane-add').hidden = n !== 'add';
 		if (n === 'nav') buildNav();
 	}
 	Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { tab(b.getAttribute('data-tab')); }; });
@@ -472,6 +500,7 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 	// ---------- top bar
 	$('view').onclick = function () { var c = $('canvas'); c.classList.toggle('phone'); this.textContent = c.classList.contains('phone') ? '🖥️ מחשב' : '📱 טלפון'; };
 	$('page').onchange = function () {
+		if (this.value === '__new') { this.value = page; newPage(); return; }
 		if (doc && dirty() && !confirm('יש שינויים שלא פורסמו. לעבור דף ולאבד אותם?')) { this.value = page; return; }
 		load(this.value);
 	};
@@ -486,7 +515,7 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 		var v = $('keyin').value.trim(); if (!v) return;
 		try { localStorage.setItem(KEYNAME, v); } catch (e) {}
 		fetch('https://api.github.com/repos/' + OWNER + '/' + REPO, { headers: { 'Authorization': 'Bearer ' + v } }).then(function (r) { return r.json(); }).then(function (j) {
-			if (j.permissions && j.permissions.push) { dlg.close(); toast('✅ מחובר! עכשיו אפשר לפרסם.'); if (!sha && !(doc && serialize() !== original)) load(page); }
+			if (j.permissions && j.permissions.push) { dlg.close(); toast('✅ מחובר! עכשיו אפשר לפרסם.'); listPages(); if (!sha && !(doc && serialize() !== original)) load(page); }
 			else toast('המפתח לא נותן הרשאה לשנות את האתר. ודאו שסימנתם public_repo.', 6000);
 		}).catch(function () { toast('לא הצלחתי לבדוק את המפתח. בדקו את האינטרנט.'); });
 	};
@@ -523,6 +552,142 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 		}).then(function () { btn.disabled = false; });
 	};
 
+	// ---------- page list (from the site itself when connected)
+	var KNOWN = { 'index.html': 'דף הבית', 'tips.html': 'טיפים לצילום', 'legal.html': 'פרטיות ותנאים', 'thanks.html': 'דף תודה' };
+	var SKIP = /^(404|editor|gift-maker|google.*)\.html$/;
+	function listPages() {
+		if (!key()) return;
+		gh(DIR.replace(/\/$/, '') + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now()).then(function (items) {
+			var names = items.filter(function (i) { return i.type === 'file' && /\.html$/.test(i.name) && !SKIP.test(i.name); }).map(function (i) { return i.name; });
+			var selEl = $('page'), cur = page;
+			var titles = {};
+			try { titles = JSON.parse(localStorage.getItem('np-editor-titles') || '{}'); } catch (e) {}
+			selEl.innerHTML = '';
+			names.sort(function (a, b) { return (a === 'index.html' ? -1 : 0) - (b === 'index.html' ? -1 : 0); }).forEach(function (n) {
+				var o = document.createElement('option'); o.value = n; o.textContent = KNOWN[n] || titles[n] || n; selEl.appendChild(o);
+			});
+			var o = document.createElement('option'); o.value = '__new'; o.textContent = '➕ דף חדש…'; selEl.appendChild(o);
+			selEl.value = cur;
+		}).catch(function () {});
+	}
+
+	// ---------- new page
+	var pdlg = $('pagedlg');
+	function newPage() {
+		if (!key()) { toast('כדי ליצור דף צריך קודם להתחבר (🔑).'); $('key').click(); return; }
+		if (doc && serialize() !== original && !confirm('יש שינויים שלא פורסמו בדף הזה. ליצור דף חדש בכל זאת? (השינויים יאבדו)')) return;
+		$('pgtitle').value = ''; pdlg.showModal(); $('pgtitle').focus();
+	}
+	$('pgcancel').onclick = function () { pdlg.close(); };
+	function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+	$('pgok').onclick = function () {
+		var title = $('pgtitle').value.trim(); if (!title) { $('pgtitle').focus(); return; }
+		var addMenu = $('pgmenu').checked, btn = this; btn.disabled = true;
+		var ref = '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now();
+		var file;
+		gh(DIR.replace(/\/$/, '') + ref).then(function (items) {
+			var have = {}; items.forEach(function (i) { have[i.name] = 1; });
+			for (var n = 1; have['page-' + n + '.html']; n++) {}
+			file = 'page-' + n + '.html';
+			return gh(DIR + 'thanks.html' + ref);
+		}).then(function (j) {
+			var t = b64dec(j.content);
+			var url = 'https://naftalinahar-maker.github.io/AI-tool-creator/' + file;
+			t = t.replace(/<title>[\s\S]*?<\/title>/, '<title>' + esc(title) + ' – נחמן הפקות</title>')
+				.replace(/\s*<meta name="robots" content="noindex"\s*\/?>/g, '')
+				.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(title) + ' – נחמן הפקות, עריכת סרטים במחיר הכי זול.">')
+				.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + url + '">')
+				.replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(title) + '">')
+				.replace(/<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content="' + url + '">')
+				.replace(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(title) + ' – נחמן הפקות">')
+				.replace(/<main id="main">[\s\S]*?<\/main>/, '<main id="main">\n\t<section class="section">\n\t\t<div class="container">\n\t\t\t<header class="section__head">\n\t\t\t\t<h1 class="section__title">' + esc(title) + '</h1>\n\t\t\t\t<p class="section__lead">כתבו כאן משהו על הדף…</p>\n\t\t\t</header>\n\t\t</div>\n\t</section>\n</main>');
+			var link = '<li><a href="' + file + '">' + esc(title) + '</a></li>';
+			if (addMenu) t = t.replace(/(<ul class="nav__list">[\s\S]*?)(<\/ul>)/g, function (m, a, b) { return a + link + b; });
+			return gh(DIR + file, { method: 'PUT', body: JSON.stringify({ message: 'דף חדש מהעורך: ' + title, content: b64enc(t), branch: BRANCH }) }).then(function () {
+				// tell Google about the new page (sitemap)
+				return gh(DIR + 'sitemap.xml' + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now()).then(function (sj) {
+					var x = b64dec(sj.content);
+					if (x.indexOf(url) > -1) return;
+					x = x.replace('</urlset>', '  <url><loc>' + url + '</loc><lastmod>' + new Date().toISOString().slice(0, 10) + '</lastmod></url>\n</urlset>');
+					return gh(DIR + 'sitemap.xml', { method: 'PUT', body: JSON.stringify({ message: 'מפת אתר: ' + file, content: b64enc(x), sha: sj.sha, branch: BRANCH }) });
+				}).catch(function () {});
+			}).then(function () {
+				if (!addMenu) return;
+				return gh(DIR + 'index.html' + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now()).then(function (ij) {
+					var h = b64dec(ij.content);
+					var lk = '<li><a href="' + file + '">' + esc(title) + '</a></li>';
+					h = h.replace(/(<ul class="nav__list">[\s\S]*?)(<\/ul>)/g, function (m, a, b) { return a + lk + b; });
+					return gh(DIR + 'index.html', { method: 'PUT', body: JSON.stringify({ message: 'קישור בתפריט לדף: ' + title, content: b64enc(h), sha: ij.sha, branch: BRANCH }) });
+				});
+			});
+		}).then(function () {
+			try { var tt = JSON.parse(localStorage.getItem('np-editor-titles') || '{}'); tt[file] = title; localStorage.setItem('np-editor-titles', JSON.stringify(tt)); } catch (e) {}
+			pdlg.close();
+			toast('📄 הדף "' + title + '" נוצר! עכשיו אפשר להוסיף לו תוכן ב"➕ הוספה".', 6000);
+			KNOWN[file] = title;
+			var o = document.createElement('option'); o.value = file; o.textContent = title;
+			$('page').insertBefore(o, $('page').querySelector('[value="__new"]'));
+			$('page').value = file;
+			load(file); tab('add');
+		}).catch(function (e) {
+			toast('לא הצלחתי ליצור את הדף: ' + e.message, 7000);
+		}).then(function () { btn.disabled = false; });
+	};
+
+	// ---------- add blocks
+	function videoEmbed(u) {
+		var m = /(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/.exec(u);
+		if (m) return 'https://www.youtube.com/embed/' + m[1];
+		m = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u);
+		if (m) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
+		return null;
+	}
+	var BLOCKS = {
+		section: '<section class="section"><div class="container"><header class="section__head"><h2 class="section__title">חלק חדש</h2><p class="section__lead">כתבו כאן טקסט…</p></header></div></section>',
+		h2: '<h2 class="section__title">כותרת חדשה</h2>',
+		p: '<p>כתבו כאן טקסט…</p>',
+		btn: '<p><a class="btn btn--fire" href="./#contact">הזמינו עריכה</a></p>',
+		img: '<p><img src="assets/img/og.jpg" alt="" style="max-width:100%;height:auto;border-radius:16px"></p>',
+		list: '<ul><li>שורה ראשונה</li><li>שורה שנייה</li><li>שורה שלישית</li></ul>',
+		space: '<div style="height:40px" aria-hidden="true"></div>'
+	};
+	function addBlock(kind) {
+		if (!doc) return;
+		var html = BLOCKS[kind];
+		if (kind === 'video') {
+			var u = prompt('הדביקו קישור לסרטון ביוטיוב או בגוגל דרייב:'); if (!u) return;
+			var src = videoEmbed(u.trim());
+			if (!src) { toast('זה לא נראה כמו קישור של יוטיוב או דרייב.'); return; }
+			html = '<div class="videos videos--single"><figure class="video"><div class="video__frame"><iframe src="' + src + '" title="סרטון" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div></figure></div>';
+		}
+		stopEdit(); snap();
+		var tmp = doc.createElement('div'); tmp.innerHTML = html; var el = tmp.firstElementChild;
+		var main = doc.querySelector('main') || doc.body;
+		var at = sel && main.contains(sel) && sel !== main ? sel : null;
+		if (kind === 'section') {
+			var sec = at && at.closest('main > section, main > article');
+			if (sec) sec.after(el); else main.appendChild(el);
+		} else if (at) {
+			// put it after the selected thing, but never inside a heading/paragraph
+			var blk = at.closest('h1,h2,h3,h4,p,li,a,button,img,figure,ul,ol') || at;
+			if (blk.tagName === 'LI') blk = blk.closest('ul,ol');
+			if (blk.matches('section,article')) (blk.querySelector('.container') || blk).appendChild(el);
+			else if (blk.matches('.container,header.section__head,div')) blk.appendChild(el); else blk.after(el);
+		} else {
+			var secs = main.querySelectorAll(':scope > section .container');
+			(secs.length ? secs[secs.length - 1] : main).appendChild(el);
+		}
+		var focus = el.querySelector('h2,p,img,li') || el;
+		if (kind === 'img') focus = el.querySelector('img');
+		select(focus, true);
+		focus.scrollIntoView({ block: 'center', behavior: 'smooth' });
+		if (kind === 'img') toast('עכשיו לחצו "🖼️ החלפת תמונה" כדי לבחור תמונה משלכם.', 5000);
+		else if (isText(focus)) startEdit(focus);
+		dirty(); buildNav(); undoUi();
+	}
+	Array.prototype.forEach.call(document.querySelectorAll('[data-add]'), function (b) { b.onclick = function () { addBlock(b.getAttribute('data-add')); }; });
+
+	listPages();
 	load(page);
 })();
 </script>
