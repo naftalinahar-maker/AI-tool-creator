@@ -460,6 +460,11 @@ $np_faq = array(
 					</div>
 				</figure>
 			</div>
+			<a class="ba-corner" href="#before-after">
+				<span class="ba-corner__pics" aria-hidden="true"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/' ); ?>ba-yoga-before.webp" alt="" width="54" height="96" loading="lazy"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/' ); ?>ba-yoga-after.webp" alt="" width="54" height="96" loading="lazy"></span>
+				<span class="ba-corner__txt"><strong>🎬 עוד הוכחה: לפני ואחרי</strong><span>תראו סרטון אמיתי לפני העריכה של נחמן ואחריה – עם קול.</span></span>
+				<span class="ba-corner__go" aria-hidden="true">←</span>
+			</a>
 			<p class="promo__cta"><a class="btn btn--fire" href="#contact">שכנעתם אותי – הזמינו עריכה</a> <button class="btn btn--ghost share-btn" type="button" data-np-share>📲 שתפו חבר</button></p>
 		</div>
 	</section>
@@ -474,6 +479,11 @@ $np_faq = array(
 				<p class="section__lead">משחק של 30 שניות: כמה דרקונים תצליחו לתפוס? אתגרו חברים ונראה מי הכי מהיר.</p>
 			</header>
 			<button class="btn btn--fire" type="button" data-np-game="<?php echo esc_url( get_template_directory_uri() . '/assets/js/game.js' ); ?>">🎮 לשחק עכשיו</button>
+			<a class="ba-corner" href="#before-after">
+				<span class="ba-corner__pics" aria-hidden="true"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/' ); ?>ba-yoga-before.webp" alt="" width="54" height="96" loading="lazy"><img src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/' ); ?>ba-yoga-after.webp" alt="" width="54" height="96" loading="lazy"></span>
+				<span class="ba-corner__txt"><strong>🐲 סיימתם לשחק?</strong><span>בואו לראות איך נחמן הופך סרטון רגיל לסרטון מדהים.</span></span>
+				<span class="ba-corner__go" aria-hidden="true">←</span>
+			</a>
 		</div>
 	</section>
 
