@@ -49,7 +49,7 @@ PAGES_JS = r"""/* Contact form via EmailJS (sends from Nachman's Gmail). */
 					email: data.get('email') || '',
 					film_type: data.get('film_type') || '—',
 					'package': data.get('package') || '—',
-					message: plain((window.npBirthday ? 'הנחת יום הולדת של נחמן: 25% (ההזמנה נשלחה ביום ההולדת, עד 200 סרטונים)\n' : '') + (data.get('message') || '—'))
+					message: plain((window.npBirthday ? 'הנחת יום הולדת של נחמן: 25% (ההזמנה נשלחה ביום ההולדת)\n' : '') + (data.get('message') || '—'))
 				}
 			})
 		}).then(function (r) {

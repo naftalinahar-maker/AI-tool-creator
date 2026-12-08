@@ -774,7 +774,7 @@
 	// Banner
 	var bar = document.createElement('div');
 	bar.className = 'bday-bar'; bar.setAttribute('role', 'status');
-	bar.innerHTML = '<span class="bday-bar__cake" aria-hidden="true">🎂</span><span class="bday-bar__txt"><strong>היום יום ההולדת של נחמן!</strong> לכבוד זה: <b>25% הנחה</b> על כל הזמנה שנשלחת היום 🎉 <small class="bday-bar__note">(עד 200 סרטונים – כמו שנחמן עורך בדרך כלל בחודש)</small></span>';
+	bar.innerHTML = '<span class="bday-bar__cake" aria-hidden="true">🎂</span><span class="bday-bar__txt"><strong>היום יום ההולדת של נחמן!</strong> לכבוד זה: <b>25% הנחה</b> על כל הזמנה שנשלחת היום 🎉</span>';
 	var main = document.querySelector('main') || document.body.firstChild;
 	main.parentNode.insertBefore(bar, main);
 

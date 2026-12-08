@@ -239,6 +239,7 @@ $np_faq = array(
 				<?php endforeach; ?>
 			</div>
 			<p class="plans__note">🔥 המחירים הכי זולים בשוק 🔥</p>
+			<p class="plans__limit">📌 בדרך כלל אפשר להזמין עד 200 סרטונים בחודש.</p>
 			<div class="smartcalc reveal" data-packs="<?php echo esc_attr( wp_json_encode( array_values( array_map( function ( $p ) { return array( (int) $p[1], (float) $p[2], $p[0] ); }, np_packages() ) ) ) ); ?>">
 				<div>
 					<h3 class="smartcalc__title">🧮 מחשבון חכם</h3>
