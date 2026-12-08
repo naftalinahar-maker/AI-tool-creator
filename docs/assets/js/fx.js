@@ -666,7 +666,9 @@
 	var wrap=box.parentNode;
 	var range=box.querySelector('.ba__range'), vA=box.querySelector('.ba__after'), vB=box.querySelector('.ba__before');
 	var bPlay=wrap.querySelector('[data-ba-play]'), bSnd=wrap.querySelector('[data-ba-sound]'), seek=wrap.querySelector('.ba__seek'), tm=wrap.querySelector('.ba__time');
-	function set(v){ box.style.setProperty('--pos', v+'%'); }
+	var soundOn=false;
+	function snd(){ var b4=range.value>50; vA.muted=!soundOn||b4; vB.muted=!soundOn||!b4; }
+	function set(v){ box.style.setProperty('--pos', v+'%'); snd(); }
 	range.addEventListener('input', function(){ set(range.value); });
 	var still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-still');
 	var started=false, seeking=false;
@@ -691,7 +693,7 @@
 		}, 400);
 	}
 	if(bPlay) bPlay.addEventListener('click', function(){ if(!started){ start(true); return; } if(vA.paused) play(); else both(function(v){ v.pause(); }); });
-	if(bSnd) bSnd.addEventListener('click', function(){ if(!started) start(true); vA.muted=!vA.muted; if(!vA.muted && vA.paused) play(); bSnd.textContent = vA.muted ? '🔇' : '🔊'; bSnd.setAttribute('aria-label', vA.muted?'הפעלת קול':'השתקה'); });
+	if(bSnd) bSnd.addEventListener('click', function(){ if(!started) start(true); soundOn=!soundOn; snd(); if(soundOn && vA.paused) play(); bSnd.textContent = soundOn ? '🔊' : '🔇'; bSnd.setAttribute('aria-label', soundOn?'השתקה':'הפעלת קול'); });
 	seek.addEventListener('input', function(){ seeking=true; if(!started) start(false); if(vA.duration){ var t=seek.value/1000*vA.duration; vA.currentTime=t; vB.currentTime=t; } });
 	seek.addEventListener('change', function(){ seeking=false; });
 	if(still){ if(bPlay) bPlay.textContent='▶'; return; }
