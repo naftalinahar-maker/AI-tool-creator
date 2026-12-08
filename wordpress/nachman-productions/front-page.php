@@ -148,6 +148,31 @@ $np_faq = array(
 	<?php endif; ?>
 
 	<!-- TOOLS -->
+	<section class="section ba-sec" id="before-after">
+		<div class="container container--narrow">
+			<header class="section__head" style="margin-inline:auto;text-align:center">
+				<p class="eyebrow">לפני ואחרי</p>
+				<h2 class="section__title">ככה נראית <span class="text-fire">עריכה של נחמן</span></h2>
+				<p class="section__lead">אותו רגע בדיוק – לפני העריכה ואחריה. גררו את הפס כדי להשוות.</p>
+			</header>
+			<div class="ba" data-ba style="--pos:50%">
+				<video class="ba__after" data-src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/' ); ?>ba-yoga-after.mp4" poster="<?php echo esc_url( get_template_directory_uri() . '/assets/video/' ); ?>ba-yoga-after.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+				<video class="ba__before" data-src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/' ); ?>ba-yoga-before.mp4" poster="<?php echo esc_url( get_template_directory_uri() . '/assets/video/' ); ?>ba-yoga-before.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+				<span class="ba__tag ba__tag--after">אחרי ✨</span>
+				<span class="ba__tag ba__tag--before">לפני</span>
+				<div class="ba__line" aria-hidden="true"><span class="ba__knob">⟷</span></div>
+				<input class="ba__range" type="range" min="0" max="100" value="50" dir="ltr" aria-label="השוואה: גררו כדי לראות לפני ואחרי">
+			</div>
+			<div class="ba__ctl" dir="rtl">
+				<button type="button" class="ba__btn" data-ba-play aria-label="הפעלה / עצירה">⏸</button>
+				<button type="button" class="ba__btn" data-ba-sound aria-label="הפעלת קול">🔇</button>
+				<input class="ba__seek" type="range" min="0" max="1000" value="0" dir="ltr" aria-label="מיקום בסרטון">
+				<span class="ba__time">0:00</span>
+			</div>
+			<p class="ba__note">הסרטון המלא: יוגה בפארק (מצולם בטלפון). נחמן הוסיף מסגרת מעוצבת וכתוביות לכל משפט. אפשר להדליק קול 🔊</p>
+		</div>
+	</section>
+
 	<section class="section section--dark" id="tools">
 		<div class="container tools">
 			<div class="tools__info">
