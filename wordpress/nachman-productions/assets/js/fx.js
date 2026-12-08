@@ -753,7 +753,7 @@
 	});
 })();
 
-/* np-bday: Nachman's birthday (7 Tevet, Hebrew calendar) - balloons, a banner and 5% off that day.
+/* np-bday: Nachman's birthday (7 Tevet, Hebrew calendar) - balloons, a banner and 25% off that day.
    ?bday=1 forces it (for testing). */
 (function () {
 	'use strict';
@@ -774,7 +774,7 @@
 	// Banner
 	var bar = document.createElement('div');
 	bar.className = 'bday-bar'; bar.setAttribute('role', 'status');
-	bar.innerHTML = '<span class="bday-bar__cake" aria-hidden="true">🎂</span><span class="bday-bar__txt"><strong>היום יום ההולדת של נחמן!</strong> לכבוד זה: <b>5% הנחה</b> על כל הזמנה שנשלחת היום 🎉</span>';
+	bar.innerHTML = '<span class="bday-bar__cake" aria-hidden="true">🎂</span><span class="bday-bar__txt"><strong>היום יום ההולדת של נחמן!</strong> לכבוד זה: <b>25% הנחה</b> על כל הזמנה שנשלחת היום 🎉 <small class="bday-bar__note">(עד 200 סרטונים – כמו שנחמן עורך בדרך כלל בחודש)</small></span>';
 	var main = document.querySelector('main') || document.body.firstChild;
 	main.parentNode.insertBefore(bar, main);
 
@@ -784,15 +784,15 @@
 		var price = parseFloat(num.getAttribute('data-to') || num.textContent.replace(/[^\d.]/g, ''));
 		if (!price) return;
 		var b = document.createElement('p'); b.className = 'plan__bday';
-		b.textContent = '🎂 היום רק ' + nis(price * 0.95);
+		b.textContent = '🎂 היום רק ' + nis(price * 0.75);
 		p.querySelector('.plan__price').classList.add('is-old');
 		p.querySelector('.plan__price').insertAdjacentElement('afterend', b);
 	});
 	var pk = document.getElementById('form-package');
 	if (pk) Array.prototype.forEach.call(pk.options, function (op) {
 		var m = /₪\s?(\d+(?:\.\d+)?)/.exec(op.value); if (!m) return;
-		var t = op.value + ' -> ' + nis(+m[1] * 0.95) + ' (הנחת יום הולדת 5%)';
-		op.textContent = op.value.replace(/₪\s?\d+(\.\d+)?/, nis(+m[1] * 0.95)) + ' 🎂 (במקום ₪' + m[1] + ')';
+		var t = op.value + ' -> ' + nis(+m[1] * 0.75) + ' (הנחת יום הולדת 25%)';
+		op.textContent = op.value.replace(/₪\s?\d+(\.\d+)?/, nis(+m[1] * 0.75)) + ' 🎂 (במקום ₪' + m[1] + ')';
 		op.value = t;
 	});
 
