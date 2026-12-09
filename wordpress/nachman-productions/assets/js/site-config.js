@@ -43,7 +43,8 @@ window.NP_CONFIG = {
  "birthday": {
   "day": 7,
   "month": "טבת",
-  "discount": 25
+  "discount": 25,
+  "year": 5776
  },
  "busy": false,
  "freeText": "פנוי לעבודה – אפשר להזמין עכשיו",

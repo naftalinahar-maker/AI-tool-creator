@@ -799,8 +799,14 @@
 	// "About me": today I'm celebrating!
 	var ab = document.querySelector('#about .about__body');
 	if (ab && !ab.querySelector('.about__bday')) {
+		// the age he turns today = this Hebrew year - the Hebrew year he was born (site settings)
 		var age = null, tp = ab.querySelector('.about__text p');
-		if (tp) { var am = /בן (\d{1,2})/.exec(tp.textContent); if (am) age = +am[1] + 1; }
+		try {
+			var hy = 0;
+			new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric' }).formatToParts(new Date()).forEach(function (p) { if (p.type === 'year') hy = +p.value; });
+			if (hy && +B.year) age = hy - +B.year;
+		} catch (e) { /* ignore */ }
+		if (!(age > 0 && age < 120)) { age = null; if (tp) { var am = /בן (\d{1,2})/.exec(tp.textContent); if (am) age = +am[1]; } }
 		if (tp && age) tp.innerHTML = tp.innerHTML.replace(/בן \d{1,2}/, 'בן ' + age);
 		var badge = document.createElement('p'); badge.className = 'about__bday';
 		badge.innerHTML = '🎂 <strong>היום אני חוגג יום הולדת' + (age ? ' ' + age : '') + '!</strong> 🎉<br><span>תודה שבאתם לחגוג איתי – ולכבוד זה, כל הזמנה היום' + (pct ? ' ב-' + pct + '% הנחה' : ' מקבלת יחס של יום הולדת') + ' 🎈</span>';
