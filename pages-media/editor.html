@@ -370,6 +370,12 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 			if (/^(grammarly|deepl|loom)/i.test(n.tagName)) { n.remove(); return; }
 			Array.prototype.slice.call(n.attributes).forEach(function (a) { if (/^(bis_|data-gr-|data-new-gr-|data-lt-|data-ms-editor|cz-shortcut|data-gramm)/.test(a.name)) n.removeAttribute(a.name); });
 		});
+		// counting numbers: keep the number the counter runs to the same as the number you typed
+		Array.prototype.forEach.call(root.querySelectorAll('[data-count], [data-to]'), function (n) {
+			var m = /\d+(?:\.\d+)?/.exec(n.textContent.replace(/,/g, '')); if (!m) return;
+			if (n.hasAttribute('data-count')) n.setAttribute('data-count', m[0]);
+			if (n.hasAttribute('data-to')) n.setAttribute('data-to', m[0]);
+		});
 		Array.prototype.forEach.call(root.querySelectorAll('[data-ed-closed]'), function (n) { n.removeAttribute('data-ed-closed'); n.removeAttribute('open'); });
 		Array.prototype.forEach.call(root.querySelectorAll('[data-ed-bgfinal]'), function (n) {
 			n.style.setProperty('background-image', 'url(' + n.getAttribute('data-ed-bgfinal') + ')'); n.removeAttribute('data-ed-bgfinal');
