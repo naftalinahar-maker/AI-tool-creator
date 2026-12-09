@@ -777,6 +777,25 @@
 	if (!is) return;
 	window.npBirthday = true;
 	document.documentElement.classList.add('is-bday');
+	// birthday look: a round, fun font, flags under the header and slow balloons in the background
+	var fl = document.createElement('link'); fl.rel = 'stylesheet';
+	fl.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap';
+	document.head.appendChild(fl);
+	var hdr = document.querySelector('.site-header');
+	if (hdr) {
+		var bun = document.createElement('div'); bun.className = 'bday-bunting'; bun.setAttribute('aria-hidden', 'true');
+		for (var bi = 0; bi < 40; bi++) bun.appendChild(document.createElement('i'));
+		hdr.appendChild(bun);
+	}
+	var fl2 = document.createElement('div'); fl2.className = 'bday-float'; fl2.setAttribute('aria-hidden', 'true');
+	['🎈', '🎈', '🎁', '🎈', '🎉', '🎈'].forEach(function (e, k) {
+		var sp = document.createElement('span'); sp.textContent = e;
+		sp.style.left = (5 + k * 16 + Math.random() * 8) + '%';
+		sp.style.animationDuration = (18 + Math.random() * 14) + 's';
+		sp.style.animationDelay = (-Math.random() * 25) + 's';
+		fl2.appendChild(sp);
+	});
+	document.body.insertBefore(fl2, document.body.firstChild);
 	var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-still');
 	var nis = function (n) { return '₪' + (Math.round(n * 100) / 100); };
 

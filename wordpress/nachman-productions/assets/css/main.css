@@ -1178,3 +1178,99 @@ html.a11y-still .night-sky i { animation: none; }
 
 /* sections hidden with the editor */
 [data-np-hidden] { display: none !important; }
+
+/* =========================================================
+   🎂 Birthday theme - a completely different look, only on Nachman's birthday (html.is-bday)
+   ========================================================= */
+html.is-bday, html.is-bday[data-theme="light"], html.is-bday[data-theme="light"] .hero {
+	--bg: #1a0b33;
+	--bg-2: #24104a;
+	--bg-3: #2f1660;
+	--line: rgba(255, 120, 210, .28);
+	--text: #fff6fd;
+	--muted: #d9c6f0;
+	--fire-1: #ffd23f;
+	--fire-2: #ff4fa0;
+	--fire-3: #8b5cff;
+	--fire: linear-gradient(120deg, #ffd23f 0%, #ff4fa0 40%, #b25cff 70%, #36d6ff 100%);
+	--steel: linear-gradient(90deg, #fff 0%, #ffe3f4 50%, #dff7ff 100%);
+	--glow: 0 0 0 2px rgba(255, 79, 160, .45), 0 12px 40px -10px rgba(178, 92, 255, .75);
+	--radius: 28px;
+	--head: "Fredoka", "Secular One", "Heebo", system-ui, sans-serif;
+	color-scheme: dark;
+}
+html.is-bday body {
+	background:
+		radial-gradient(circle at 20% 30%, rgba(255, 210, 63, .9) 0 2px, transparent 3px) 0 0 / 120px 120px,
+		radial-gradient(circle at 70% 60%, rgba(255, 79, 160, .9) 0 2px, transparent 3px) 0 0 / 150px 150px,
+		radial-gradient(circle at 40% 80%, rgba(54, 214, 255, .8) 0 2px, transparent 3px) 0 0 / 170px 170px,
+		radial-gradient(circle at 85% 15%, rgba(178, 92, 255, .9) 0 2px, transparent 3px) 0 0 / 190px 190px,
+		var(--bg);
+	cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8E%88%3C/text%3E%3C/svg%3E") 8 4, auto;
+}
+html.is-bday .site-header::before { background: rgba(36, 16, 74, .82); }
+html.is-bday .section--dark { background: rgba(36, 16, 74, .78); }
+html.is-bday .section--fire { background: radial-gradient(80% 120% at 100% 100%, rgba(255, 79, 160, .35), transparent 60%), radial-gradient(60% 80% at 0% 0%, rgba(54, 214, 255, .18), transparent 60%), var(--bg-2); }
+html.is-bday .site-footer { background: #12062a; }
+html.is-bday[data-theme="light"] .site-footer { background: #12062a; }
+
+/* hero: pink/purple fire + party */
+html.is-bday .hero { background: radial-gradient(70% 90% at 25% 60%, rgba(255, 79, 160, .35), transparent 70%), radial-gradient(50% 60% at 90% 10%, rgba(54, 214, 255, .2), transparent 70%), var(--bg); }
+html.is-bday .hero__video, html.is-bday .hero::before { filter: hue-rotate(285deg) saturate(1.4) brightness(1.05); }
+html.is-bday .hero__title { background: linear-gradient(90deg, #ffd23f, #ff4fa0, #b25cff, #36d6ff, #ffd23f); background-size: 300% 100%;
+	-webkit-background-clip: text; background-clip: text; color: transparent; animation: bday-rainbow 6s linear infinite; filter: drop-shadow(0 4px 18px rgba(255, 79, 160, .45)); }
+@keyframes bday-rainbow { to { background-position: 300% 0; } }
+html.is-bday .hero__inner::before { content: "🎂 יום הולדת שמח לנחמן! 🎉"; display: inline-block; margin-bottom: 12px; padding: 6px 16px; border-radius: 999px;
+	background: linear-gradient(90deg, #ff4fa0, #b25cff); color: #fff; font: 700 16px var(--head); transform: rotate(-2deg); box-shadow: 0 6px 20px rgba(255, 79, 160, .45); }
+html.is-bday .hero__price { border: 2px dashed #ffd23f; background: rgba(36, 16, 74, .75); }
+
+/* headings & text */
+html.is-bday h1, html.is-bday h2, html.is-bday h3 { font-family: var(--head); letter-spacing: 0; }
+html.is-bday .section__title::after { content: " 🎈"; -webkit-text-fill-color: initial; }
+html.is-bday .eyebrow { color: #ffd23f; }
+html.is-bday .eyebrow::before { content: "🎉 "; }
+
+/* buttons */
+html.is-bday .btn { color: #fff; }
+html.is-bday .btn--fire { background: linear-gradient(120deg, #ff4fa0, #b25cff); color: #fff; }
+html.is-bday .btn--fire:hover { animation: bday-wiggle .5s ease; color: #fff; box-shadow: 0 0 0 2px #ffd23f, 0 14px 50px -8px rgba(255, 79, 160, .9); }
+@keyframes bday-wiggle { 25% { transform: rotate(-3deg) scale(1.04); } 75% { transform: rotate(3deg) scale(1.04); } }
+
+/* cards look like party cards: rounded, colorful dashed borders, a bit tilted */
+html.is-bday :is(.card, .plan, .step, .tool, .faq__item, .form, .reel, .video__frame, .ba, .hunt-info, .ideas__text) { border-radius: var(--radius); }
+html.is-bday :is(.card, .tool, .step) { border: 2px dashed rgba(255, 79, 160, .55); background: rgba(47, 22, 96, .75); }
+html.is-bday .card:nth-child(4n+1), html.is-bday .tool:nth-child(4n+1) { transform: rotate(-1.2deg); border-color: rgba(255, 210, 63, .7); }
+html.is-bday .card:nth-child(4n+2), html.is-bday .tool:nth-child(4n+2) { transform: rotate(1deg); border-color: rgba(54, 214, 255, .7); }
+html.is-bday .card:nth-child(4n+3), html.is-bday .tool:nth-child(4n+3) { transform: rotate(-.6deg); border-color: rgba(178, 92, 255, .8); }
+html.is-bday .card:hover, html.is-bday .tool:hover { transform: rotate(0) translateY(-4px) scale(1.02); }
+html.is-bday .card__icon { background: linear-gradient(135deg, rgba(255, 79, 160, .3), rgba(54, 214, 255, .25)); border-color: rgba(255, 210, 63, .6); }
+html.is-bday .plan { background: linear-gradient(180deg, rgba(47, 22, 96, .95), rgba(36, 16, 74, .95)); border: 2px solid rgba(255, 79, 160, .5); }
+html.is-bday .plan--best { background: linear-gradient(180deg, #4a1b7a, #2f1660); border-color: #ffd23f; }
+html.is-bday .plan__bday { color: #ffd23f; font-size: 1.3rem; }
+
+/* bunting flags under the header */
+.bday-bunting { position: absolute; inset: 100% 0 auto 0; height: 26px; pointer-events: none; z-index: 1; display: flex; justify-content: space-around; overflow: hidden; }
+.bday-bunting::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: rgba(255, 255, 255, .5); }
+.bday-bunting i { width: 22px; height: 26px; clip-path: polygon(0 0, 100% 0, 50% 100%); animation: bday-flag 2.4s ease-in-out infinite; transform-origin: top center; }
+.bday-bunting i:nth-child(4n+1) { background: #ff4fa0; } .bday-bunting i:nth-child(4n+2) { background: #ffd23f; animation-delay: .3s; }
+.bday-bunting i:nth-child(4n+3) { background: #36d6ff; animation-delay: .6s; } .bday-bunting i:nth-child(4n+4) { background: #b25cff; animation-delay: .9s; }
+@keyframes bday-flag { 50% { transform: rotate(6deg); } }
+
+/* a few balloons floating slowly in the background all day */
+.bday-float { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.bday-float span { position: absolute; bottom: -90px; font-size: 44px; opacity: .35; animation: bday-drift linear infinite; }
+@keyframes bday-drift { to { transform: translateY(calc(-100vh - 180px)) translateX(40px) rotate(8deg); } }
+html.is-bday main, html.is-bday .site-footer { position: relative; z-index: 1; }
+
+html.is-bday .bday-bar { position: relative; z-index: 2; background: linear-gradient(90deg, #ff4fa0, #b25cff, #36d6ff); color: #fff; font-size: 1.05rem; }
+html.is-bday .site-footer::before { content: "🎂 היום יום ההולדת של נחמן – תודה שחגגתם איתנו! 🎈"; display: block; text-align: center; margin: -30px 0 30px; font: 700 18px var(--head); color: #ffd23f; }
+
+@media (prefers-reduced-motion: reduce) {
+	html.is-bday .hero__title, .bday-bunting i, .bday-float span, html.is-bday .btn--fire:hover { animation: none; }
+	.bday-float { display: none; }
+}
+html.a11y-still .bday-float { display: none; }
+html.is-bday .plans .plan.plan--best, html.is-bday[data-theme="light"] .plans .plan.plan--best { background: linear-gradient(180deg, #4a1b7a, #2f1660) !important; border-color: #ffd23f; }
+html.is-bday .plan__face, html.is-bday .plan__back { background: linear-gradient(180deg, #2f1660, #24104a); border-color: rgba(255, 79, 160, .5); }
+html.is-bday .plan--best .plan__face, html.is-bday .plan--best .plan__back { background: linear-gradient(180deg, #4a1b7a, #2f1660); border-color: #ffd23f; }
+@media (max-width: 760px) { .bday-bunting { height: 16px; } .bday-bunting i { width: 14px; height: 16px; } .bday-float span { font-size: 32px; } }
