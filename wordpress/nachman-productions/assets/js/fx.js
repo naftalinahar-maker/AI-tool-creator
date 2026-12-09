@@ -796,6 +796,17 @@
 		fl2.appendChild(sp);
 	});
 	document.body.insertBefore(fl2, document.body.firstChild);
+	// "About me": today I'm celebrating!
+	var ab = document.querySelector('#about .about__body');
+	if (ab && !ab.querySelector('.about__bday')) {
+		var age = null, tp = ab.querySelector('.about__text p');
+		if (tp) { var am = /בן (\d{1,2})/.exec(tp.textContent); if (am) age = +am[1] + 1; }
+		if (tp && age) tp.innerHTML = tp.innerHTML.replace(/בן \d{1,2}/, 'בן ' + age);
+		var badge = document.createElement('p'); badge.className = 'about__bday';
+		badge.innerHTML = '🎂 <strong>היום אני חוגג יום הולדת' + (age ? ' ' + age : '') + '!</strong> 🎉<br><span>תודה שבאתם לחגוג איתי – ולכבוד זה, כל הזמנה היום' + (pct ? ' ב-' + pct + '% הנחה' : ' מקבלת יחס של יום הולדת') + ' 🎈</span>';
+		var h2 = ab.querySelector('.section__title');
+		(h2 || ab.firstChild).insertAdjacentElement(h2 ? 'afterend' : 'beforebegin', badge);
+	}
 	var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-still');
 	var nis = function (n) { return '₪' + (Math.round(n * 100) / 100); };
 
