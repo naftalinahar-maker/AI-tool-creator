@@ -1279,3 +1279,29 @@ html.is-bday .plan--best .plan__face, html.is-bday .plan--best .plan__back { bac
 .about__bday span { color: var(--text); }
 html.is-bday .about__photo { box-shadow: 0 0 0 4px #ffd23f, 0 0 0 9px #00b4ff, 0 18px 50px rgba(0, 180, 255, .45); }
 html.is-bday .about__media::after { content: "🥳"; position: absolute; top: -18px; inset-inline-start: -10px; font-size: 64px; transform: rotate(-14deg); z-index: 3; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .4)); }
+
+/* site color picker */
+.accent-toggle__dot { width: 18px; height: 18px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px currentColor; transition: background .3s; }
+.accent-toggle:hover { transform: none; }
+
+/* birthday countdown */
+.bday-count { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 12px 18px; max-width: 760px; margin: 0 auto 26px; padding: 14px 20px;
+	border-radius: 18px; border: 2px dashed #39e75f; background: linear-gradient(120deg, rgba(0, 180, 255, .14), rgba(57, 231, 95, .12)); text-align: center; }
+.bday-count__icon { font-size: 1.8rem; }
+.bday-count__txt { display: flex; flex-direction: column; line-height: 1.4; }
+.bday-count__txt strong { font-size: 1.15rem; }
+.bday-count__txt b { color: #ffd23f; }
+html[data-theme="light"] .bday-count__txt b { color: #d26a00; }
+.bday-count__clock { display: flex; gap: 6px; }
+.bday-count__clock i { display: flex; flex-direction: column; align-items: center; min-width: 54px; padding: 6px 4px; border-radius: 12px; background: rgba(0, 0, 0, .3); font-style: normal; font-size: .72rem; opacity: .95; }
+html[data-theme="light"] .bday-count__clock i { background: rgba(255, 255, 255, .8); }
+.bday-count__clock b { font-size: 1.35rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+
+/* FAQ search */
+.faq-search { position: relative; margin: 0 0 16px; }
+.faq-search__icon { position: absolute; inset-inline-start: 16px; top: 14px; font-size: 18px; pointer-events: none; }
+.faq-search input { width: 100%; padding: 14px 48px 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-2); color: var(--text); font: inherit; }
+.faq-search input:focus { outline: none; border-color: var(--fire-2); box-shadow: var(--glow); }
+.faq-search__none { margin: 14px 4px 0; color: var(--muted); }
+.faq__item[hidden] { display: none; }
+.faq__item mark { background: rgba(255, 207, 90, .35); color: inherit; border-radius: 4px; padding: 0 2px; }

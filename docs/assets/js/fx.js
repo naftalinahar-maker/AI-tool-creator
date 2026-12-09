@@ -943,3 +943,201 @@
 		if (t && txt) t.textContent = txt;
 	});
 })();
+
+/* np-accent: pick the site's main color (orange / blue / green / red). Saved in this browser.
+   Works by copying every CSS rule that uses an orange color and shifting the hue. */
+(function () {
+	'use strict';
+	var KEY = 'np-accent', root = document.documentElement;
+	var LIST = [
+		{ id: 'fire', name: 'כתום', dot: '#ff8a1f', shift: 0 },
+		{ id: 'blue', name: 'כחול', dot: '#1fa2ff', shift: 175 },
+		{ id: 'green', name: 'ירוק', dot: '#2fd15a', shift: 105 },
+		{ id: 'red', name: 'אדום', dot: '#ff3b3b', shift: -28 }
+	];
+	var cur = 'fire';
+	try { cur = localStorage.getItem(KEY) || 'fire'; } catch (e) { /* ignore */ }
+	function find(id) { for (var i = 0; i < LIST.length; i++) if (LIST[i].id === id) return LIST[i]; return LIST[0]; }
+	function hsl(r, g, b) {
+		r /= 255; g /= 255; b /= 255;
+		var mx = Math.max(r, g, b), mn = Math.min(r, g, b), h = 0, s = 0, l = (mx + mn) / 2, d = mx - mn;
+		if (d) {
+			s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn);
+			h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+			h *= 60;
+		}
+		return [h, s, l];
+	}
+	function rgb(h, s, l) {
+		h = ((h % 360) + 360) % 360 / 360;
+		function f(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }
+		if (!s) return [l * 255, l * 255, l * 255];
+		var q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+		return [f(p, q, h + 1 / 3) * 255, f(p, q, h) * 255, f(p, q, h - 1 / 3) * 255];
+	}
+	function shiftColor(r, g, b, a, sh) {
+		var x = hsl(r, g, b);
+		if (x[1] < .35 || !(x[0] <= 62 || x[0] >= 345)) return null; // only warm, colorful tones
+		var y = rgb(x[0] + sh, x[1], x[2]);
+		return 'rgba(' + Math.round(y[0]) + ',' + Math.round(y[1]) + ',' + Math.round(y[2]) + ',' + a + ')';
+	}
+	var RE = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/gi;
+	function shiftValue(v, sh) {
+		var changed = false;
+		var out = v.replace(RE, function (m, hex, r, g, b, a) {
+			if (hex) {
+				if (hex.length === 3) hex = hex.replace(/./g, '$&$&');
+				r = parseInt(hex.slice(0, 2), 16); g = parseInt(hex.slice(2, 4), 16); b = parseInt(hex.slice(4, 6), 16); a = 1;
+			}
+			var n = shiftColor(+r, +g, +b, a == null ? 1 : +a, sh);
+			if (!n) return m;
+			changed = true; return n;
+		});
+		return changed ? out : null;
+	}
+	function scope(sel, id) {
+		var pre = 'html[data-accent="' + id + '"]:not(.is-bday)';
+		return sel.split(',').map(function (s) {
+			s = s.trim();
+			if (/^:root\b/.test(s)) return s.replace(/^:root/, pre);
+			if (/^html\b/.test(s)) return s.replace(/^html/, pre);
+			return pre + ' ' + s;
+		}).join(', ');
+	}
+	function build(rules, id, sh) {
+		var css = '';
+		Array.prototype.forEach.call(rules, function (r) {
+			if (r.type === 4 && r.cssRules) { var inner = build(r.cssRules, id, sh); if (inner) css += '@media ' + r.media.mediaText + '{' + inner + '}'; return; }
+			if (r.type !== 1 || !r.style || /is-bday|\[data-accent/.test(r.selectorText)) return;
+			var decl = '';
+			for (var i = 0; i < r.style.length; i++) {
+				var p = r.style[i], v = r.style.getPropertyValue(p), n = v && shiftValue(v, sh);
+				if (n) decl += p + ':' + n + (r.style.getPropertyPriority(p) ? ' !important' : '') + ';';
+			}
+			if (decl) css += scope(r.selectorText, id) + '{' + decl + '}';
+		});
+		return css;
+	}
+	var made = {};
+	function apply(id) {
+		var it = find(id);
+		if (it.shift && !made[id]) {
+			var css = '';
+			Array.prototype.forEach.call(document.styleSheets, function (ss) {
+				var rules; try { rules = ss.cssRules; } catch (e) { return; }
+				if (!rules || !ss.href || ss.href.indexOf('main.css') < 0) return;
+				css += build(rules, id, it.shift);
+			});
+			var st = document.createElement('style'); st.id = 'np-accent-' + id; st.textContent = css;
+			document.head.appendChild(st); made[id] = 1;
+		}
+		if (it.shift) root.setAttribute('data-accent', id); else root.removeAttribute('data-accent');
+		cur = it.id;
+		Array.prototype.forEach.call(document.querySelectorAll('.accent-toggle'), label);
+	}
+	function label(b) {
+		var it = find(cur), nx = LIST[(LIST.indexOf(it) + 1) % LIST.length];
+		b.querySelector('.accent-toggle__dot').style.background = it.dot;
+		b.querySelector('.theme-toggle__label').textContent = 'צבע האתר: ' + it.name;
+		b.setAttribute('aria-label', 'צבע האתר: ' + it.name + '. לחיצה תחליף ל' + nx.name);
+		b.title = 'צבע האתר: ' + it.name + ' (לחצו להחלפה)';
+	}
+	var spots = document.querySelectorAll('.sound-toggle');
+	if (!spots.length) spots = document.querySelectorAll('.theme-toggle');
+	Array.prototype.forEach.call(spots, function (after) {
+		var b = document.createElement('button');
+		b.type = 'button'; b.className = 'theme-toggle accent-toggle';
+		b.innerHTML = '<span class="accent-toggle__dot" aria-hidden="true"></span><span class="theme-toggle__label"></span>';
+		b.addEventListener('click', function () {
+			var nx = LIST[(LIST.indexOf(find(cur)) + 1) % LIST.length];
+			try { localStorage.setItem(KEY, nx.id); } catch (e) { /* ignore */ }
+			apply(nx.id);
+		});
+		after.parentNode.insertBefore(b, after.nextSibling);
+		label(b);
+	});
+	apply(cur);
+})();
+
+/* np-countdown: "Nachman's birthday in X days" (shows up to 30 days before, with the discount). */
+(function () {
+	'use strict';
+	var B = (window.NP_CONFIG && window.NP_CONFIG.birthday) || {};
+	if (window.npBirthday) return;
+	var MONTHS = { 'תשרי': ['Tishri'], 'חשוון': ['Heshvan'], 'חשון': ['Heshvan'], 'כסלו': ['Kislev'], 'טבת': ['Tevet'], 'שבט': ['Shevat'],
+		'אדר': ['Adar', 'Adar II'], 'אדר א': ['Adar I'], 'אדר ב': ['Adar II'], 'ניסן': ['Nisan'], 'אייר': ['Iyar'], 'סיוון': ['Sivan'], 'סיון': ['Sivan'],
+		'תמוז': ['Tamuz'], 'אב': ['Av'], 'אלול': ['Elul'] };
+	var bMonth = MONTHS[String(B.month || 'טבת').replace(/['׳"״]/g, '').trim()] || ['Tevet'], bDay = +B.day || 7;
+	var pct = Math.max(0, Math.min(90, +(B.discount != null ? B.discount : 25)));
+	var fmt; try { fmt = new Intl.DateTimeFormat('en-u-ca-hebrew', { month: 'long', day: 'numeric' }); } catch (e) { return; }
+	var now = new Date(), target = null, days = 0;
+	for (var d = 1; d <= 30; d++) {
+		var t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d), o = {};
+		fmt.formatToParts(t).forEach(function (p) { o[p.type] = p.value; });
+		if (bMonth.indexOf(o.month) > -1 && +o.day === bDay) { target = t; days = d; break; }
+	}
+	if (!target) return;
+	var plans = document.querySelector('#pricing .plans');
+	if (!plans) return;
+	function heb(n) { var t = n >= 30 ? 'ל' : n >= 20 ? 'כ' : n >= 10 ? 'י' : '', u = 'אבגדהוזחט'.charAt(n % 10 - 1); if (n === 15) return 'ט״ו'; if (n === 16) return 'ט״ז'; t += u; return t.length > 1 ? t.slice(0, -1) + '״' + t.slice(-1) : t + '׳'; }
+	var box = document.createElement('div');
+	box.className = 'bday-count'; box.setAttribute('role', 'status');
+	box.innerHTML = '<span class="bday-count__icon" aria-hidden="true">⏳🎂</span>' +
+		'<span class="bday-count__txt"><strong>' + (days === 1 ? 'מחר יום ההולדת של נחמן!' : 'יום ההולדת של נחמן מתקרב! (' + heb(bDay) + ' ' + (B.month || 'טבת') + ')') + '</strong>' +
+		(pct ? '<span>ביום הזה כל הזמנה ב-<b>' + pct + '% הנחה</b> 🎉</span>' : '<span>מוזמנים לחגוג איתי 🎉</span>') + '</span>' +
+		'<span class="bday-count__clock" dir="ltr" aria-hidden="true"></span>';
+	plans.parentNode.insertBefore(box, plans);
+	var clock = box.querySelector('.bday-count__clock');
+	function pad(n) { return (n < 10 ? '0' : '') + n; }
+	function tick() {
+		var ms = target - new Date();
+		if (ms <= 0) { clock.textContent = '🎉'; return; }
+		var s = Math.floor(ms / 1000), dd = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+		clock.innerHTML = '<i><b>' + dd + '</b>ימים</i><i><b>' + pad(hh) + '</b>שעות</i><i><b>' + pad(mm) + '</b>דקות</i><i><b>' + pad(ss) + '</b>שניות</i>';
+	}
+	tick(); setInterval(tick, 1000);
+})();
+
+/* np-faq-search: a search box above the FAQ. */
+(function () {
+	'use strict';
+	var faq = document.querySelector('#faq .faq');
+	if (!faq) return;
+	var items = Array.prototype.slice.call(faq.querySelectorAll('.faq__item'));
+	if (!items.length) return;
+	items.forEach(function (it) { it.setAttribute('data-was-open', it.open ? '1' : ''); });
+	var wrap = document.createElement('div'); wrap.className = 'faq-search';
+	wrap.innerHTML = '<label class="screen-reader-text" for="faq-q">חיפוש בשאלות</label>' +
+		'<span class="faq-search__icon" aria-hidden="true">🔍</span>' +
+		'<input id="faq-q" type="search" placeholder="חפשו שאלה… למשל: מחיר, זמן, איכות" autocomplete="off">' +
+		'<p class="faq-search__none" hidden>לא מצאתי תשובה 🤔 <a href="#contact">שאלו אותי ישירות</a> ואענה בשמחה!</p>';
+	faq.parentNode.insertBefore(wrap, faq);
+	var q = wrap.querySelector('input'), none = wrap.querySelector('.faq-search__none');
+	function norm(s) { return s.toLowerCase().replace(/[֑-ׇ]/g, '').replace(/[״"׳'.,?!:–-]/g, ' '); }
+	items.forEach(function (it) {
+		var sm = it.querySelector('summary');
+		if (sm && !sm.querySelector('.faq__q')) { var sp = document.createElement('span'); sp.className = 'faq__q'; while (sm.firstChild) sp.appendChild(sm.firstChild); sm.appendChild(sp); }
+		Array.prototype.forEach.call(it.querySelectorAll('.faq__q, p'), function (el) { el.setAttribute('data-orig', el.innerHTML); });
+	});
+	function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+	function mark(el, words) {
+		var html = el.getAttribute('data-orig');
+		if (!words.length) { el.innerHTML = html; return; }
+		var re = new RegExp('(' + words.map(esc).join('|') + ')', 'gi');
+		// only mark text, not inside tags
+		el.innerHTML = html.replace(/(<[^>]+>)|([^<]+)/g, function (m, tag, txt) { return tag || txt.replace(re, '<mark>$1</mark>'); });
+	}
+	q.addEventListener('input', function () {
+		var words = norm(q.value).split(/\s+/).filter(function (w) { return w.length > 1; });
+		var shown = 0;
+		items.forEach(function (it) {
+			var txt = norm(it.textContent);
+			var ok = words.every(function (w) { return txt.indexOf(w) > -1; });
+			it.hidden = !ok;
+			if (ok) shown++;
+			it.open = words.length ? ok : !!it.getAttribute('data-was-open');
+			Array.prototype.forEach.call(it.querySelectorAll('[data-orig]'), function (el) { mark(el, words); });
+		});
+		none.hidden = shown > 0;
+	});
+})();
