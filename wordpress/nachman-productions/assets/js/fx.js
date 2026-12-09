@@ -943,3 +943,129 @@
 		if (t && txt) t.textContent = txt;
 	});
 })();
+
+/* np-bday-count: a countdown to Nachman's birthday (Hebrew date from the site settings), under the hero.
+   On the day itself the birthday banner takes over, so the countdown hides. ?count=1 forces it (testing). */
+(function () {
+	'use strict';
+	var B = (window.NP_CONFIG && window.NP_CONFIG.birthday) || {};
+	if (B.countdown === false || window.npBirthday) return;
+	var hero = document.querySelector('main .hero');
+	if (!hero || document.querySelector('.bday-count')) return;
+	var MONTHS = { 'תשרי': ['Tishri'], 'חשוון': ['Heshvan'], 'חשון': ['Heshvan'], 'כסלו': ['Kislev'], 'טבת': ['Tevet'], 'שבט': ['Shevat'],
+		'אדר': ['Adar', 'Adar II'], 'אדר א': ['Adar I'], 'אדר ב': ['Adar II'], 'ניסן': ['Nisan'], 'אייר': ['Iyar'], 'סיוון': ['Sivan'], 'סיון': ['Sivan'],
+		'תמוז': ['Tamuz'], 'אב': ['Av'], 'אלול': ['Elul'] };
+	var mName = String(B.month || 'טבת').replace(/['׳"״]/g, '').trim();
+	var bMonth = MONTHS[mName] || ['Tevet'], bDay = +B.day || 7;
+	var pct = Math.max(0, Math.min(90, +(B.discount != null ? B.discount : 25)));
+	var days = -1;
+	try {
+		var fmt = new Intl.DateTimeFormat('en-u-ca-hebrew', { month: 'long', day: 'numeric' });
+		var now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+		for (var i = 0; i <= 390; i++) {
+			var o = {};
+			fmt.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+			if (bMonth.indexOf(o.month) > -1 && +o.day === bDay) { days = i; break; }
+			d.setDate(d.getDate() + 1);
+		}
+	} catch (e) { return; }
+	if (days < 1) return; // 0 = today (the birthday banner shows), -1 = not found
+	var heb = function (n) {
+		var t = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'], s = '';
+		if (n === 15) return 'ט״ו'; if (n === 16) return 'ט״ז';
+		if (n >= 30) { s = 'ל'; n -= 30; } else if (n >= 20) { s = 'כ'; n -= 20; } else if (n >= 10) { s = 'י'; n -= 10; }
+		s += t[n];
+		return s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳';
+	};
+	var when = heb(bDay) + ' ב' + mName;
+	var head = days === 1 ? 'מחר יום ההולדת של נחמן! 🎉' : 'עוד ' + days + ' ימים ליום ההולדת של נחמן!';
+	var sub = pct ? 'ביום ההולדת (' + when + ') כל הזמנה מקבלת <b>' + pct + '% הנחה</b>. תכננו כבר עכשיו את הסרטון שלכם 🎈'
+		: 'ביום ההולדת (' + when + ') מחכה לכם הפתעה 🎈';
+	var box = document.createElement('div');
+	box.className = 'bday-count';
+	box.innerHTML = '<div class="container bday-count__inner">'
+		+ '<div class="bday-count__num" aria-hidden="true"><b>' + days + '</b><span>' + (days === 1 ? 'יום' : 'ימים') + '</span></div>'
+		+ '<p class="bday-count__txt"><strong>🎂 ' + head + '</strong><span>' + sub + '</span></p>'
+		+ '<a class="btn btn--fire bday-count__btn" href="#contact">🎁 אני רוצה סרטון ביום ההולדת</a></div>';
+	hero.insertAdjacentElement('afterend', box);
+	box.querySelector('.bday-count__btn').addEventListener('click', function () {
+		var ta = document.querySelector('form[name="contact"] textarea[name="message"]');
+		var msg = 'אני רוצה להזמין סרטון ליום ההולדת (' + when + ')' + (pct ? ' עם ' + pct + '% הנחה' : '') + ' 🎂';
+		if (ta && ta.value.indexOf(msg) < 0) ta.value = msg + (ta.value ? '\n' + ta.value : '');
+	});
+})();
+
+/* np-accent: small color dots next to the light/dark button - orange (default), blue or green. Saved on the device. */
+(function () {
+	'use strict';
+	var root = document.documentElement, KEY = 'np-accent';
+	var COLORS = [['orange', 'כתום'], ['blue', 'כחול'], ['green', 'ירוק']];
+	var cur = function () { var a = root.getAttribute('data-accent'); return a === 'blue' || a === 'green' ? a : 'orange'; };
+	var groups = [];
+	var paint = function () {
+		var c = cur();
+		groups.forEach(function (g) {
+			Array.prototype.forEach.call(g.querySelectorAll('.accent-pick__dot'), function (b) {
+				b.setAttribute('aria-pressed', b.getAttribute('data-c') === c ? 'true' : 'false');
+			});
+		});
+	};
+	Array.prototype.forEach.call(document.querySelectorAll('.theme-toggle:not(.sound-toggle)'), function (t) {
+		var g = document.createElement('div');
+		g.className = 'accent-pick'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'צבע האתר');
+		g.innerHTML = '<span class="accent-pick__lbl">צבע האתר:</span>' + COLORS.map(function (c) {
+			return '<button type="button" class="accent-pick__dot accent-pick__dot--' + c[0] + '" data-c="' + c[0] + '" title="' + c[1] + '" aria-label="צבע ' + c[1] + '"></button>';
+		}).join('');
+		var after = t.nextElementSibling && t.nextElementSibling.classList.contains('sound-toggle') ? t.nextElementSibling : t;
+		after.parentNode.insertBefore(g, after.nextSibling);
+		g.addEventListener('click', function (e) {
+			var b = e.target.closest('.accent-pick__dot'); if (!b) return;
+			var c = b.getAttribute('data-c');
+			if (c === 'orange') root.removeAttribute('data-accent'); else root.setAttribute('data-accent', c);
+			try { localStorage.setItem(KEY, c); } catch (er) { /* private mode */ }
+			paint();
+		});
+		groups.push(g);
+	});
+	paint();
+})();
+
+/* np-faq-search: type a word and only the matching questions stay. */
+(function () {
+	'use strict';
+	var faq = document.querySelector('#faq .faq'); if (!faq) return;
+	var items = Array.prototype.slice.call(faq.querySelectorAll('.faq__item'));
+	if (items.length < 2) return;
+	var norm = function (s) { return String(s).toLowerCase().replace(/[֑-ׇ]/g, '').replace(/[״"׳'.,?!:;()\-–]/g, ' ').replace(/\s+/g, ' ').trim(); };
+	var SYN = { 'מחיר': ['עולה', '₪'], 'מחירים': ['עולה', '₪'], 'כסף': ['עולה', '₪'], 'עלות': ['עולה', '₪'], 'שקל': ['₪'], 'שקלים': ['₪'], 'חבילה': ['חבילת'], 'חבילות': ['חבילת'],
+		'זמן': ['זמן', 'לוקח'], 'מתי': ['זמן', 'לוקח'], 'מהר': ['זמן', 'לוקח'], 'כמה זמן': ['זמן'], 'איכות': ['4k', 'hd'], 'אורך': ['דקות', 'ארוך'], 'ארוך': ['ארוך', 'דקות'],
+		'קבצים': ['חומרים', 'קבצים'], 'לשלוח': ['שולחים', 'חומרים'], 'שליחה': ['שולחים', 'חומרים'], 'תוכנה': ['כלים'], 'תוכנות': ['כלים'], 'אפליקציה': ['כלים'] };
+	var texts = items.map(function (it) { return norm(it.textContent); });
+	var wasOpen = items.map(function (it) { return it.open; });
+	var wrap = document.createElement('div');
+	wrap.className = 'faq-search';
+	wrap.innerHTML = '<label class="faq-search__box"><span aria-hidden="true">🔍</span><span class="screen-reader-text">חיפוש בשאלות</span>'
+		+ '<input type="search" class="faq-search__q" placeholder="חפשו מילה, למשל: מחיר, איכות, זמן" autocomplete="off" enterkeyhint="search"></label>'
+		+ '<p class="faq-search__count" aria-live="polite"></p>'
+		+ '<p class="faq-search__none" hidden>לא מצאנו שאלה כזאת 🤔 <a href="#contact">שאלו את נחמן ישירות</a> והוא יענה לכם.</p>';
+	faq.parentNode.insertBefore(wrap, faq);
+	var q = wrap.querySelector('.faq-search__q'), count = wrap.querySelector('.faq-search__count'), none = wrap.querySelector('.faq-search__none');
+	var hit = function (txt, w) {
+		if (txt.indexOf(w) > -1) return true;
+		if (w.length > 3 && /^[הבלוכמש]/.test(w) && txt.indexOf(w.slice(1)) > -1) return true;
+		return (SYN[w] || []).some(function (s) { return txt.indexOf(s) > -1; });
+	};
+	var run = function () {
+		var v = norm(q.value), words = v ? v.split(' ') : [], n = 0;
+		items.forEach(function (it, i) {
+			var ok = !words.length || words.every(function (w) { return hit(texts[i], w); });
+			it.hidden = !ok;
+			if (ok) n++;
+			it.open = words.length ? ok : wasOpen[i];
+		});
+		none.hidden = !words.length || n > 0;
+		count.textContent = words.length && n ? (n === 1 ? 'נמצאה שאלה אחת' : 'נמצאו ' + n + ' שאלות') : '';
+	};
+	q.addEventListener('input', run);
+	q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
+})();

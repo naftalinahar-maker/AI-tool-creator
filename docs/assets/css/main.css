@@ -1279,3 +1279,68 @@ html.is-bday .plan--best .plan__face, html.is-bday .plan--best .plan__back { bac
 .about__bday span { color: var(--text); }
 html.is-bday .about__photo { box-shadow: 0 0 0 4px #ffd23f, 0 0 0 9px #00b4ff, 0 18px 50px rgba(0, 180, 255, .45); }
 html.is-bday .about__media::after { content: "🥳"; position: absolute; top: -18px; inset-inline-start: -10px; font-size: 64px; transform: rotate(-14deg); z-index: 3; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .4)); }
+
+/* ---------- Birthday countdown (under the hero) ---------- */
+.bday-count { position: relative; z-index: 1; padding: 18px 0; background: linear-gradient(100deg, #0b3a6e 0%, #0e5a8a 45%, #12704a 100%); color: #fff; border-block: 2px dashed rgba(255, 210, 63, .7); }
+.bday-count__inner { display: flex; align-items: center; justify-content: center; gap: 18px 24px; flex-wrap: wrap; }
+.bday-count__num { display: grid; place-items: center; width: 92px; height: 92px; flex: none; border-radius: 50%;
+	background: linear-gradient(135deg, #00b4ff, #39e75f); box-shadow: 0 0 0 4px #ffd23f, 0 10px 30px -8px rgba(0, 180, 255, .8); line-height: 1; animation: bday-count-pop 2.6s ease-in-out infinite; }
+.bday-count__num b { font: 400 40px/1 var(--head); color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+.bday-count__num span { margin-top: -18px; font-size: 14px; font-weight: 700; color: #08243f; }
+.bday-count__txt { display: grid; gap: 2px; margin: 0; max-width: 520px; text-align: right; }
+.bday-count__txt strong { font: 400 1.45rem/1.3 var(--head); color: #ffd23f; }
+.bday-count__txt span { color: #e9f6ff; }
+.bday-count__txt b { color: #ffb15c; }
+.bday-count .bday-count__btn { background: linear-gradient(120deg, #ff8a1f, #ffd23f); color: #1a0a02; box-shadow: 0 10px 30px -10px rgba(255, 138, 31, .9); }
+.bday-count .bday-count__btn:hover { color: #1a0a02; }
+@keyframes bday-count-pop { 50% { transform: scale(1.07) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .bday-count__num { animation: none; } }
+html.a11y-still .bday-count__num { animation: none; }
+@media (max-width: 640px) { .bday-count__txt { text-align: center; } .bday-count__num { width: 78px; height: 78px; } .bday-count__num b { font-size: 34px; } }
+
+/* ---------- Site color picker (orange / blue / green) ---------- */
+.accent-pick { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.accent-pick__lbl { display: none; }
+.accent-pick__dot { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; transition: transform .2s, box-shadow .2s; }
+.accent-pick__dot--orange { background: linear-gradient(135deg, #ffcf5a, #ff8a1f 50%, #e2410f); }
+.accent-pick__dot--blue { background: linear-gradient(135deg, #8fe9ff, #1fb3ff 50%, #0a5fe0); }
+.accent-pick__dot--green { background: linear-gradient(135deg, #c4f77a, #3fdc6a 50%, #0e9f5a); }
+.accent-pick__dot:hover { transform: scale(1.18); }
+.accent-pick__dot[aria-pressed="true"] { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fire-2); }
+@media (max-width: 960px) {
+	.accent-pick { display: flex; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line); font: 500 18px var(--body); }
+	.accent-pick__lbl { display: inline; margin-inline-end: 4px; }
+	.accent-pick__dot { width: 30px; height: 30px; }
+}
+html[data-accent="blue"] {
+	--fire-1: #8fe9ff; --fire-2: #1fb3ff; --fire-3: #0a5fe0;
+	--line: rgba(90, 180, 255, .18);
+	--glow: 0 0 0 1px rgba(31, 179, 255, .4), 0 10px 40px -10px rgba(10, 120, 255, .6);
+}
+html[data-accent="green"] {
+	--fire-1: #c4f77a; --fire-2: #3fdc6a; --fire-3: #0e9f5a;
+	--line: rgba(90, 220, 130, .18);
+	--glow: 0 0 0 1px rgba(63, 220, 106, .4), 0 10px 40px -10px rgba(14, 159, 90, .6);
+}
+html[data-theme="light"][data-accent="blue"] { --fire-1: #1fb3ff; --line: rgba(10, 95, 224, .18); }
+html[data-theme="light"][data-accent="green"] { --fire-1: #2fbf5a; --line: rgba(14, 159, 90, .2); }
+html[data-accent="blue"] .faq__item[open] { border-color: rgba(31, 179, 255, .5); }
+html[data-accent="green"] .faq__item[open] { border-color: rgba(63, 220, 106, .5); }
+
+/* ---------- FAQ search ---------- */
+.faq-search { margin: 0 0 16px; }
+.faq-search__box { display: flex; align-items: center; gap: 10px; padding: 4px 18px; border: 2px solid var(--line); border-radius: 999px; background: var(--bg-2); transition: border-color .2s; }
+.faq-search__box:focus-within { border-color: var(--fire-2); }
+.faq-search__q { flex: 1; min-width: 0; min-height: 48px; border: 0; background: transparent; color: var(--text); font: 500 17px var(--body); outline: none; }
+.faq-search__q::placeholder { color: var(--muted); }
+.faq-search__count { margin: 8px 6px 0; font-size: 15px; color: var(--fire-2); min-height: 0; }
+.faq-search__count:empty { display: none; }
+.faq-search__none { margin: 10px 0 0; padding: 16px 20px; border: 1px dashed var(--line); border-radius: 14px; background: var(--bg-2); }
+.faq__item[hidden] { display: none; }
+/* room for the color dots in the desktop header */
+@media (min-width: 961px) {
+	.nav { gap: 16px; }
+	.nav__list { gap: 18px; }
+	.accent-pick { gap: 4px; }
+	.accent-pick__dot { width: 16px; height: 16px; }
+}

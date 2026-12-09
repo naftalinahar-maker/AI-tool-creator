@@ -44,7 +44,8 @@ window.NP_CONFIG = {
   "day": 7,
   "month": "טבת",
   "discount": 25,
-  "year": 5776
+  "year": 5776,
+  "countdown": true
  },
  "busy": false,
  "freeText": "פנוי לעבודה – אפשר להזמין עכשיו",
