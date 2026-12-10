@@ -393,7 +393,7 @@ $np_faq = array(
 				<div class="ideas__row">
 					<button class="btn btn--fire ideas__btn" type="button">🎲 תנו לי רעיון</button>
 					<a class="btn btn--ghost ideas__use" href="#contact" hidden>אהבתי! בואו נעשה את זה ←</a>
-					<a class="btn btn--ghost" href="https://naftalinahar-maker.github.io/AI-tool-creator/thumb.html">🖼️ צרו לו תמונה עם AI</a>
+					<a class="btn btn--ghost" href="https://naftalinahar-maker.github.io/AI-tool-creator/thumb.html">🖼️ צרו לו תמונה</a>
 				</div>
 			</div>
 		</div>

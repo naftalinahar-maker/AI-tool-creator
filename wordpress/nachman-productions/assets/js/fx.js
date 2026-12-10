@@ -1317,7 +1317,7 @@
 		say('<b class="pet__name">' + esc(pet.name) + '</b> <small>(' + big + ' · ' + (pet.meals || 0) + ' ארוחות' + (pet.rally ? ' · שיא מטקות ' + pet.rally : '') + ')</small>' +
 			'<div class="pet__hearts" title="כמה הוא שבע">' + hearts() + '</div>' +
 			'<div class="pet__btns"><button type="button" data-pet="menu">🍽️ להאכיל</button><button type="button" data-pet="matkot">🏓 מטקות</button>' +
-			'<button type="button" data-pet="help">🎮 עזרה במשחקים</button><button type="button" data-pet="talk">💬 לדבר (AI)</button>' +
+			'<button type="button" data-pet="help">🎮 עזרה במשחקים</button><button type="button" data-pet="talk">💬 לדבר</button>' +
 			'<button type="button" data-pet="name">✏️ שם</button><button type="button" data-pet="hide">👋 להסתיר</button></div>');
 	}
 	function menu() {
@@ -1375,7 +1375,7 @@
 		window.npPet = api;
 		if (window.npTalk) { window.npTalk.open(); return; }
 		var b = document.querySelector('[data-np-memory]'), base = b ? b.getAttribute('data-np-memory').replace(/memory\.js.*$/, '') : 'assets/js/';
-		loadScript(base + 'talk.js?v=cda38aca36', function () { return false; });
+		loadScript(base + 'talk.js?v=14d4098ee7', function () { return false; });
 	}
 	function huntHelp() {
 		var d = Array.prototype.filter.call(document.querySelectorAll('.hunt-dragon'), function (x) { return !x.disabled; })[0];
