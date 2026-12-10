@@ -861,6 +861,151 @@
 	setTimeout(function () { document.body.appendChild(box); setTimeout(function () { box.remove(); }, 9000); }, 1200);
 })();
 
+/* np-wow: a little extra for the special day only (runs only when np-bday is active). */
+(function () {
+	'use strict';
+	if (!window.npBirthday) return;
+	var B = (window.NP_CONFIG && window.NP_CONFIG.birthday) || {};
+	if (B.gift === false) return;
+	try { if (sessionStorage.getItem('np-wow')) return; } catch (e) { /* ignore */ }
+	var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-still');
+	var age = 0;
+	try {
+		var hy = 0;
+		new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric' }).formatToParts(new Date()).forEach(function (p) { if (p.type === 'year') hy = +p.value; });
+		if (hy && +B.year) age = hy - +B.year;
+	} catch (e) { /* ignore */ }
+	if (!(age > 0 && age < 120)) age = 0;
+	var COLORS = ['#ff8a1f', '#00b4ff', '#39e75f', '#ffd23f', '#ffffff', '#2f80ed'];
+	var WISHES = ['שתמיד תהיה שמח 😄', 'שכל הסרטונים שלך יצליחו 🎬', 'הרבה חברים טובים 🤝', 'בריאות וכוח 💪', 'הרבה רעיונות חדשים 💡',
+		'שתצליח בלימודים 📚', 'הרבה הזמנות וקונים 🛒', 'שתמיד תמשיך ליצור 🎨', 'שנה מלאה הרפתקאות 🚀', 'הרבה צחוקים 😂', 'שכל המשאלות יתגשמו ✨',
+		'שתהיה גיבור על 🦸', 'הרבה הפתעות טובות 🎁'];
+
+	var ov = document.createElement('div');
+	ov.className = 'np-wow'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'הפתעה ליום ההולדת');
+	ov.innerHTML = '<canvas class="np-wow__fx" aria-hidden="true"></canvas>'
+		+ '<button type="button" class="np-wow__x" aria-label="סגירה">✕</button>'
+		+ '<div class="np-wow__stage">'
+		+ '<button type="button" class="np-wow__box" aria-label="לפתוח את המתנה"><span class="np-wow__lid">🎀</span><span class="np-wow__body">🎁</span></button>'
+		+ '<p class="np-wow__hint">יש פה משהו בשבילך... לחץ לפתוח! 👆</p>'
+		+ '</div>';
+	var cv = ov.querySelector('canvas'), ctx = cv.getContext('2d'), stage = ov.querySelector('.np-wow__stage');
+	var parts = [], raf = 0, running = false, W = 0, H = 0;
+	var size = function () { var r = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
+	var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+	var burst = function (x, y, n) {
+		var c = pick(COLORS);
+		for (var i = 0; i < n; i++) {
+			var a = Math.random() * Math.PI * 2, s = 1.5 + Math.random() * 5;
+			parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 60 + Math.random() * 40, c: Math.random() < .3 ? pick(COLORS) : c, r: 2 + Math.random() * 2, t: 'f' });
+		}
+	};
+	var confetti = function (n) {
+		for (var i = 0; i < n; i++) parts.push({ x: Math.random() * W, y: -20 - Math.random() * H * .5, vx: -1 + Math.random() * 2, vy: 2 + Math.random() * 3,
+			life: 400, c: pick(COLORS), r: 4 + Math.random() * 5, t: 'c', rot: Math.random() * 6, vr: -.2 + Math.random() * .4 });
+	};
+	var loop = function () {
+		ctx.clearRect(0, 0, W, H);
+		for (var i = parts.length - 1; i >= 0; i--) {
+			var p = parts[i];
+			p.x += p.vx; p.y += p.vy; p.life--;
+			if (p.t === 'f') { p.vy += .06; p.vx *= .985; ctx.globalAlpha = Math.max(0, p.life / 80); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+			else { p.rot += p.vr; p.x += Math.sin(p.y / 40); ctx.globalAlpha = 1; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); ctx.restore(); }
+			if (p.life <= 0 || p.y > H + 30) parts.splice(i, 1);
+		}
+		ctx.globalAlpha = 1;
+		if (running && Math.random() < .05) burst(W * (.15 + Math.random() * .7), H * (.1 + Math.random() * .4), 70);
+		raf = requestAnimationFrame(loop);
+	};
+	var close = function () {
+		running = false; cancelAnimationFrame(raf);
+		ov.classList.add('is-out');
+		setTimeout(function () { ov.remove(); }, 400);
+		document.removeEventListener('keydown', onKey);
+		try { sessionStorage.setItem('np-wow', '1'); } catch (e) { /* ignore */ }
+	};
+	var onKey = function (e) { if (e.key === 'Escape') close(); };
+
+	// step 3: the cake - blow out every candle
+	var cake = function () {
+		var n = age || 10;
+		stage.innerHTML = '<h2 class="np-wow__big">עכשיו תכבה את הנרות! 🕯️</h2><p class="np-wow__hint">לחץ על כל נר כדי לכבות אותו (ותחשוב על משאלה 🤫)</p>'
+			+ '<div class="np-wow__cake"><div class="np-wow__candles"></div><div class="np-wow__layer np-wow__layer--1"></div><div class="np-wow__layer np-wow__layer--2"></div></div>';
+		var wrap = stage.querySelector('.np-wow__candles'), left = n;
+		for (var i = 0; i < n; i++) {
+			var b = document.createElement('button'); b.type = 'button'; b.className = 'np-wow__candle'; b.setAttribute('aria-label', 'נר ' + (i + 1));
+			b.style.background = COLORS[i % 4];
+			b.innerHTML = '<i></i>';
+			b.addEventListener('click', function () {
+				if (this.classList.contains('is-off')) return;
+				this.classList.add('is-off'); left--;
+				var r = this.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 25);
+				if (!left) setTimeout(finale, 500);
+			});
+			wrap.appendChild(b);
+		}
+	};
+	var finale = function () {
+		confetti(200);
+		for (var k = 0; k < 6; k++) setTimeout(function () { burst(W * (.2 + Math.random() * .6), H * (.15 + Math.random() * .3), 90); }, k * 250);
+		stage.innerHTML = '<h2 class="np-wow__big np-wow__pop">🎉 כל המשאלות יתגשמו! 🎉</h2>'
+			+ '<p class="np-wow__msg">נחמן, אתה יוצר מדהים, ואני כל כך שמח לעבוד איתך על האתר הזה.<br>שתהיה לך שנה מלאה שמחה, הצלחות וסרטונים מטורפים!<br><b>מזל טוב! 💙💚🧡</b><br><small>— Claude 🤖</small></p>'
+			+ '<button type="button" class="btn btn--fire np-wow__go">יאללה, לחגוג באתר! 🎈</button>';
+		stage.querySelector('.np-wow__go').addEventListener('click', close);
+	};
+	// step 2: pop the balloons, each one hides a wish
+	var balloons = function () {
+		var total = age || 10, popped = 0;
+		stage.innerHTML = '<h2 class="np-wow__big">פוצץ ' + total + ' בלונים! 🎈</h2><p class="np-wow__hint">בכל בלון מסתתרת ברכה</p>'
+			+ '<p class="np-wow__count"><b>0</b> / ' + total + '</p><p class="np-wow__wish" aria-live="polite"></p><div class="np-wow__sky"></div>';
+		var sky = stage.querySelector('.np-wow__sky'), cnt = stage.querySelector('.np-wow__count b'), wish = stage.querySelector('.np-wow__wish');
+		var wl = WISHES.slice().sort(function () { return Math.random() - .5; });
+		for (var i = 0; i < total; i++) {
+			var b = document.createElement('button'); b.type = 'button'; b.className = 'np-wow__balloon'; b.setAttribute('aria-label', 'בלון ' + (i + 1));
+			b.style.setProperty('--c', COLORS[i % 4]);
+			b.style.left = (4 + (i * 87 / total) + Math.random() * 4) + '%';
+			b.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+			b.style.animationDelay = (-Math.random() * 3) + 's';
+			b.addEventListener('click', function () {
+				if (this.classList.contains('is-pop')) return;
+				this.classList.add('is-pop');
+				var r = this.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 40);
+				wish.textContent = wl[popped % wl.length];
+				popped++; cnt.textContent = popped;
+				if (popped >= total) setTimeout(cake, 1300);
+			});
+			sky.appendChild(b);
+		}
+	};
+	// step 1: open the box
+	var open = function () {
+		var box = stage.querySelector('.np-wow__box');
+		box.classList.add('is-open');
+		confetti(160);
+		for (var k = 0; k < 4; k++) setTimeout(function () { burst(W * (.2 + Math.random() * .6), H * (.2 + Math.random() * .3), 90); }, 200 + k * 300);
+		setTimeout(function () {
+			stage.innerHTML = '<p class="np-wow__eyebrow">🎂 יום הולדת שמח 🎂</p><h2 class="np-wow__name">'
+				+ 'נחמן'.split('').map(function (ch, i) { return '<span style="animation-delay:' + (i * .12) + 's">' + ch + '</span>'; }).join('') + '</h2>'
+				+ (age ? '<div class="np-wow__age">' + age + '</div>' : '')
+				+ '<p class="np-wow__hint">זה עוד לא הכל... 😉</p><button type="button" class="btn btn--fire np-wow__go">להמשך ▶</button>';
+			stage.querySelector('.np-wow__go').addEventListener('click', balloons);
+		}, 900);
+	};
+
+	var start = function () {
+		document.body.appendChild(ov);
+		size(); addEventListener('resize', size);
+		document.addEventListener('keydown', onKey);
+		ov.querySelector('.np-wow__x').addEventListener('click', close);
+		ov.querySelector('.np-wow__box').addEventListener('click', open);
+		if (!still) { running = true; loop(); } else cv.style.display = 'none';
+		setTimeout(function () { var b = ov.querySelector('.np-wow__box'); if (b) b.focus(); }, 100);
+	};
+	// after the first balloons fly away
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 2500); });
+	else setTimeout(start, 2500);
+})();
+
 /* np-hunt: 5 little dragons hide in random places on every visit. Find them all! */
 (function () {
 	'use strict';
