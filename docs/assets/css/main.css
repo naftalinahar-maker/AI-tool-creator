@@ -1296,7 +1296,23 @@ html.is-bday .about__media::after { content: "🥳"; position: absolute; top: -1
 @keyframes bday-count-pop { 50% { transform: scale(1.07) rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .bday-count__num { animation: none; } }
 html.a11y-still .bday-count__num { animation: none; }
-@media (max-width: 640px) { .bday-count__txt { text-align: center; } .bday-count__num { width: 78px; height: 78px; } .bday-count__num b { font-size: 34px; } }
+/* live clock: 4 round tiles (days, hours, minutes, seconds), read right to left */
+.bday-count__clock { display: flex; gap: 10px; flex: none; }
+.bday-count__clock .bday-count__num { width: 70px; height: 70px; animation: none; box-shadow: 0 0 0 3px #ffd23f, 0 8px 22px -8px rgba(0, 180, 255, .8); }
+.bday-count__clock .bday-count__num:nth-child(2) { background: linear-gradient(135deg, #39e75f, #00b4ff); }
+.bday-count__clock .bday-count__num:nth-child(3) { background: linear-gradient(135deg, #ff8a1f, #ffd23f); }
+.bday-count__clock .bday-count__num:nth-child(3) span { color: #3a1a00; }
+.bday-count__clock .bday-count__num:nth-child(4) { background: linear-gradient(135deg, #00b4ff, #ff8a1f); animation: bday-count-pop 1s ease-in-out infinite; }
+.bday-count__clock .bday-count__num b { font-size: 30px; font-variant-numeric: tabular-nums; }
+.bday-count__clock .bday-count__num span { margin-top: -14px; font-size: 12px; }
+@media (max-width: 640px) {
+	.bday-count__txt { text-align: center; }
+	.bday-count__clock { gap: 8px; }
+	.bday-count__clock .bday-count__num { width: 62px; height: 62px; }
+	.bday-count__clock .bday-count__num b { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .bday-count__clock .bday-count__num:nth-child(4) { animation: none; } }
+html.a11y-still .bday-count__clock .bday-count__num:nth-child(4) { animation: none; }
 
 /* ---------- Site color picker (orange / blue / green) ---------- */
 .accent-pick { display: inline-flex; align-items: center; gap: 6px; flex: none; }

@@ -958,14 +958,14 @@
 	var mName = String(B.month || 'טבת').replace(/['׳"״]/g, '').trim();
 	var bMonth = MONTHS[mName] || ['Tevet'], bDay = +B.day || 7;
 	var pct = Math.max(0, Math.min(90, +(B.discount != null ? B.discount : 25)));
-	var days = -1;
+	var days = -1, target = null;
 	try {
 		var fmt = new Intl.DateTimeFormat('en-u-ca-hebrew', { month: 'long', day: 'numeric' });
 		var now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
 		for (var i = 0; i <= 390; i++) {
 			var o = {};
 			fmt.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
-			if (bMonth.indexOf(o.month) > -1 && +o.day === bDay) { days = i; break; }
+			if (bMonth.indexOf(o.month) > -1 && +o.day === bDay) { days = i; target = new Date(d.getFullYear(), d.getMonth(), d.getDate()); break; }
 			d.setDate(d.getDate() + 1);
 		}
 	} catch (e) { return; }
@@ -978,16 +978,28 @@
 		return s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳';
 	};
 	var when = heb(bDay) + ' ב' + mName;
-	var head = days === 1 ? 'מחר יום ההולדת של נחמן! 🎉' : 'עוד ' + days + ' ימים ליום ההולדת של נחמן!';
+	var head = days === 1 ? 'מחר יום ההולדת של נחמן! 🎉' : 'יום ההולדת של נחמן מתקרב!';
 	var sub = pct ? 'ביום ההולדת (' + when + ') כל הזמנה מקבלת <b>' + pct + '% הנחה</b>. תכננו כבר עכשיו את הסרטון שלכם 🎈'
 		: 'ביום ההולדת (' + when + ') מחכה לכם הפתעה 🎈';
 	var box = document.createElement('div');
 	box.className = 'bday-count';
 	box.innerHTML = '<div class="container bday-count__inner">'
-		+ '<div class="bday-count__num" aria-hidden="true"><b>' + days + '</b><span>' + (days === 1 ? 'יום' : 'ימים') + '</span></div>'
 		+ '<p class="bday-count__txt"><strong>🎂 ' + head + '</strong><span>' + sub + '</span></p>'
+		+ '<div class="bday-count__clock" role="timer" aria-label="הזמן שנשאר עד יום ההולדת">'
+		+ ['ימים', 'שעות', 'דקות', 'שניות'].map(function (u) { return '<div class="bday-count__num"><b>0</b><span>' + u + '</span></div>'; }).join('') + '</div>'
 		+ '<a class="btn btn--fire bday-count__btn" href="#contact">🎁 אני רוצה סרטון ביום ההולדת</a></div>';
 	hero.insertAdjacentElement('afterend', box);
+	// live clock: days, hours, minutes and seconds until the birthday starts (midnight)
+	var cells = box.querySelectorAll('.bday-count__num b');
+	var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+	var tick = function () {
+		var s = Math.max(0, Math.floor((target - new Date()) / 1000));
+		if (!s) { clearInterval(timer); location.reload(); return; }
+		var v = [Math.floor(s / 86400), pad(Math.floor(s % 86400 / 3600)), pad(Math.floor(s % 3600 / 60)), pad(s % 60)];
+		for (var k = 0; k < 4; k++) if (cells[k].textContent !== String(v[k])) cells[k].textContent = v[k];
+	};
+	var timer = setInterval(tick, 1000);
+	tick();
 	box.querySelector('.bday-count__btn').addEventListener('click', function () {
 		var ta = document.querySelector('form[name="contact"] textarea[name="message"]');
 		var msg = 'אני רוצה להזמין סרטון ליום ההולדת (' + when + ')' + (pct ? ' עם ' + pct + '% הנחה' : '') + ' 🎂';
