@@ -157,8 +157,8 @@
 			var m = (e && (e.message || (e.error && e.error.message) || e.error)) || e;
 			if (typeof m !== 'string') { try { m = JSON.stringify(m); } catch (er) { m = 'שגיאה'; } }
 			if (/failed to fetch|network/i.test(m)) m = 'אין חיבור לשירות התמונות. בדקו את האינטרנט ונסו שוב.';
-			else if (!free && /insufficient|funds|credit|quota|limit/i.test(m)) m = 'נגמרו התמונות החינמיות בחשבון Puter. בחרו ⚡ Flux – הוא חינם בלי התחברות.';
-			else if (!free && /auth|sign|cancel|closed/i.test(m)) m = 'ל-Nano Banana צריך להתחבר ל-Puter. אפשר לבחור ⚡ Flux – בלי התחברות.';
+			else if (!free && /insufficient|funds|credit|quota|limit/i.test(m)) m = 'נגמרו התמונות החינמיות בחשבון Puter. בחרו ⚡ ציור מהיר – הוא חינם בלי התחברות.';
+			else if (!free && /auth|sign|cancel|closed/i.test(m)) m = 'לציור המקצועי צריך להתחבר ל-Puter. אפשר לבחור ⚡ ציור מהיר – בלי התחברות.';
 			say('😕 ' + m, true);
 		}).then(function () {
 			busy = false; go.disabled = false; stage.classList.remove('is-busy');

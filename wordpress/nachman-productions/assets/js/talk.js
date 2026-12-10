@@ -6,8 +6,8 @@
 
 	var BASE = (document.currentScript && document.currentScript.src || '').replace(/talk\.js.*$/, '') || 'assets/js/';
 	var MODELS = {
-		fast: { name: '⚡ מהיר (Qwen 3.5 2B)', id: 'Qwen3.5-2B-q4f16_1-MLC', id32: 'Qwen3.5-2B-q4f32_1-MLC', size: 'בערך 1.5 GB' },
-		smart: { name: '🧠 הכי חכם (Gemma 4)', id: 'gemma-4-E2B-it-q4f16_1-MLC', id32: 'gemma-4-E2B-it-q4f32_1-MLC', size: 'בערך 2.5 GB' }
+		fast: { name: '⚡ מהיר', id: 'Qwen3.5-2B-q4f16_1-MLC', id32: 'Qwen3.5-2B-q4f32_1-MLC', size: 'בערך 1.5 GB' },
+		smart: { name: '🧠 הכי חכם', id: 'gemma-4-E2B-it-q4f16_1-MLC', id32: 'gemma-4-E2B-it-q4f32_1-MLC', size: 'בערך 2.5 GB' }
 	};
 	var KEY = 'np-talk-model';
 	function pet() { return window.npPet && window.npPet.get ? window.npPet.get() : null; }
@@ -20,7 +20,7 @@
 			'You love pizza, matkot (beach paddles), and helping in the site games. ' +
 			'Be kind and safe: never use bad words, never talk about violence, scary or adult things; if asked, gently change the subject. ' +
 			'Never ask for or keep personal details (full name, address, phone, school, passwords). If the child seems sad or in danger, tell them kindly to talk to a parent or a trusted adult. ' +
-			'If you do not know something, say so honestly.';
+			'If you do not know something, say so honestly. Stay in character as a dragon, but if someone sincerely asks whether you are a real person, say honestly that you are not a human, you are a computer dragon.';
 	}
 
 	var el = document.createElement('div');
@@ -123,7 +123,7 @@
 	}
 	function choose() {
 		screen.innerHTML = '<h3 class="npg__title">💬 לדבר עם ' + esc(name()) + '</h3>' +
-			'<p class="npg__text">' + esc(name()) + ' מקבל מוח של בינה מלאכותית שעובד <b>בתוך המחשב שלך</b>: בלי התחברות לשום אתר, ואחרי ההורדה הראשונה – גם בלי אינטרנט.</p>' +
+			'<p class="npg__text">' + esc(name()) + ' מקבל מוח מיוחד שעובד <b>בתוך המחשב שלך</b>: בלי התחברות לשום אתר, ואחרי ההורדה הראשונה – גם בלי אינטרנט.</p>' +
 			'<p class="npg__text" style="font-size:15px">⬇️ בפעם הראשונה בלבד צריך להוריד אותו. עדיף ב-WiFi.</p>' +
 			'<div class="npg__actions">' +
 				'<button class="btn btn--fire" type="button" data-tlk="fast">' + MODELS.fast.name + ' · ' + MODELS.fast.size + '</button>' +
