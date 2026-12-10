@@ -83,6 +83,20 @@
 		});
 	}
 
+	// Flux understands English only, so a Hebrew description is translated first (free, no key).
+	function toEnglish(t) {
+		if (!/[\u0590-\u05FF]/.test(t)) return Promise.resolve(t);
+		return fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=iw&tl=en&dt=t&q=' + encodeURIComponent(t))
+			.then(function (r) { return r.json(); })
+			.then(function (j) { var o = (j[0] || []).map(function (x) { return x[0]; }).join(''); if (!o) throw 0; return o; })
+			.catch(function () {
+				return fetch('https://api.mymemory.translated.net/get?langpair=he|en&q=' + encodeURIComponent(t.slice(0, 450)))
+					.then(function (r) { return r.json(); })
+					.then(function (j) { return (j.responseData && j.responseData.translatedText) || t; });
+			})
+			.catch(function () { return t; });
+	}
+
 	// Free, no sign-in: Pollinations (1 image about every 45 seconds per visitor).
 	var waitT = 0;
 	function freeImage(prompt, model, sz, tries) {
@@ -121,7 +135,8 @@
 		busy = true; go.disabled = true; $('t-again').disabled = true;
 		stage.classList.add('is-busy'); $('t-empty').hidden = !img;
 		say('🎨 מצייר... זה לוקח בערך 10–30 שניות');
-		var job = free ? freeImage(prompt, model.slice(5), sz, 0) : loadPuter().then(function (puter) {
+		var tail = '. ' + $('t-style').value + ', ' + sz[2] + ' aspect ratio composition, leave some empty space for a title, no text, no letters, no watermark.';
+		var job = free ? toEnglish(what).then(function (en) { return freeImage(en + tail, model.slice(5), sz, 0); }) : loadPuter().then(function (puter) {
 			return puter.ai.txt2img(prompt, { model: model });
 		}).then(function (el) {
 			return toImg(el && el.src ? el.src : String(el));

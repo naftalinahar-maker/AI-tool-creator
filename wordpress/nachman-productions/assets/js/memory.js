@@ -19,6 +19,7 @@
 				'<span>זוגות: <b class="npm__pairs">0</b></span>' +
 				'<span>ניסיונות: <b class="npm__moves">0</b></span>' +
 				'<span>זמן: <b class="npm__time">0</b></span>' +
+				'<button class="npm__hint" type="button" hidden>🐲 רמז (<b>3</b>)</button>' +
 			'</div>' +
 			'<div class="npm__board"></div>' +
 			'<div class="npg__screen">' +
@@ -36,6 +37,8 @@
 	var pairsEl = el.querySelector('.npm__pairs');
 	var movesEl = el.querySelector('.npm__moves');
 	var timeEl = el.querySelector('.npm__time');
+	var hintBtn = el.querySelector('.npm__hint'), hints = 3;
+	function petName() { var p = window.npPet && window.npPet.get && window.npPet.get(); return p ? p.name : ''; }
 	var first = null, lock = false, pairs = 0, total = 0, moves = 0, secs = 0, clock = 0, lastFocus = null, level = 'easy';
 
 	function shuffle(a) {
@@ -55,6 +58,9 @@
 			return '<button class="npm__card" type="button" data-ic="' + ic + '" aria-label="קלף ' + (i + 1) + '">' +
 				'<span class="npm__in"><span class="npm__back">🐾</span><span class="npm__face">' + ic + '</span></span></button>';
 		}).join('');
+		hints = 3; hintBtn.querySelector('b').textContent = hints;
+		hintBtn.hidden = !petName(); hintBtn.disabled = false;
+		if (petName()) hintBtn.setAttribute('aria-label', petName() + ' נותן רמז');
 		screen.hidden = true;
 		clearInterval(clock);
 		clock = 0;
@@ -85,6 +91,18 @@
 			a.setAttribute('aria-label', 'קלף'); card.setAttribute('aria-label', 'קלף');
 			lock = false;
 		}, 850);
+	}
+
+	// the pet dragon peeks and shows one pair for a moment
+	function hint() {
+		if (hints <= 0 || lock) return;
+		var closed = Array.prototype.filter.call(board.querySelectorAll('.npm__card'), function (c) { return !c.classList.contains('is-open'); });
+		var pick = first ? first.getAttribute('data-ic') : (closed[0] && closed[0].getAttribute('data-ic'));
+		var pair = closed.filter(function (c) { return c.getAttribute('data-ic') === pick; });
+		if (!pair.length) return;
+		hints--; hintBtn.querySelector('b').textContent = hints; if (!hints) hintBtn.disabled = true;
+		pair.forEach(function (c) { c.classList.add('is-hint'); setTimeout(function () { c.classList.remove('is-hint'); }, 1300); });
+		if (window.npPet) window.npPet.say('🐲 ' + petName() + ': ' + (first ? 'הזוג שלו מנצנץ! ✨' : 'הנה זוג אחד, ששש 🤫'), 2500);
 	}
 
 	function verdict() {
@@ -132,6 +150,7 @@
 		var t = e.target;
 		var go = t.closest('.npm__go');
 		if (go) { start(go.getAttribute('data-level')); return; }
+		if (t.closest('.npm__hint')) { hint(); return; }
 		var card = t.closest('.npm__card');
 		if (card) { flip(card); return; }
 		if (t.closest('.npg__close') || t === el || t.closest('.npg__order')) close();

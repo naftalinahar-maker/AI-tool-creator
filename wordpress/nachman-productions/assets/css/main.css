@@ -1519,3 +1519,32 @@ html.a11y-still [data-anim] { animation: none !important; opacity: 1 !important;
 @keyframes snow-sway { from { margin-left: -14px; } to { margin-left: 14px; } }
 @media (prefers-reduced-motion: reduce) { .pet__me, .pet__bubble { animation: none !important; } .snow { display: none; } }
 .game__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* np-pet v2: food menu, game help, matkot */
+.pet__btns { grid-template-columns: 1fr 1fr; }
+.pet__foods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+.pet__foods button { aspect-ratio: 1; font-size: 26px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .07); cursor: pointer; transition: transform .15s; }
+.pet__foods button:hover { transform: scale(1.12); background: rgba(255, 138, 31, .25); }
+.pet__help { display: grid; gap: 6px; margin: 8px 0; }
+.pet__help button, .pet__back { min-height: 36px; padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .07); color: inherit; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: right; }
+.pet__help button:hover, .pet__back:hover { background: rgba(255, 138, 31, .25); }
+.pet__back { min-height: 30px; padding: 4px 10px; font-size: 13px; border-radius: 999px; }
+.pet__fly { position: absolute; right: 70px; bottom: 120px; font-size: 30px; pointer-events: none; animation: pet-fly .55s ease-in forwards; }
+.pet__puff { position: absolute; right: 50px; bottom: 30px; font-size: 26px; pointer-events: none; white-space: nowrap; animation: pet-puff 1.3s ease-out forwards; }
+.pet__me.is-chomp { animation: pet-chomp .5s ease-in-out; }
+.pet__me.is-shake { animation: pet-shake .5s ease-in-out; }
+@keyframes pet-fly { to { transform: translate(-48px, 100px) scale(.3); opacity: .2; } }
+@keyframes pet-puff { 0% { opacity: 0; transform: translateX(0) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(-60px) scale(1.4); } }
+@keyframes pet-chomp { 25%, 75% { transform: scale(1.2, .85); } 50% { transform: scale(.9, 1.1); } }
+@keyframes pet-shake { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+.hunt-dragon.is-hint { opacity: 1; animation: hunt-hint .6s ease-in-out infinite alternate; filter: drop-shadow(0 0 12px #ffcf5a); }
+@keyframes hunt-hint { to { transform: scale(1.6); } }
+.npm__hint { padding: 2px 12px; border-radius: 999px; border: 1px solid rgba(255, 207, 90, .6); background: rgba(255, 207, 90, .12); color: #ffcf5a; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.npm__hint[disabled] { opacity: .4; cursor: default; }
+.npm__hint[hidden] { display: none; }
+.npm__card.is-hint .npm__back { box-shadow: 0 0 0 3px #ffcf5a, 0 0 22px #ffcf5a; animation: npm-peek .3s ease-in-out 4 alternate; }
+@keyframes npm-peek { to { transform: scale(1.08); } }
+.npg__help { font-size: 16px; color: #7be08a; font-weight: 700; }
+.mtk__cv { flex: 1; display: block; width: 100%; min-height: 0; cursor: none; outline: none; }
+@media (hover: none) { .mtk__cv { cursor: auto; } }
+@media (prefers-reduced-motion: reduce) { .pet__fly, .pet__puff, .hunt-dragon.is-hint, .npm__card.is-hint .npm__back { animation: none !important; } }

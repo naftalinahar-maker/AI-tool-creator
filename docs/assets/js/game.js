@@ -88,7 +88,22 @@
 		if (left <= 0) end(); else clockT = setTimeout(tick, 1000);
 	}
 
+	// the pet dragon (if the visitor has one) catches a dragon with you every few seconds
+	var helpT = 0;
+	function petName() { var p = window.npPet && window.npPet.get && window.npPet.get(); return p ? p.name : ''; }
+	function helper() {
+		if (!running) return;
+		var t = board.querySelector('.npg__item:not(.npg__item--bug)');
+		if (t) {
+			var r = t.getBoundingClientRect(), br = board.getBoundingClientRect();
+			t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+			pop(r.left - br.left + 32, r.top - br.top + 30, '🐲', 'gold');
+		}
+		helpT = setTimeout(helper, 3500 + Math.random() * 2000);
+	}
+
 	function start() {
+		if (petName()) helpT = setTimeout(helper, 2500);
 		score = 0; left = LENGTH; running = true;
 		scoreEl.textContent = '0'; timeEl.textContent = LENGTH;
 		board.innerHTML = '';
@@ -100,7 +115,7 @@
 
 	function stop() {
 		running = false;
-		clearTimeout(spawnT); clearTimeout(clockT);
+		clearTimeout(spawnT); clearTimeout(clockT); clearTimeout(helpT);
 	}
 
 	function verdict(s) {
@@ -128,6 +143,11 @@
 
 	function open() {
 		lastFocus = document.activeElement;
+		var pn = petName(), help = el.querySelector('.npg__help');
+		if (pn && !help && !screen.querySelector('.npg__title + .npg__text + .npg__rules + .npg__help')) {
+			var rl = screen.querySelector('.npg__rules');
+			if (rl) { help = document.createElement('p'); help.className = 'npg__help'; help.textContent = '🐲 ' + pn + ' משחק איתך ותופס דרקונים בשבילך!'; rl.parentNode.insertBefore(help, rl.nextSibling); }
+		}
 		if (!el.parentNode) document.body.appendChild(el);
 		el.hidden = false;
 		document.documentElement.classList.add('npg-open');

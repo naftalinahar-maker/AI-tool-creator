@@ -1267,8 +1267,8 @@
 	});
 })();
 
-/* np-pet: a little pet dragon in the corner. It hatches from an egg, gets a name, eats, plays and
-   remembers the visitor (saved on the device). NP_CONFIG.pet = false turns it off. */
+/* np-pet: a little pet dragon in the corner. It hatches from an egg, gets a name, eats real food, plays matkot
+   with you, helps in the site's games and remembers the visitor (saved on the device). NP_CONFIG.pet = false turns it off. */
 (function () {
 	'use strict';
 	if ((window.NP_CONFIG || {}).pet === false) return;
@@ -1277,9 +1277,18 @@
 	try { pet = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { pet = null; }
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(pet)); } catch (e) { /* ignore */ } }
 	function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
-	var FOODS = ['🍕', '🍩', '🍎', '🌶️', '🍪', '🥨', '🍉'];
-	var TALK = ['אני הכי אוהב לראות סרטונים 🎬', 'ידעת שנחמן עורך סרטון ב-₪20? 🤫', 'מצאת כבר את כל הדרקונים המוסתרים? 🔎',
-		'אני דרקון, אבל אני לא נושך 😄', 'שחקנו כבר היום? 🎮', 'יש לי רעב של דרקון! 🔥', 'אתה החבר הכי טוב שלי 💛'];
+	var FOODS = [
+		{ ic: '🍕', n: 'פיצה', say: 'פיצה! האוכל הכי אהוב עליי! 😍', fill: 2 },
+		{ ic: '🍔', n: 'המבורגר', say: 'אממ... המבורגר עסיסי! 😋', fill: 2 },
+		{ ic: '🍎', n: 'תפוח', say: 'קראנץ׳! תפוח בריא ומתוק 🍏', fill: 1 },
+		{ ic: '🍉', n: 'אבטיח', say: 'אבטיח קר! מושלם לחורף... רגע, זה חורף 🥶', fill: 1 },
+		{ ic: '🍩', n: 'סופגנייה', say: 'סופגנייה של חנוכה! יש לי ריבה על האף 🤭', fill: 2 },
+		{ ic: '🌶️', n: 'פלפל חריף', say: 'חרררריף!!! 🔥🔥🔥', fill: 1, fx: 'fire' },
+		{ ic: '🥦', n: 'ברוקולי', say: 'יאק... טוב, זה בריא. אכלתי בשבילך 😖', fill: 1, fx: 'yuck' },
+		{ ic: '🍦', n: 'גלידה', say: 'אוי, הקפאת לי את המוח! 🥶❄️', fill: 1, fx: 'cold' }
+	];
+	var TALK = ['אני הכי אוהב לראות סרטונים 🎬', 'ידעת שנחמן עורך סרטון ב-₪20? 🤫', 'בוא נשחק מטקות! 🏓',
+		'אני דרקון, אבל אני לא נושך 😄', 'אני יכול לעזור לך במשחקים באתר 🎮', 'יש לי רעב של דרקון! 🔥', 'אתה החבר הכי טוב שלי 💛'];
 
 	var el = document.createElement('div');
 	el.className = 'pet';
@@ -1287,7 +1296,7 @@
 	var me = el.querySelector('.pet__me'), bubble = el.querySelector('.pet__bubble'), sayT = 0;
 	document.body.appendChild(el);
 
-	// how full he is (0-5): +1 for every meal, -1 every 3 hours
+	// how full he is (0-5): meals add, and he gets 1 hungrier every 3 hours
 	function full() { return pet ? Math.max(0, Math.min(5, (pet.full != null ? pet.full : 2) - Math.floor((Date.now() - (pet.fed || 0)) / (3 * HOUR)))) : 0; }
 	function hunger() { return 5 - full(); }
 	function stage() { var n = pet ? pet.meals || 0 : 0; return n >= 30 ? 3 : n >= 10 ? 2 : 1; }
@@ -1305,23 +1314,90 @@
 	function hearts() { var h = full(), s = ''; for (var i = 0; i < 5; i++) s += i < h ? '❤️' : '🤍'; return s; }
 	function panel() {
 		var big = ['תינוק', 'גדל', 'דרקון ענק'][stage() - 1];
-		say('<b class="pet__name">' + esc(pet.name) + '</b> <small>(' + big + ' · ' + (pet.meals || 0) + ' ארוחות)</small>' +
+		say('<b class="pet__name">' + esc(pet.name) + '</b> <small>(' + big + ' · ' + (pet.meals || 0) + ' ארוחות' + (pet.rally ? ' · שיא מטקות ' + pet.rally : '') + ')</small>' +
 			'<div class="pet__hearts" title="כמה הוא שבע">' + hearts() + '</div>' +
-			'<div class="pet__btns"><button type="button" data-pet="feed">🍕 להאכיל</button><button type="button" data-pet="play">🎾 לשחק</button>' +
+			'<div class="pet__btns"><button type="button" data-pet="menu">🍽️ להאכיל</button><button type="button" data-pet="matkot">🏓 מטקות</button>' +
+			'<button type="button" data-pet="help">🎮 עזרה במשחקים</button><button type="button" data-pet="talk">💬 לדבר</button>' +
 			'<button type="button" data-pet="name">✏️ שם</button><button type="button" data-pet="hide">👋 להסתיר</button></div>');
+	}
+	function menu() {
+		say('<b>מה נאכל היום?</b> ' + hearts() + '<div class="pet__foods">' + FOODS.map(function (f, i) {
+			return '<button type="button" data-food="' + i + '" title="' + f.n + '" aria-label="' + f.n + '">' + f.ic + '</button>';
+		}).join('') + '</div><button type="button" class="pet__back" data-pet="panel">→ חזרה</button>');
+	}
+	function helpMenu() {
+		say('<b>🐲 ' + esc(pet.name) + ' יכול לעזור לך:</b><div class="pet__help">' +
+			'<button type="button" data-pet="hunt">🔎 למצוא דרקון מוסתר</button>' +
+			'<button type="button" data-pet="memory">🃏 משחק זיכרון – עם רמזים ממני</button>' +
+			'<button type="button" data-pet="catch">🎮 תפוס את הדרקון – אני תופס איתך</button>' +
+			'</div><button type="button" class="pet__back" data-pet="panel">→ חזרה</button>');
 	}
 	function askName(first) {
 		say((first ? '🎉 נולד לך דרקון! איך קוראים לו?' : 'שם חדש לדרקון:') +
 			'<form class="pet__form"><input maxlength="14" required value="' + (pet ? esc(pet.name) : '') + '" aria-label="השם של הדרקון"><button type="submit">✔</button></form>');
 		var i = bubble.querySelector('input'); if (i) i.focus();
 	}
-	function hop(cls) { me.classList.remove('is-hop', 'is-spin'); void me.offsetWidth; me.classList.add(cls); }
+	function hop(cls) { me.classList.remove('is-hop', 'is-spin', 'is-chomp', 'is-shake'); void me.offsetWidth; me.classList.add(cls); }
+	function puff(txt) {
+		var p = document.createElement('span'); p.className = 'pet__puff'; p.textContent = txt;
+		el.appendChild(p); setTimeout(function () { p.remove(); }, 1300);
+	}
+	function eat(i) {
+		var f = FOODS[i];
+		if (full() >= 5) { hop('is-shake'); say('אני מפוצץ! 😵 אין לי מקום לעוד ביס. בוא נשחק במקום!', 3500); return; }
+		// the food flies into his mouth
+		var fly = document.createElement('span'); fly.className = 'pet__fly'; fly.textContent = f.ic;
+		el.appendChild(fly);
+		setTimeout(function () {
+			fly.remove(); hop('is-chomp');
+			var before = stage();
+			pet.full = Math.min(5, full() + f.fill); pet.fed = Date.now(); pet.meals = (pet.meals || 0) + 1;
+			save(); look();
+			if (f.fx === 'fire') puff('🔥🔥🔥'); else if (f.fx === 'cold') puff('❄️'); else if (f.fx === 'yuck') puff('🤢'); else puff('😋');
+			var grew = stage() > before;
+			say(f.say + '<div class="pet__hearts">' + hearts() + '</div>' + (grew ? '<b>🎉 ' + esc(pet.name) + ' גדל!</b>' : ''), 3500);
+			if (grew && window.npDragonRain) window.npDragonRain();
+		}, 550);
+	}
+	function loadScript(src, ready) {
+		if (ready()) return;
+		var s = document.createElement('script'); s.src = src; document.body.appendChild(s);
+	}
+	function matkot() {
+		bubble.hidden = true;
+		window.npPet = api;
+		if (window.npMatkot) { window.npMatkot.open(); return; }
+		var b = document.querySelector('[data-np-memory]'), base = b ? b.getAttribute('data-np-memory').replace(/memory\.js.*$/, '') : 'assets/js/';
+		loadScript(base + 'matkot.js?v=7b1cedee5d', function () { return false; });
+	}
+	function huntHelp() {
+		var d = Array.prototype.filter.call(document.querySelectorAll('.hunt-dragon'), function (x) { return !x.disabled; })[0];
+		if (!d) { say('🏆 מצאת כבר את כל הדרקונים! אין לי מה לעזור 😄', 3500); return; }
+		d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		d.classList.add('is-hint'); setTimeout(function () { d.classList.remove('is-hint'); }, 5000);
+		say('👀 ששש... תסתכל איפה שזה מנצנץ!', 4000);
+	}
+	function openGame(sel, globalName) {
+		bubble.hidden = true;
+		var b = document.querySelector(sel);
+		if (!b) { location.href = './#game'; return; }
+		if (window[globalName]) window[globalName].open(); else b.click();
+	}
+
+	var api = {
+		get: function () { return pet; },
+		save: function () { save(); },
+		say: function (h, ms) { say(h, ms); },
+		hop: function (c) { hop(c || 'is-hop'); }
+	};
+	window.npPet = pet ? api : null;
 
 	me.addEventListener('click', function () {
 		if (!pet) {
 			me.classList.add('is-crack');
 			setTimeout(function () {
 				pet = { name: 'דרקי', born: Date.now(), fed: Date.now(), full: 2, meals: 0, seen: Date.now() };
+				window.npPet = api;
 				save(); look(); hop('is-spin'); askName(true);
 			}, 700);
 			return;
@@ -1334,25 +1410,23 @@
 		var v = (bubble.querySelector('input').value || '').trim().slice(0, 14);
 		if (!v) return;
 		pet.name = v; save(); look();
-		say('היי! אני <b>' + esc(v) + '</b> 🐲 לחץ עליי כדי להאכיל ולשחק איתי.', 5000);
+		say('היי! אני <b>' + esc(v) + '</b> 🐲 לחץ עליי כדי להאכיל אותי, לשחק איתי מטקות ועוד!', 6000);
 	});
 	bubble.addEventListener('click', function (e) {
+		var fb = e.target.closest('[data-food]');
+		if (fb) { eat(+fb.getAttribute('data-food')); return; }
 		var b = e.target.closest('[data-pet]'); if (!b) return;
 		var a = b.getAttribute('data-pet');
-		if (a === 'feed') {
-			if (full() >= 5) { hop('is-hop'); say('אני מפוצץ! 😵 אין לי מקום לעוד ביס.', 3000); return; }
-			var f = FOODS[Math.floor(Math.random() * FOODS.length)];
-			pet.full = full() + 1; pet.fed = Date.now(); pet.meals = (pet.meals || 0) + 1;
-			save(); look(); hop('is-hop');
-			var grew = pet.meals === 10 || pet.meals === 30;
-			say(f + ' יאמי! תודה! ' + (grew ? '<br><b>🎉 ' + esc(pet.name) + ' גדל!</b>' : '😋'), 3500);
-			if (grew && window.npDragonRain) window.npDragonRain();
-		} else if (a === 'play') {
-			hop('is-spin');
-			say(TALK[Math.floor(Math.random() * TALK.length)], 3500);
-		} else if (a === 'name') {
-			askName(false);
-		} else if (a === 'hide') {
+		if (a === 'menu') menu();
+		else if (a === 'panel') panel();
+		else if (a === 'matkot') matkot();
+		else if (a === 'help') helpMenu();
+		else if (a === 'hunt') huntHelp();
+		else if (a === 'memory') openGame('[data-np-memory]', 'npMemory');
+		else if (a === 'catch') openGame('[data-np-game]', 'npGame');
+		else if (a === 'talk') { hop('is-spin'); say(TALK[Math.floor(Math.random() * TALK.length)], 3500); }
+		else if (a === 'name') askName(false);
+		else if (a === 'hide') {
 			try { sessionStorage.setItem('np-pet-hide', '1'); } catch (er) { /* ignore */ }
 			say('ביי! 👋 נתראה בביקור הבא', 1500);
 			setTimeout(function () { el.remove(); }, 1500);
