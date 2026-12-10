@@ -108,7 +108,7 @@
 			if (r.ok && ct.indexOf('image') === 0) return r.blob().then(function (b) { return toImg(URL.createObjectURL(b)); });
 			return r.text().then(function (t) {
 				var sec = /retry after (\d+)/i.exec(t);
-				if ((r.status === 402 || r.status === 429) && (tries || 0) < 2) {
+				if ((r.status === 402 || r.status === 429) && (tries || 0) < 4) {
 					// the free limit: wait the seconds it asks for (with a countdown), then try again
 					var left = sec ? +sec[1] + 1 : 46;
 					return new Promise(function (ok) {
@@ -121,7 +121,15 @@
 						return freeImage(prompt, model, sz, (tries || 0) + 1);
 					});
 				}
-				throw new Error('השירות החינמי לא ענה (' + r.status + '). נסו שוב עוד דקה.');
+				if (r.status >= 500 && (tries || 0) < 3) {
+					// the free service is busy for a moment: try again by itself
+					say('⏳ השירות עמוס רגע... מנסה שוב (' + ((tries || 0) + 1) + '/3)');
+					return new Promise(function (ok) { waitT = setTimeout(ok, 6000); }).then(function () {
+						say('🎨 מצייר... זה לוקח בערך 10–30 שניות');
+						return freeImage(prompt, (tries || 0) >= 1 && model === 'flux' ? 'turbo' : model, sz, (tries || 0) + 1);
+					});
+				}
+				throw new Error('השירות החינמי עמוס עכשיו (' + r.status + '). נסו שוב עוד דקה.');
 			});
 		});
 	}
@@ -136,7 +144,7 @@
 		stage.classList.add('is-busy'); $('t-empty').hidden = !img;
 		say('🎨 מצייר... זה לוקח בערך 10–30 שניות');
 		var tail = '. ' + $('t-style').value + ', ' + sz[2] + ' aspect ratio composition, leave some empty space for a title, no text, no letters, no watermark.';
-		var job = free ? toEnglish(what).then(function (en) { return freeImage(en + tail, model.slice(5), sz, 0); }) : loadPuter().then(function (puter) {
+		var job = free ? toEnglish(what).then(function (en) { return freeImage('Main subject, big and clearly visible in the center: ' + en + tail, model.slice(5), sz, 0); }) : loadPuter().then(function (puter) {
 			return puter.ai.txt2img(prompt, { model: model });
 		}).then(function (el) {
 			return toImg(el && el.src ? el.src : String(el));
