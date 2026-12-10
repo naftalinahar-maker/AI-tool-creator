@@ -101,9 +101,14 @@
 					</div>
 					<label>2. מודל AI
 						<select id="t-model">
-							<option value="google/gemini-3-pro-image">🍌 Nano Banana Pro – הכי איכותי (קצת יותר איטי)</option>
-							<option value="google/gemini-3.1-flash-image">🍌 Nano Banana 2 – מהיר ואיכותי</option>
-							<option value="google/gemini-2.5-flash-image">🍌 Nano Banana – הכי מהיר</option>
+							<optgroup label="🆓 בלי התחברות">
+								<option value="free:flux" selected>⚡ Flux – חינם, בלי להתחבר</option>
+							</optgroup>
+							<optgroup label="🍌 Nano Banana (צריך התחברות חינמית ל-Puter)">
+								<option value="google/gemini-3-pro-image">🍌 Nano Banana Pro – הכי איכותי</option>
+								<option value="google/gemini-3.1-flash-image">🍌 Nano Banana 2 – מהיר ואיכותי</option>
+								<option value="google/gemini-2.5-flash-image">🍌 Nano Banana – הכי מהיר</option>
+							</optgroup>
 						</select></label>
 					<div class="thumb__row">
 						<label>3. צורה
@@ -142,7 +147,7 @@
 						<button class="btn btn--fire" type="button" id="t-dl" disabled>⬇️ להוריד את התמונה</button>
 						<button class="btn btn--ghost" type="button" id="t-again" disabled>🔄 עוד גרסה</button>
 					</div>
-					<p class="thumb__note">🔒 התמונות נוצרות דרך <a href="https://puter.com" target="_blank" rel="noopener">Puter</a>, שירות חינמי. בפעם הראשונה ייפתח חלון קטן להתחברות או להרשמה (חינם) – זה הכל. אחר כך זה עובד מיד.</p>
+					<p class="thumb__note">⚡ <b>Flux</b> עובד מיד, בלי שום התחברות (אפשר תמונה אחת בערך כל 45 שניות). 🍌 מודלי <b>Nano Banana</b> הם הכי חכמים, אבל בפעם הראשונה ייפתח חלון קטן להתחברות חינמית ל-<a href="https://puter.com" target="_blank" rel="noopener">Puter</a>.</p>
 				</div>
 			</div>
 			<div class="article__cta">
@@ -186,7 +191,7 @@
 <script src="assets/js/ui.js?v=95f98fa4dd" defer></script>
 <script src="assets/js/more.js?v=d3dcefc640" defer></script>
 <script src="assets/js/site-config.js" defer></script>
-<script src="assets/js/thumb.js?v=450aca2757" defer></script>
+<script src="assets/js/thumb.js?v=44ef45f528" defer></script>
 <script src="assets/js/fx.js?v=e21567838c" defer></script>
 </body>
 </html>

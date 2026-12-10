@@ -1,5 +1,5 @@
-/* "יוצר תמונה לסרטון" – AI thumbnails with Nano Banana models through Puter.js (each visitor uses their own free
-   Puter account, so the site needs no API key). The title is drawn on a canvas, then the PNG is downloaded. */
+/* "יוצר תמונה לסרטון" – AI thumbnails. Free without sign-in: Flux through Pollinations (no key, ~1 image / 45 s).
+   Nano Banana models go through Puter.js (each visitor uses their own free Puter account, so the site needs no API key). The title is drawn on a canvas, then the PNG is downloaded. */
 (function () {
 	'use strict';
 	var $ = function (id) { return document.getElementById(id); };
@@ -83,28 +83,59 @@
 		});
 	}
 
+	// Free, no sign-in: Pollinations (1 image about every 45 seconds per visitor).
+	var waitT = 0;
+	function freeImage(prompt, model, sz, tries) {
+		var w = sz[0], h = sz[1], k = Math.min(1, 1280 / Math.max(w, h));
+		var url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=' + Math.round(w * k) + '&height=' + Math.round(h * k) +
+			'&nologo=true&private=true&model=' + encodeURIComponent(model) + '&seed=' + Math.floor(Math.random() * 1e9);
+		return fetch(url).then(function (r) {
+			var ct = r.headers.get('content-type') || '';
+			if (r.ok && ct.indexOf('image') === 0) return r.blob().then(function (b) { return toImg(URL.createObjectURL(b)); });
+			return r.text().then(function (t) {
+				var sec = /retry after (\d+)/i.exec(t);
+				if ((r.status === 402 || r.status === 429) && (tries || 0) < 2) {
+					// the free limit: wait the seconds it asks for (with a countdown), then try again
+					var left = sec ? +sec[1] + 1 : 46;
+					return new Promise(function (ok) {
+						(function tick() {
+							say('⏳ השירות החינמי נותן תמונה אחת בכל 45 שניות. עוד ' + left + ' שניות זה מתחיל לבד...');
+							if (left-- <= 0) ok(); else waitT = setTimeout(tick, 1000);
+						})();
+					}).then(function () {
+						say('🎨 מצייר... זה לוקח בערך 10–30 שניות');
+						return freeImage(prompt, model, sz, (tries || 0) + 1);
+					});
+				}
+				throw new Error('השירות החינמי לא ענה (' + r.status + '). נסו שוב עוד דקה.');
+			});
+		});
+	}
+
 	function generate() {
 		if (busy) return;
 		var what = $('t-prompt').value.trim();
 		if (!what) { $('t-prompt').focus(); return; }
-		var model = $('t-model').value, sz = size();
+		var model = $('t-model').value, sz = size(), free = model.indexOf('free:') === 0;
 		var prompt = what + '. ' + $('t-style').value + ', ' + sz[2] + ' aspect ratio composition, leave some empty space for a title, no text, no letters, no watermark.';
 		busy = true; go.disabled = true; $('t-again').disabled = true;
 		stage.classList.add('is-busy'); $('t-empty').hidden = !img;
 		say('🎨 מצייר... זה לוקח בערך 10–30 שניות');
-		loadPuter().then(function (puter) {
+		var job = free ? freeImage(prompt, model.slice(5), sz, 0) : loadPuter().then(function (puter) {
 			return puter.ai.txt2img(prompt, { model: model });
 		}).then(function (el) {
 			return toImg(el && el.src ? el.src : String(el));
-		}).then(function (i) {
+		});
+		job.then(function (i) {
 			ready(i);
 			say('✅ מוכן! אפשר לשנות כותרת וצבע, ולהוריד.');
 			$('t-again').disabled = false;
 		}).catch(function (e) {
 			var m = (e && (e.message || (e.error && e.error.message) || e.error)) || e;
 			if (typeof m !== 'string') { try { m = JSON.stringify(m); } catch (er) { m = 'שגיאה'; } }
-			if (/insufficient|funds|credit|quota|limit/i.test(m)) m = 'נגמרו התמונות החינמיות בחשבון Puter להיום. נסו מודל אחר או מחר.';
-			else if (/auth|sign|cancel|closed/i.test(m)) m = 'צריך להתחבר ל-Puter (חינם) כדי ליצור תמונה. לחצו שוב ואשרו את החלון.';
+			if (/failed to fetch|network/i.test(m)) m = 'אין חיבור לשירות התמונות. בדקו את האינטרנט ונסו שוב.';
+			else if (!free && /insufficient|funds|credit|quota|limit/i.test(m)) m = 'נגמרו התמונות החינמיות בחשבון Puter. בחרו ⚡ Flux – הוא חינם בלי התחברות.';
+			else if (!free && /auth|sign|cancel|closed/i.test(m)) m = 'ל-Nano Banana צריך להתחבר ל-Puter. אפשר לבחור ⚡ Flux – בלי התחברות.';
 			say('😕 ' + m, true);
 		}).then(function () {
 			busy = false; go.disabled = false; stage.classList.remove('is-busy');
@@ -140,8 +171,8 @@
 		}
 	});
 
-	// warm up: load Puter in the background once the page is idle, so the first click is faster
-	setTimeout(function () { loadPuter().catch(function () {}); }, 2500);
+	// warm up Puter only when a Nano Banana model is picked
+	$('t-model').addEventListener('change', function () { if (this.value.indexOf('free:') !== 0) loadPuter().catch(function () {}); });
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 	draw();
 })();
