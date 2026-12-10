@@ -1573,3 +1573,8 @@ html.np-calm .snow, html.np-calm .night-sky, html.np-calm .bday-float, html.np-c
 .tlk__chips { display: flex; flex-wrap: wrap; gap: 6px; background: none !important; border: 0 !important; padding: 0 !important; }
 .tlk__chip { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 207, 90, .55); background: rgba(255, 207, 90, .1); color: #ffcf5a; font: inherit; font-size: 14px; cursor: pointer; }
 .tlk__chip:hover { background: rgba(255, 207, 90, .25); }
+.tlk__up { padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(123, 224, 138, .6); background: rgba(123, 224, 138, .12); color: #7be08a; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tlk__up:hover { background: rgba(123, 224, 138, .25); }
+.tlk__mini { display: inline-block; width: 70px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; vertical-align: middle; }
+.tlk__mini i { display: block; height: 100%; width: 0; background: #7be08a; transition: width .3s; }
+.tlk__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
