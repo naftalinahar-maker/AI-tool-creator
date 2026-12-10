@@ -4,13 +4,13 @@
    Pages: network first (always fresh), but after 4 seconds on a weak connection, or offline,
    the saved copy is shown. Files: served from the saved copy and refreshed in the background.
    Videos are not saved (too large); they stream when there is a connection. */
-var CACHE = 'np-v7';
-var PAGES = ['./', 'tips.html', 'legal.html', 'thanks.html'];
+var CACHE = 'np-v8';
+var PAGES = ['./', 'tips.html', 'legal.html', 'thanks.html', 'thumb.html'];
 var CORE = PAGES.concat(['manifest.webmanifest']);
 var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 function assetsOf(html) {
-	var out = [], re = /(?:src|href|poster|data-np-game|data-src)=["']((?:assets|videos)\/[^"'#]+)["']/g, m;
+	var out = [], re = /(?:src|href|poster|data-np-game|data-np-memory|data-src)=["']((?:assets|videos)\/[^"'#]+)["']/g, m;
 	while ((m = re.exec(html))) if (!/\.(mp4|webm|mov)(\?|$)/i.test(m[1])) out.push(m[1]);
 	return out;
 }

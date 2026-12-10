@@ -1,0 +1,192 @@
+<!doctype html>
+<html dir="rtl" lang="he-IL">
+<head>
+	<meta charset="UTF-8">
+	<style id="np-guard-css">html{visibility:hidden}</style>
+	<script id="np-guard">(function(){var h=location.hostname,ok=location.protocol!=='file:'&&(['naftalinahar-maker.github.io','nachman-productions.netlify.app','localhost','127.0.0.1'].indexOf(h)>-1||/--nachman-productions\.netlify\.app$/.test(h));if(ok){document.documentElement.style.visibility='visible';return;}document.addEventListener('DOMContentLoaded',function(){document.title='נחמן הפקות';document.body.innerHTML='<div style="min-height:100vh;display:grid;place-items:center;background:#0b0807;color:#f4ede6;font:18px/1.7 Heebo,Arial,sans-serif;text-align:center;padding:24px"><div><p style="font-size:26px;font-weight:700;margin:0 0 8px">© התוכן הזה שייך לנחמן הפקות</p><p style="margin:0 0 18px;color:#b8aaa0">את האתר אפשר לראות רק בכתובת הרשמית:</p><a href="https://naftalinahar-maker.github.io/AI-tool-creator/" style="color:#ffcf5a;font-weight:700">לאתר של נחמן הפקות ←</a></div></div>';document.body.style.margin='0';document.documentElement.style.visibility='visible';});})();</script>
+	<script id="np-splash-init">try{if(sessionStorage.getItem("np-splash"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("np-splash","1")}catch(e){}</script>
+	<script id="np-theme-init">try{if(localStorage.getItem("np-theme")==="light")document.documentElement.setAttribute("data-theme","light");var a=localStorage.getItem("np-accent");if(a==="blue"||a==="green")document.documentElement.setAttribute("data-accent",a)}catch(e){}</script>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#0b0807">
+	<link rel="icon" href="assets/img/favicon.ico?v=4cf384ff37" sizes="any">
+	<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=eb37c1baef">
+	<link rel="manifest" href="manifest.webmanifest">
+	<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=8108502138">
+	<link rel='preconnect' href='https://fonts.googleapis.com' />
+	<link href='https://fonts.gstatic.com' crossorigin rel='preconnect' />
+	<link rel='stylesheet' id='np-fonts-css' href='https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&#038;family=Secular+One&#038;display=swap' media='print' onload="this.media='all'" /><noscript><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&#038;family=Secular+One&#038;display=swap' /></noscript>
+	<link rel='stylesheet' id='np-main-css' href='assets/css/main.css?v=d22645ab4f' media='all' />
+	<meta name="robots" content="index, follow, max-image-preview:large">
+
+	<title>יוצר תמונה לסרטון עם AI – נחמן הפקות</title>
+	<meta name="description" content="יוצרים בחינם תמונה ממוזערת (Thumbnail) ליוטיוב, שורטס ורילס עם בינה מלאכותית – Nano Banana Pro – ומוסיפים כותרת גדולה.">
+	<link rel="canonical" href="https://naftalinahar-maker.github.io/AI-tool-creator/thumb.html">
+	<meta property="og:type" content="website">
+	<meta property="og:title" content="יוצר תמונה לסרטון עם AI – נחמן הפקות">
+	<meta property="og:description" content="יוצרים בחינם תמונה ממוזערת (Thumbnail) ליוטיוב, שורטס ורילס עם בינה מלאכותית – Nano Banana Pro – ומוסיפים כותרת גדולה.">
+	<meta property="og:url" content="https://naftalinahar-maker.github.io/AI-tool-creator/thumb.html">
+	<meta property="og:image" content="https://naftalinahar-maker.github.io/AI-tool-creator/assets/img/og.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<style>
+	.thumb__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 26px; align-items: start; }
+	.thumb__box { padding: 20px; border: 1px solid rgba(255, 138, 31, .35); border-radius: 20px; background: rgba(255, 255, 255, .03); }
+	.thumb__box label { display: grid; gap: 6px; margin-bottom: 14px; font-weight: 700; }
+	.thumb__box small { font-weight: 400; opacity: .7; }
+	.thumb__box textarea, .thumb__box input:not([type=file]), .thumb__box select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .2);
+		background: rgba(0, 0, 0, .25); color: inherit; font: inherit; font-size: 16px; font-weight: 400; }
+	[data-theme="light"] .thumb__box textarea, [data-theme="light"] .thumb__box input:not([type=file]), [data-theme="light"] .thumb__box select { background: #fff; border-color: rgba(0, 0, 0, .2); }
+	.thumb__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+	.thumb__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 14px; }
+	.thumb__chips button { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 138, 31, .45); background: rgba(255, 138, 31, .08); color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+	.thumb__chips button:hover { background: rgba(255, 138, 31, .25); }
+	.thumb__go { width: 100%; justify-content: center; }
+	.thumb__go[disabled] { opacity: .6; cursor: wait; }
+	.thumb__status { min-height: 1.5em; margin: 10px 0 0; font-weight: 700; text-align: center; }
+	.thumb__status.is-err { color: #ff8b7a; }
+	.thumb__or { margin: 8px 0 0; text-align: center; font-size: 15px; opacity: .85; }
+	.thumb__up { display: inline !important; margin: 0 !important; color: #ffcf5a; text-decoration: underline; cursor: pointer; }
+	.thumb__stage { position: relative; margin: 0 auto; border-radius: 14px; overflow: hidden; background: repeating-conic-gradient(rgba(255,255,255,.04) 0 25%, transparent 0 50%) 0 0 / 24px 24px; aspect-ratio: 16 / 9; }
+	.thumb__stage[data-size="tall"] { aspect-ratio: 9 / 16; max-width: 340px; }
+	.thumb__stage[data-size="square"] { aspect-ratio: 1 / 1; max-width: 480px; }
+	.thumb__stage canvas { display: block; width: 100%; height: 100%; }
+	.thumb__empty { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; text-align: center; opacity: .6; }
+	.thumb__empty span { font-size: 54px; }
+	.thumb__stage.is-busy .thumb__empty span { animation: thumb-spin 1.4s linear infinite; }
+	.thumb__empty[hidden] { display: none; }
+	.thumb__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+	.thumb__actions .btn[disabled] { opacity: .5; pointer-events: none; }
+	.thumb__note { margin: 14px 0 0; font-size: 14px; opacity: .75; line-height: 1.6; }
+	@keyframes thumb-spin { to { transform: rotate(360deg); } }
+	@media (max-width: 860px) { .thumb__grid { grid-template-columns: 1fr; } }
+	</style>
+</head>
+<body class="page">
+<a class="skip-link" href="#main">דלג לתוכן</a>
+<header class="site-header" id="top">
+	<div class="container site-header__inner">
+		<a class="brand" href="./" aria-label="נחמן הפקות – דף הבית">
+							<img class="brand__logo" src="assets/img/logo.webp?v=3cc039d751" alt="Nachman Productions – נחמן הפקות" width="800" height="270">
+						<span class="brand__name">נחמן הפקות</span>
+		</a>
+
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+			<span class="nav-toggle__bar"></span><span class="nav-toggle__bar"></span><span class="nav-toggle__bar"></span>
+			<span class="screen-reader-text">תפריט</span>
+		</button>
+
+		<nav class="nav" id="site-nav" aria-label="תפריט ראשי">
+			<ul class="nav__list"><li><a href="./#services">שירותים</a></li><li><a href="./#about">מי אני</a></li><li><a href="./#videos">סרטונים</a></li><li><a href="./#pricing">מחירים</a></li><li><a href="./#process">איך זה עובד</a></li><li><a href="./#faq">שאלות נפוצות</a></li><li><a href="./#contact">צור קשר</a></li></ul>			<button class="theme-toggle" type="button" aria-pressed="false" aria-label="מעבר למצב בהיר"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><span class="theme-toggle__label">מצב בהיר</span></button>
+			<a class="btn btn--fire btn--sm nav__cta" href="./#contact">הזמינו עריכה</a>
+		</nav>
+	</div>
+</header>
+<main id="main">
+	<article class="article thumb">
+		<div class="container">
+			<header class="article__head">
+				<p class="eyebrow">כלי חינמי</p>
+				<h1 class="section__title">🖼️ יוצר <span class="text-fire">תמונה לסרטון</span></h1>
+				<p class="section__lead">כותבים מה רוצים לראות, בוחרים מודל AI – ומקבלים תמונה ממוזערת (Thumbnail) מוכנה ליוטיוב, לשורטס או לרילס, עם כותרת גדולה.</p>
+			</header>
+			<div class="thumb__grid">
+				<form class="thumb__box" id="tform">
+					<label>1. מה יש בתמונה? <small>(אפשר בעברית)</small>
+						<textarea id="t-prompt" rows="3" required placeholder="למשל: דרקון כתום חמוד מחזיק מצלמה, רקע של הרים בשקיעה"></textarea></label>
+					<div class="thumb__chips" aria-label="רעיונות מוכנים">
+						<button type="button" data-p="ילד מופתע עם פה פתוח מחזיק טלפון, רקע צבעוני בהיר, סגנון יוטיוב">😮 מופתע</button>
+						<button type="button" data-p="דרקון כתום חמוד עם מצלמת וידאו, רקע של אולפן קולנוע עם אורות">🐉 דרקון במאי</button>
+						<button type="button" data-p="שולחן מטבח עם עוגת שוקולד ענקית, תאורה חמה, צילום אוכל מקצועי">🍰 מתכון</button>
+						<button type="button" data-p="נוף מדברי עם ג'יפ וטיילים בשקיעה, צבעים חמים ודרמטיים">🏜️ טיול</button>
+						<button type="button" data-p="שחקן כדורגל בועט לשער באצטדיון מלא, רגע של אקשן, תאורה דרמטית">⚽ ספורט</button>
+					</div>
+					<label>2. מודל AI
+						<select id="t-model">
+							<option value="google/gemini-3-pro-image">🍌 Nano Banana Pro – הכי איכותי (קצת יותר איטי)</option>
+							<option value="google/gemini-3.1-flash-image">🍌 Nano Banana 2 – מהיר ואיכותי</option>
+							<option value="google/gemini-2.5-flash-image">🍌 Nano Banana – הכי מהיר</option>
+						</select></label>
+					<div class="thumb__row">
+						<label>3. צורה
+							<select id="t-size">
+								<option value="wide">▭ רחב – יוטיוב (16:9)</option>
+								<option value="tall">▯ לאורך – שורטס / רילס / טיקטוק (9:16)</option>
+								<option value="square">◻ ריבוע – אינסטגרם (1:1)</option>
+							</select></label>
+						<label>4. סגנון
+							<select id="t-style">
+								<option value="vibrant YouTube thumbnail style, bold colors, high contrast, eye-catching">🔥 יוטיוב צבעוני</option>
+								<option value="cinematic film still, dramatic lighting, shallow depth of field">🎬 קולנועי</option>
+								<option value="3D cartoon render, cute, Pixar-like, soft lighting">🧸 קריקטורה תלת־ממד</option>
+								<option value="anime illustration, vivid colors, clean lines">✨ אנימה</option>
+								<option value="photorealistic, natural light, sharp details">📷 כמו צילום אמיתי</option>
+							</select></label>
+					</div>
+					<label>5. כותרת על התמונה <small>(לא חובה)</small>
+						<input id="t-title" maxlength="40" placeholder="למשל: לא תאמינו מה קרה!"></label>
+					<div class="thumb__row">
+						<label>מיקום
+							<select id="t-pos"><option value="bottom">למטה</option><option value="top">למעלה</option><option value="middle">באמצע</option></select></label>
+						<label>צבע
+							<select id="t-color"><option value="#ffcf5a">צהוב</option><option value="#ffffff">לבן</option><option value="#ff5a3c">אדום</option><option value="#6fd3ff">כחול</option><option value="#7be08a">ירוק</option></select></label>
+					</div>
+					<button class="btn btn--fire thumb__go" type="submit">✨ צרו לי תמונה</button>
+					<p class="thumb__status" id="t-status" role="status" aria-live="polite"></p>
+					<p class="thumb__or">או: <label class="thumb__up">📁 להעלות תמונה משלכם<input id="t-file" type="file" accept="image/*" hidden></label> ולשים עליה כותרת</p>
+				</form>
+				<div class="thumb__box thumb__out">
+					<div class="thumb__stage" id="t-stage" data-size="wide">
+						<canvas id="t-canvas" width="1280" height="720" aria-label="התמונה שנוצרה"></canvas>
+						<div class="thumb__empty" id="t-empty"><span>🐲</span>התמונה שלכם תופיע כאן</div>
+					</div>
+					<div class="thumb__actions">
+						<button class="btn btn--fire" type="button" id="t-dl" disabled>⬇️ להוריד את התמונה</button>
+						<button class="btn btn--ghost" type="button" id="t-again" disabled>🔄 עוד גרסה</button>
+					</div>
+					<p class="thumb__note">🔒 התמונות נוצרות דרך <a href="https://puter.com" target="_blank" rel="noopener">Puter</a>, שירות חינמי. בפעם הראשונה ייפתח חלון קטן להתחברות או להרשמה (חינם) – זה הכל. אחר כך זה עובד מיד.</p>
+				</div>
+			</div>
+			<div class="article__cta">
+				<h2>יש תמונה – חסר סרטון? 🎬</h2>
+				<p>שלחו לנחמן את החומרים, ונהפוך אותם לסרטון ערוך ומוכן – החל מ-₪20 לסרטון.</p>
+				<a class="btn btn--fire" href="./#contact">הזמינו עריכה</a>
+			</div>
+		</div>
+	</article>
+</main>
+<footer class="site-footer">
+	<div class="container site-footer__inner">
+		<div class="site-footer__brand">
+			<img src="assets/img/logo.webp?v=3cc039d751" alt="נחמן הפקות" width="800" height="270" loading="lazy">
+			<p>עריכת סרטים לכל מטרה, עד חצי שעה, במחיר הכי זול שיש.</p>
+		</div>
+
+		<div>
+			<h3 class="site-footer__title">ניווט</h3>
+			<ul class="nav__list"><li><a href="./#services">שירותים</a></li><li><a href="./#about">מי אני</a></li><li><a href="./#videos">סרטונים</a></li><li><a href="./#pricing">מחירים</a></li><li><a href="./#process">איך זה עובד</a></li><li><a href="./#faq">שאלות נפוצות</a></li><li><a href="./#contact">צור קשר</a></li></ul>		</div>
+
+		<div>
+			<h3 class="site-footer__title">יצירת קשר</h3>
+			<ul class="site-footer__list">
+									<li><a href="tel:0584488148">📞 058-448-8148</a></li>
+													<li><a href="mailto:naftalinahar@gmail.com">naftalinahar@gmail.com</a></li>
+													<li><a class="site-footer__wa" href="https://katzr.net/a60665" target="_blank" rel="noopener"><svg class="wa-icon" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="#25D366"/><path fill="#fff" d="M24 10.5a13.4 13.4 0 0 0-11.5 20.3L10.6 37.5l6.9-1.8A13.4 13.4 0 1 0 24 10.5zm0 24.5c-2 0-4-.5-5.7-1.6l-.4-.2-4.1 1.1 1.1-4-.3-.4A11.1 11.1 0 1 1 24 35zm6.1-8.3c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2l-1 1.3c-.2.2-.4.3-.7.1a9.1 9.1 0 0 1-4.5-3.9c-.3-.6.3-.5 1-1.8.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.5-.6-.8-.6h-.6a1.2 1.2 0 0 0-.9.4 3.8 3.8 0 0 0-1.2 2.8 6.6 6.6 0 0 0 1.4 3.5 15.1 15.1 0 0 0 5.8 5.1c2.2.9 3 1 4.1.8a3.5 3.5 0 0 0 2.3-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4z"/></svg> לפנייה ישירה בוואצאפ לחצו כאן</a></li>
+															</ul>
+		</div>
+	</div>
+	<div class="container site-footer__bottom">
+		<span>© 2026 נחמן הפקות · Nachman Productions</span>
+		<span class="site-footer__links"><a href="thumb.html">🖼️ יוצר תמונה לסרטון</a><a href="tips.html">טיפים לצילום</a><a href="legal.html">מדיניות פרטיות ותנאי שימוש</a></span>
+		<button class="share-link" type="button" data-np-share>📲 שתפו את האתר</button>
+		<a href="#top">חזרה למעלה ↑</a>
+	</div>
+</footer>
+<a class="wa-float" href="https://katzr.net/a60665" target="_blank" rel="noopener" aria-label="שלחו לנו הודעה בוואצאפ"><svg class="wa-icon" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="24" fill="#25D366"/><path fill="#fff" d="M24 10.5a13.4 13.4 0 0 0-11.5 20.3L10.6 37.5l6.9-1.8A13.4 13.4 0 1 0 24 10.5zm0 24.5c-2 0-4-.5-5.7-1.6l-.4-.2-4.1 1.1 1.1-4-.3-.4A11.1 11.1 0 1 1 24 35zm6.1-8.3c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2l-1 1.3c-.2.2-.4.3-.7.1a9.1 9.1 0 0 1-4.5-3.9c-.3-.6.3-.5 1-1.8.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.5-.6-.8-.6h-.6a1.2 1.2 0 0 0-.9.4 3.8 3.8 0 0 0-1.2 2.8 6.6 6.6 0 0 0 1.4 3.5 15.1 15.1 0 0 0 5.8 5.1c2.2.9 3 1 4.1.8a3.5 3.5 0 0 0 2.3-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4z"/></svg><span class="wa-float__tip">שאלה? כתבו לנו בוואצאפ</span></a>
+<script src="assets/js/main.js?v=6b3572bbad" id="np-main-js"></script>
+<script src="assets/js/protect.js?v=738efbd502" defer></script>
+<script src="assets/js/ui.js?v=95f98fa4dd" defer></script>
+<script src="assets/js/more.js?v=d3dcefc640" defer></script>
+<script src="assets/js/site-config.js" defer></script>
+<script src="assets/js/thumb.js?v=450aca2757" defer></script>
+<script src="assets/js/fx.js?v=e21567838c" defer></script>
+</body>
+</html>

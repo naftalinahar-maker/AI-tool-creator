@@ -393,6 +393,7 @@ $np_faq = array(
 				<div class="ideas__row">
 					<button class="btn btn--fire ideas__btn" type="button">🎲 תנו לי רעיון</button>
 					<a class="btn btn--ghost ideas__use" href="#contact" hidden>אהבתי! בואו נעשה את זה ←</a>
+					<a class="btn btn--ghost" href="https://naftalinahar-maker.github.io/AI-tool-creator/thumb.html">🖼️ צרו לו תמונה עם AI</a>
 				</div>
 			</div>
 		</div>
@@ -497,7 +498,7 @@ $np_faq = array(
 				<h2 class="section__title">תפוס את <span class="text-fire">הדרקון</span></h2>
 				<p class="section__lead">משחק של 30 שניות: כמה דרקונים תצליחו לתפוס? אתגרו חברים ונראה מי הכי מהיר.</p>
 			</header>
-			<button class="btn btn--fire" type="button" data-np-game="<?php echo esc_url( get_template_directory_uri() . '/assets/js/game.js' ); ?>">🎮 לשחק עכשיו</button>
+			<div class="game__btns"><button class="btn btn--fire" type="button" data-np-game="<?php echo esc_url( get_template_directory_uri() . '/assets/js/game.js' ); ?>">🎮 לשחק עכשיו</button><button class="btn btn--ghost" type="button" data-np-memory="<?php echo esc_url( get_template_directory_uri() . '/assets/js/memory.js' ); ?>">🃏 משחק זיכרון</button></div>
 			<div class="hunt-info">
 				<strong>🔎 ציד דרקונים</strong>
 				<p>באתר מסתתרים 5 דרקונים קטנים 🐲. בכל פעם שנכנסים לאתר, הם מתחבאים במקומות אחרים! גללו, חפשו ולחצו עליהם. מצאתם את כולם?</p>

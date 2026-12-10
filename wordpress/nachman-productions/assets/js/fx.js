@@ -1251,3 +1251,141 @@
 		io.observe(el);
 	});
 })();
+
+/* np-memory: the memory card game is downloaded only when someone presses play. */
+(function () {
+	'use strict';
+	var btn = document.querySelector('[data-np-memory]');
+	if (!btn) return;
+	btn.addEventListener('click', function () {
+		if (window.npMemory) { window.npMemory.open(); return; }
+		btn.disabled = true;
+		var s = document.createElement('script');
+		s.src = btn.getAttribute('data-np-memory');
+		s.onload = s.onerror = function () { btn.disabled = false; };
+		document.body.appendChild(s);
+	});
+})();
+
+/* np-pet: a little pet dragon in the corner. It hatches from an egg, gets a name, eats, plays and
+   remembers the visitor (saved on the device). NP_CONFIG.pet = false turns it off. */
+(function () {
+	'use strict';
+	if ((window.NP_CONFIG || {}).pet === false) return;
+	try { if (sessionStorage.getItem('np-pet-hide')) return; } catch (e) { /* ignore */ }
+	var KEY = 'np-pet', HOUR = 3600000, pet;
+	try { pet = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { pet = null; }
+	function save() { try { localStorage.setItem(KEY, JSON.stringify(pet)); } catch (e) { /* ignore */ } }
+	function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+	var FOODS = ['🍕', '🍩', '🍎', '🌶️', '🍪', '🥨', '🍉'];
+	var TALK = ['אני הכי אוהב לראות סרטונים 🎬', 'ידעת שנחמן עורך סרטון ב-₪20? 🤫', 'מצאת כבר את כל הדרקונים המוסתרים? 🔎',
+		'אני דרקון, אבל אני לא נושך 😄', 'שחקנו כבר היום? 🎮', 'יש לי רעב של דרקון! 🔥', 'אתה החבר הכי טוב שלי 💛'];
+
+	var el = document.createElement('div');
+	el.className = 'pet';
+	el.innerHTML = '<div class="pet__bubble" hidden></div><button class="pet__me" type="button" aria-label="דרקון המחמד שלך"></button>';
+	var me = el.querySelector('.pet__me'), bubble = el.querySelector('.pet__bubble'), sayT = 0;
+	document.body.appendChild(el);
+
+	// how full he is (0-5): +1 for every meal, -1 every 3 hours
+	function full() { return pet ? Math.max(0, Math.min(5, (pet.full != null ? pet.full : 2) - Math.floor((Date.now() - (pet.fed || 0)) / (3 * HOUR)))) : 0; }
+	function hunger() { return 5 - full(); }
+	function stage() { var n = pet ? pet.meals || 0 : 0; return n >= 30 ? 3 : n >= 10 ? 2 : 1; }
+	function look() {
+		if (!pet) { me.textContent = '🥚'; me.className = 'pet__me is-egg'; return; }
+		me.textContent = '🐲';
+		me.className = 'pet__me pet__me--s' + stage() + (hunger() >= 4 ? ' is-hungry' : '');
+		me.setAttribute('aria-label', 'הדרקון ' + pet.name);
+	}
+	function say(html, ms) {
+		clearTimeout(sayT);
+		bubble.innerHTML = html; bubble.hidden = false;
+		if (ms) sayT = setTimeout(function () { bubble.hidden = true; }, ms);
+	}
+	function hearts() { var h = full(), s = ''; for (var i = 0; i < 5; i++) s += i < h ? '❤️' : '🤍'; return s; }
+	function panel() {
+		var big = ['תינוק', 'גדל', 'דרקון ענק'][stage() - 1];
+		say('<b class="pet__name">' + esc(pet.name) + '</b> <small>(' + big + ' · ' + (pet.meals || 0) + ' ארוחות)</small>' +
+			'<div class="pet__hearts" title="כמה הוא שבע">' + hearts() + '</div>' +
+			'<div class="pet__btns"><button type="button" data-pet="feed">🍕 להאכיל</button><button type="button" data-pet="play">🎾 לשחק</button>' +
+			'<button type="button" data-pet="name">✏️ שם</button><button type="button" data-pet="hide">👋 להסתיר</button></div>');
+	}
+	function askName(first) {
+		say((first ? '🎉 נולד לך דרקון! איך קוראים לו?' : 'שם חדש לדרקון:') +
+			'<form class="pet__form"><input maxlength="14" required value="' + (pet ? esc(pet.name) : '') + '" aria-label="השם של הדרקון"><button type="submit">✔</button></form>');
+		var i = bubble.querySelector('input'); if (i) i.focus();
+	}
+	function hop(cls) { me.classList.remove('is-hop', 'is-spin'); void me.offsetWidth; me.classList.add(cls); }
+
+	me.addEventListener('click', function () {
+		if (!pet) {
+			me.classList.add('is-crack');
+			setTimeout(function () {
+				pet = { name: 'דרקי', born: Date.now(), fed: Date.now(), full: 2, meals: 0, seen: Date.now() };
+				save(); look(); hop('is-spin'); askName(true);
+			}, 700);
+			return;
+		}
+		if (!bubble.hidden && bubble.querySelector('.pet__btns')) { bubble.hidden = true; return; }
+		panel();
+	});
+	bubble.addEventListener('submit', function (e) {
+		e.preventDefault();
+		var v = (bubble.querySelector('input').value || '').trim().slice(0, 14);
+		if (!v) return;
+		pet.name = v; save(); look();
+		say('היי! אני <b>' + esc(v) + '</b> 🐲 לחץ עליי כדי להאכיל ולשחק איתי.', 5000);
+	});
+	bubble.addEventListener('click', function (e) {
+		var b = e.target.closest('[data-pet]'); if (!b) return;
+		var a = b.getAttribute('data-pet');
+		if (a === 'feed') {
+			if (full() >= 5) { hop('is-hop'); say('אני מפוצץ! 😵 אין לי מקום לעוד ביס.', 3000); return; }
+			var f = FOODS[Math.floor(Math.random() * FOODS.length)];
+			pet.full = full() + 1; pet.fed = Date.now(); pet.meals = (pet.meals || 0) + 1;
+			save(); look(); hop('is-hop');
+			var grew = pet.meals === 10 || pet.meals === 30;
+			say(f + ' יאמי! תודה! ' + (grew ? '<br><b>🎉 ' + esc(pet.name) + ' גדל!</b>' : '😋'), 3500);
+			if (grew && window.npDragonRain) window.npDragonRain();
+		} else if (a === 'play') {
+			hop('is-spin');
+			say(TALK[Math.floor(Math.random() * TALK.length)], 3500);
+		} else if (a === 'name') {
+			askName(false);
+		} else if (a === 'hide') {
+			try { sessionStorage.setItem('np-pet-hide', '1'); } catch (er) { /* ignore */ }
+			say('ביי! 👋 נתראה בביקור הבא', 1500);
+			setTimeout(function () { el.remove(); }, 1500);
+		}
+	});
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') bubble.hidden = true; });
+
+	look();
+	setTimeout(function () {
+		if (!pet) { say('🥚 מה יש בביצה? לחצו עליי!', 6000); return; }
+		var away = Date.now() - (pet.seen || Date.now());
+		pet.seen = Date.now(); save();
+		if (hunger() >= 4) say('😢 ' + esc(pet.name) + ' רעב! לחצו עליו והאכילו אותו.', 7000);
+		else if (away > 20 * HOUR) say('😍 חזרת! ' + esc(pet.name) + ' התגעגע אליך.', 5000);
+	}, 2500);
+})();
+
+/* np-snow: gentle snow in winter (December–February). NP_CONFIG.snow: true = always, false = never, "auto" = winter.
+   Add ?snow=1 to the address to see it any day. */
+(function () {
+	'use strict';
+	var c = (window.NP_CONFIG || {}).snow, m = new Date().getMonth();
+	var on = /[?&]snow=1/.test(location.search) || c === true || (c !== false && (m === 11 || m === 0 || m === 1));
+	if (!on || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+	var box = document.createElement('div');
+	box.className = 'snow';
+	box.setAttribute('aria-hidden', 'true');
+	var n = window.innerWidth < 600 ? 22 : 45, html = '';
+	for (var i = 0; i < n; i++) {
+		var size = (4 + Math.random() * 7).toFixed(1), dur = (9 + Math.random() * 10).toFixed(1);
+		html += '<i style="left:' + (Math.random() * 100).toFixed(2) + '%;width:' + size + 'px;height:' + size + 'px;opacity:' + (.35 + Math.random() * .5).toFixed(2) +
+			';animation-duration:' + dur + 's,' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:-' + (Math.random() * dur).toFixed(1) + 's,-' + (Math.random() * 3).toFixed(1) + 's"></i>';
+	}
+	box.innerHTML = html;
+	document.body.appendChild(box);
+})();
