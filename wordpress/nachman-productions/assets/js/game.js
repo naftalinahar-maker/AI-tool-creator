@@ -91,19 +91,25 @@
 	// the pet dragon (if the visitor has one) catches a dragon with you every few seconds
 	var helpT = 0;
 	function petName() { var p = window.npPet && window.npPet.get && window.npPet.get(); return p ? p.name : ''; }
+	// He is a champion: he grabs every good item fast and his catches count double, about 100 points a game.
+	var petPts = 0;
 	function helper() {
 		if (!running) return;
-		var t = board.querySelector('.npg__item:not(.npg__item--bug)');
+		var t = board.querySelector('.npg__item:not(.npg__item--bug):not(.is-pet)');
 		if (t) {
+			t.classList.add('is-pet');
+			var pts = t.classList.contains('npg__item--gold') ? 3 : 1;
 			var r = t.getBoundingClientRect(), br = board.getBoundingClientRect();
 			t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
-			pop(r.left - br.left + 32, r.top - br.top + 30, '🐲', 'gold');
+			score += pts; petPts += pts * 2; scoreEl.textContent = score;
+			pop(r.left - br.left + 32, r.top - br.top + 30, '🐲+' + pts * 2, 'gold');
 		}
-		helpT = setTimeout(helper, 3500 + Math.random() * 2000);
+		helpT = setTimeout(helper, 180 + Math.random() * 160);
 	}
 
 	function start() {
-		if (petName()) helpT = setTimeout(helper, 2500);
+		petPts = 0;
+		if (petName()) helpT = setTimeout(helper, 400);
 		score = 0; left = LENGTH; running = true;
 		scoreEl.textContent = '0'; timeEl.textContent = LENGTH;
 		board.innerHTML = '';
@@ -132,6 +138,7 @@
 		screen.innerHTML =
 			'<h3 class="npg__title">' + score + ' נקודות</h3>' +
 			'<p class="npg__text">' + verdict(score) + '</p>' +
+			(petPts ? '<p class="npg__help">🐲 ' + petName() + ' תפס ' + petPts + ' נקודות! איזה אלוף 🏆</p>' : '') +
 			'<div class="npg__actions">' +
 				'<button class="btn btn--fire npg__start" type="button">עוד סיבוב</button>' +
 				'<a class="btn btn--ghost" href="https://wa.me/?text=' + encodeURIComponent(share) + '" target="_blank" rel="noopener">אתגרו חבר בוואטסאפ</a>' +
@@ -146,7 +153,7 @@
 		var pn = petName(), help = el.querySelector('.npg__help');
 		if (pn && !help && !screen.querySelector('.npg__title + .npg__text + .npg__rules + .npg__help')) {
 			var rl = screen.querySelector('.npg__rules');
-			if (rl) { help = document.createElement('p'); help.className = 'npg__help'; help.textContent = '🐲 ' + pn + ' משחק איתך ותופס דרקונים בשבילך!'; rl.parentNode.insertBefore(help, rl.nextSibling); }
+			if (rl) { help = document.createElement('p'); help.className = 'npg__help'; help.textContent = '🐲 ' + pn + ' משחק איתך! הוא אלוף, ומשיג בערך 100 נקודות במשחק 🏆'; rl.parentNode.insertBefore(help, rl.nextSibling); }
 		}
 		if (!el.parentNode) document.body.appendChild(el);
 		el.hidden = false;
