@@ -49,6 +49,8 @@ select.b { padding: 6px 8px; }
 .rt button, .rt label { min-width: 32px; height: 32px; border: 0; border-radius: 7px; background: none; color: var(--text); cursor: pointer; font-size: 15px; display: grid; place-items: center; padding: 0 6px; }
 .rt button:hover, .rt label:hover { background: rgba(255,255,255,.1); }
 .rt input[type=color] { width: 0; height: 0; opacity: 0; position: absolute; }
+.anims { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+.anims .b { padding: 5px 4px; font-size: 12.5px; }
 .blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .blocks .b { padding: 12px 8px; white-space: normal; }
 .nav li { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 9px; background: #120d0b; border: 1px solid var(--line); }
@@ -147,6 +149,35 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 					<div class="row"><input type="range" id="m" min="0" max="160" value="0" style="flex:1"><button class="b b--sm" data-reset="margin-block">רגיל</button></div>
 					<span class="lbl" style="margin-top:12px">פינות עגולות</span>
 					<div class="row"><input type="range" id="rad" min="0" max="60" value="0" style="flex:1"><button class="b b--sm" data-reset="border-radius">רגיל</button></div>
+				</div>
+				<div class="grp" id="g-anim">
+					<span class="lbl">✨ אנימציה: <b id="animv">בלי</b></span>
+					<div class="anims">
+						<button class="b b--sm" data-anim="">🚫 בלי</button>
+						<button class="b b--sm" data-anim="fade">🌫️ הופעה</button>
+						<button class="b b--sm" data-anim="up">⬆️ עולה</button>
+						<button class="b b--sm" data-anim="down">⬇️ יורד</button>
+						<button class="b b--sm" data-anim="right">⬅️ מימין</button>
+						<button class="b b--sm" data-anim="left">➡️ משמאל</button>
+						<button class="b b--sm" data-anim="zoom">🔍 זום</button>
+						<button class="b b--sm" data-anim="flip">🔄 התהפכות</button>
+						<button class="b b--sm" data-anim="bounce">🏀 קפיצה</button>
+						<button class="b b--sm" data-anim="spin">🌀 סיבוב</button>
+						<button class="b b--sm" data-anim="shake">🫨 רעידה</button>
+						<button class="b b--sm" data-anim="pulse">💓 דופק</button>
+						<button class="b b--sm" data-anim="swing">🔔 נדנוד</button>
+						<button class="b b--sm" data-anim="jelly">🍮 ג'לי</button>
+						<button class="b b--sm" data-anim="tada">🎉 טה-דה</button>
+						<button class="b b--sm" data-anim="float">🎈 ריחוף</button>
+						<button class="b b--sm" data-anim="glow">🔥 זוהר</button>
+					</div>
+					<div id="animopts">
+						<span class="lbl" style="margin-top:10px">מתי?</span>
+						<div class="row"><button class="b b--sm" data-animwhen="">👀 כשרואים אותו</button><button class="b b--sm" data-animwhen="loop">🔁 כל הזמן</button><button class="b b--sm" data-animwhen="hover">🖱️ כשעוברים עליו עם העכבר</button></div>
+						<span class="lbl" style="margin-top:10px">מהירות</span>
+						<div class="row"><button class="b b--sm" data-animspeed="slow">🐢 לאט</button><button class="b b--sm" data-animspeed="">🚶 רגיל</button><button class="b b--sm" data-animspeed="fast">🐇 מהר</button></div>
+						<div class="row" style="margin-top:10px"><button class="b b--sm" id="animplay">▶️ לראות שוב</button></div>
+					</div>
 				</div>
 				<div class="grp">
 					<span class="lbl">פעולות</span>
@@ -387,6 +418,7 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 			n.setAttribute('src', n.getAttribute('data-ed-final')); n.removeAttribute('data-ed-final');
 		});
 		Array.prototype.forEach.call(root.querySelectorAll('[data-ed-hidden]'), function (n) { n.removeAttribute('data-ed-hidden'); n.setAttribute('data-np-hidden', ''); });
+		Array.prototype.forEach.call(root.querySelectorAll('.np-anim-go'), function (n) { n.classList.remove('np-anim-go'); if (!n.getAttribute('class')) n.removeAttribute('class'); });
 		Array.prototype.forEach.call(root.querySelectorAll('[style=""]'), function (n) { n.removeAttribute('style'); });
 		return '<!doctype html>\n' + root.outerHTML + '\n';
 	}
@@ -512,6 +544,7 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 		$('w').value = parseInt(sel.style.width || sel.style.maxWidth) || 100; $('wv').textContent = (sel.style.width || sel.style.maxWidth) || 'רגיל';
 		$('m').value = parseInt(sel.style.marginTop) || 0; $('mv').textContent = sel.style.marginTop || 'רגיל';
 		$('rad').value = parseInt(sel.style.borderRadius) || 0;
+		animUi();
 		if (sel.tagName === 'IMG') { $('imgprev').src = sel.currentSrc || sel.src; $('alt').value = sel.getAttribute('alt') || ''; }
 		var cs = doc.defaultView.getComputedStyle(sel);
 		$('color').value = toHex(cs.color);
@@ -526,6 +559,33 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 		if (val === null) sel.style.removeProperty(prop); else sel.style.setProperty(prop, val);
 		dirty(); showProps();
 	}
+	// ---------- animations (saved on the element as data-anim, the site runs them)
+	var ANIMNAMES = {};
+	Array.prototype.forEach.call(document.querySelectorAll('[data-anim]'), function (b) { ANIMNAMES[b.getAttribute('data-anim')] = b.textContent; });
+	function animUi() {
+		var a = sel.getAttribute('data-anim') || '', w = sel.getAttribute('data-anim-when') || '', sp = sel.getAttribute('data-anim-speed') || '';
+		$('animv').textContent = a ? ANIMNAMES[a] || a : 'בלי';
+		$('animopts').hidden = !a;
+		Array.prototype.forEach.call(document.querySelectorAll('[data-anim]'), function (b) { b.classList.toggle('b--on', b.getAttribute('data-anim') === a); });
+		Array.prototype.forEach.call(document.querySelectorAll('[data-animwhen]'), function (b) { b.classList.toggle('b--on', b.getAttribute('data-animwhen') === w); });
+		Array.prototype.forEach.call(document.querySelectorAll('[data-animspeed]'), function (b) { b.classList.toggle('b--on', b.getAttribute('data-animspeed') === sp); });
+	}
+	function animPlay() {
+		if (!sel || !sel.hasAttribute('data-anim')) return;
+		var el = sel; el.classList.remove('np-anim-go'); void el.offsetWidth; el.classList.add('np-anim-go');
+		clearTimeout(animPlay.t); animPlay.t = setTimeout(function () { el.classList.remove('np-anim-go'); if (!el.getAttribute('class')) el.removeAttribute('class'); }, 4500);
+	}
+	function animSet(attr, val) {
+		if (!sel) return; snap();
+		if (attr === 'data-anim' && !val) { sel.removeAttribute('data-anim'); sel.removeAttribute('data-anim-when'); sel.removeAttribute('data-anim-speed'); }
+		else if (val) sel.setAttribute(attr, val); else sel.removeAttribute(attr);
+		dirty(); animUi(); animPlay();
+		if (attr === 'data-anim' && val) toast('✨ האנימציה נשמרה על הדבר הזה. היא תעבוד באתר אחרי 🚀 פרסום.');
+	}
+	Array.prototype.forEach.call(document.querySelectorAll('.anims [data-anim]'), function (b) { b.onclick = function () { animSet('data-anim', b.getAttribute('data-anim')); }; });
+	Array.prototype.forEach.call(document.querySelectorAll('[data-animwhen]'), function (b) { b.onclick = function () { animSet('data-anim-when', b.getAttribute('data-animwhen')); }; });
+	Array.prototype.forEach.call(document.querySelectorAll('[data-animspeed]'), function (b) { b.onclick = function () { animSet('data-anim-speed', b.getAttribute('data-animspeed')); }; });
+	$('animplay').onclick = animPlay;
 	$('edit-text').onclick = function () { if (sel) startEdit(sel); };
 	$('href').onchange = function () { var a = sel && sel.closest('a'); if (!a) return; snap(); a.setAttribute('href', this.value.trim()); dirty(); };
 	$('alt').onchange = function () { if (!sel) return; snap(); sel.setAttribute('alt', this.value); dirty(); };

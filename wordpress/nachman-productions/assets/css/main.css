@@ -1344,3 +1344,49 @@ html[data-accent="green"] .faq__item[open] { border-color: rgba(63, 220, 106, .5
 	.accent-pick { gap: 4px; }
 	.accent-pick__dot { width: 16px; height: 16px; }
 }
+
+/* ---------- Animations picked in the editor (data-anim / data-anim-when / data-anim-speed) ---------- */
+[data-anim] { --anim-dur: 1s; }
+[data-anim][data-anim-speed="fast"] { --anim-dur: .5s; }
+[data-anim][data-anim-speed="slow"] { --anim-dur: 2s; }
+[data-anim].np-anim-wait { opacity: 0; }
+[data-anim].np-anim-go,
+[data-anim][data-anim-when="loop"],
+[data-anim][data-anim-when="hover"]:hover { animation-name: var(--anim-name); animation-duration: var(--anim-dur); animation-timing-function: ease-out; animation-fill-mode: both; }
+[data-anim][data-anim-when="loop"] { animation-iteration-count: infinite; }
+[data-anim][data-anim-when="loop"]:is([data-anim="fade"],[data-anim="up"],[data-anim="down"],[data-anim="right"],[data-anim="left"],[data-anim="zoom"],[data-anim="flip"],[data-anim="float"],[data-anim="glow"],[data-anim="swing"]) { animation-direction: alternate; animation-timing-function: ease-in-out; }
+[data-anim][data-anim-when="loop"][data-anim="spin"] { animation-timing-function: linear; }
+[data-anim="fade"] { --anim-name: np-a-fade; }
+[data-anim="up"] { --anim-name: np-a-up; }
+[data-anim="down"] { --anim-name: np-a-down; }
+[data-anim="right"] { --anim-name: np-a-right; }
+[data-anim="left"] { --anim-name: np-a-left; }
+[data-anim="zoom"] { --anim-name: np-a-zoom; }
+[data-anim="flip"] { --anim-name: np-a-flip; }
+[data-anim="bounce"] { --anim-name: np-a-bounce; }
+[data-anim="spin"] { --anim-name: np-a-spin; }
+[data-anim="shake"] { --anim-name: np-a-shake; }
+[data-anim="pulse"] { --anim-name: np-a-pulse; }
+[data-anim="swing"] { --anim-name: np-a-swing; transform-origin: top center; }
+[data-anim="jelly"] { --anim-name: np-a-jelly; }
+[data-anim="tada"] { --anim-name: np-a-tada; }
+[data-anim="float"] { --anim-name: np-a-float; }
+[data-anim="glow"] { --anim-name: np-a-glow; }
+@keyframes np-a-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes np-a-up { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: none; } }
+@keyframes np-a-down { from { opacity: 0; transform: translateY(-50px); } to { opacity: 1; transform: none; } }
+@keyframes np-a-right { from { opacity: 0; transform: translateX(80px); } to { opacity: 1; transform: none; } }
+@keyframes np-a-left { from { opacity: 0; transform: translateX(-80px); } to { opacity: 1; transform: none; } }
+@keyframes np-a-zoom { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes np-a-flip { from { opacity: 0; transform: perspective(600px) rotateY(90deg); } to { opacity: 1; transform: perspective(600px) rotateY(0); } }
+@keyframes np-a-bounce { 0%, 20%, 53%, 100% { transform: none; } 40%, 43% { transform: translateY(-30px); } 70% { transform: translateY(-15px); } 90% { transform: translateY(-4px); } }
+@keyframes np-a-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes np-a-shake { 0%, 100% { transform: none; } 10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); } 20%, 40%, 60%, 80% { transform: translateX(10px); } }
+@keyframes np-a-pulse { 0%, 100% { transform: none; } 50% { transform: scale(1.12); } }
+@keyframes np-a-swing { 0%, 100% { transform: none; } 20% { transform: rotate(15deg); } 40% { transform: rotate(-10deg); } 60% { transform: rotate(5deg); } 80% { transform: rotate(-5deg); } }
+@keyframes np-a-jelly { 0%, 100% { transform: none; } 30% { transform: scale(1.25, .75); } 40% { transform: scale(.75, 1.25); } 50% { transform: scale(1.15, .85); } 65% { transform: scale(.95, 1.05); } 75% { transform: scale(1.05, .95); } }
+@keyframes np-a-tada { 0%, 100% { transform: none; } 10%, 20% { transform: scale(.9) rotate(-3deg); } 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); } 40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); } }
+@keyframes np-a-float { 0%, 100% { transform: none; } 50% { transform: translateY(-14px); } }
+@keyframes np-a-glow { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 14px #ff7a18) brightness(1.15); } }
+html.a11y-still [data-anim] { animation: none !important; opacity: 1 !important; }
+@media (prefers-reduced-motion: reduce) { [data-anim] { animation: none !important; opacity: 1 !important; } }

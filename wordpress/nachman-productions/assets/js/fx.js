@@ -1069,3 +1069,28 @@
 	q.addEventListener('input', run);
 	q.addEventListener('keydown', function (e) { if (e.key === 'Escape') { q.value = ''; run(); } });
 })();
+
+// ---------- Animations picked in the editor: run them when the part scrolls into view ----------
+(function () {
+	'use strict';
+	var els = Array.prototype.slice.call(document.querySelectorAll('[data-anim]')).filter(function (el) {
+		var w = el.getAttribute('data-anim-when');
+		return w !== 'loop' && w !== 'hover';
+	});
+	if (!els.length) return;
+	var go = function (el) { el.classList.remove('np-anim-wait'); el.classList.add('np-anim-go'); };
+	var still = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-still');
+	if (still || !('IntersectionObserver' in window)) { els.forEach(go); return; }
+	var ENTER = /^(fade|up|down|right|left|zoom|flip)$/;
+	var io = new IntersectionObserver(function (entries) {
+		entries.forEach(function (en) {
+			if (!en.isIntersecting) return;
+			io.unobserve(en.target);
+			go(en.target);
+		});
+	}, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
+	els.forEach(function (el) {
+		if (ENTER.test(el.getAttribute('data-anim'))) el.classList.add('np-anim-wait');
+		io.observe(el);
+	});
+})();
