@@ -867,6 +867,13 @@
 	if (!window.npBirthday) return;
 	var B = (window.NP_CONFIG && window.NP_CONFIG.birthday) || {};
 	if (B.gift === false) return;
+	// a personal surprise - only on Nachman's own devices (logged in to the editor, or opened the site once with ?me=1)
+	var mine = false;
+	try {
+		if (/[?&]me=1/.test(location.search)) localStorage.setItem('np-me', '1');
+		mine = !!localStorage.getItem('np-editor-key') || localStorage.getItem('np-me') === '1';
+	} catch (e) { /* ignore */ }
+	if (!mine) return;
 	try { if (sessionStorage.getItem('np-wow')) return; } catch (e) { /* ignore */ }
 	var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-still');
 	var age = 0;
