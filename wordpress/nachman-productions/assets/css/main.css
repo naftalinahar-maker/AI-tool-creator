@@ -1566,3 +1566,7 @@ html.a11y-still [data-anim] { animation: none !important; opacity: 1 !important;
 .tlk__bar { width: min(100%, 360px); height: 12px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
 .tlk__bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffcf5a, #ff8a1f); transition: width .3s; }
 .tlk .npg__screen .btn { font-size: 15px; }
+/* np-calm: while the dragon's brain loads or the chat is open, decorations rest so the computer has all its power */
+html.np-calm *, html.np-calm *::before, html.np-calm *::after { animation-play-state: paused !important; }
+html.np-calm .tlk *, html.np-calm .tlk *::before, html.np-calm .tlk *::after { animation-play-state: running !important; }
+html.np-calm .snow, html.np-calm .night-sky, html.np-calm .bday-float, html.np-calm .cursor-ring, html.np-calm .cursor-glow, html.np-calm .hunt-dragon { display: none !important; }

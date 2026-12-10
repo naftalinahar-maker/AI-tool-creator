@@ -6,10 +6,12 @@
 
 	var BASE = (document.currentScript && document.currentScript.src || '').replace(/talk\.js.*$/, '') || 'assets/js/';
 	var MODELS = {
-		fast: { name: '⚡ מהיר', id: 'Qwen3.5-2B-q4f16_1-MLC', id32: 'Qwen3.5-2B-q4f32_1-MLC', size: 'בערך 1.5 GB' },
-		smart: { name: '🧠 הכי חכם', id: 'gemma-4-E2B-it-q4f16_1-MLC', id32: 'gemma-4-E2B-it-q4f32_1-MLC', size: 'בערך 2.5 GB' }
+		fast: { name: '⚡ קל ומהיר', id: 'Qwen3.5-0.8B-q4f16_1-MLC', id32: 'Qwen3.5-0.8B-q4f32_1-MLC', size: 'בערך 0.5 GB' },
+		smart: { name: '🧠 חכם יותר', id: 'Qwen3.5-2B-q4f16_1-MLC', id32: 'Qwen3.5-2B-q4f32_1-MLC', size: 'בערך 1 GB' }
 	};
-	var KEY = 'np-talk-model';
+	var KEY = 'np-talk-model2';
+	// while the brain loads or the chat is open, the site's decorations rest so the computer has all its power
+	function calm(on) { document.documentElement.classList.toggle('np-calm', !!on); Array.prototype.forEach.call(document.querySelectorAll('video'), function (v) { if (on) { v.dataset.npWasPlaying = v.paused ? '' : '1'; v.pause(); } else if (v.dataset.npWasPlaying) { v.play().catch(function () {}); } }); }
 	function pet() { return window.npPet && window.npPet.get ? window.npPet.get() : null; }
 	function name() { var p = pet(); return p ? p.name : 'דרקי'; }
 	function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -52,6 +54,7 @@
 		screen.hidden = true;
 		input.disabled = false; send.disabled = false;
 		stateEl.textContent = '🟢 עובד גם בלי אינטרנט';
+		if (simple) { simple = false; bubble('bot', '🧠 המוח החכם מוכן! עכשיו אפשר לדבר איתי על הכל 🐲'); }
 		if (!log.children.length) bubble('bot', 'היי! אני ' + esc(name()) + ' 🐲 על מה בא לך לדבר?');
 		input.focus();
 	}
@@ -68,36 +71,52 @@
 	function modelId(key) { var m = MODELS[key] || MODELS.fast; return f16 ? m.id : m.id32; }
 	function savedKey() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
 
+	var watch = 0, lastProg = 0;
 	function load(key) {
 		if (loading) return;
 		loading = true;
-		var id = modelId(key);
+		calm(true);
+		try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
+		var id = modelId(key), t0 = Date.now();
 		screen.innerHTML = '<h3 class="npg__title">🧠 מעיר את ' + esc(name()) + '...</h3>' +
-			'<div class="tlk__bar"><i></i></div><p class="npg__text tlk__prog">מתחיל...</p>' +
-			'<p class="npg__text" style="font-size:14px;opacity:.75">בפעם הראשונה זה לוקח כמה דקות. אחר כך זה נשמר במחשב ועובד מהר, גם בלי אינטרנט.</p>';
+			'<div class="tlk__bar"><i></i></div><p class="npg__text tlk__prog">מתחבר...</p>' +
+			'<p class="npg__text" style="font-size:14px;opacity:.75">בפעם הראשונה זה לוקח כמה דקות (תלוי באינטרנט). אל תסגרו את הדף. אחר כך זה נשמר במחשב ועובד מהר, גם בלי אינטרנט.</p>';
 		screen.hidden = false;
 		var bar = screen.querySelector('.tlk__bar i'), prog = screen.querySelector('.tlk__prog');
+		lastProg = Date.now();
+		clearInterval(watch);
+		watch = setInterval(function () {
+			if (!loading) { clearInterval(watch); return; }
+			var still = Math.round((Date.now() - lastProg) / 1000);
+			if (still > 75 && !screen.querySelector('.tlk__stuck')) {
+				var p = document.createElement('div'); p.className = 'tlk__stuck';
+				p.innerHTML = '<p class="npg__text" style="font-size:14px">🐢 זה לוקח הרבה זמן... אפשר לחכות עוד, או לדבר במצב פשוט בינתיים.</p>' +
+					'<div class="npg__actions"><button class="btn btn--ghost" type="button" data-tlk="simple">💬 מצב פשוט</button></div>';
+				screen.appendChild(p);
+			}
+		}, 5000);
 		import(BASE.replace(/js\/$/, '') + 'vendor/web-llm.js').then(function (webllm) {
-			var opts = { initProgressCallback: function (r) {
-				var p = Math.round((r.progress || 0) * 100);
+			return webllm.CreateMLCEngine(id, { initProgressCallback: function (r) {
+				lastProg = Date.now();
+				var p = Math.round((r.progress || 0) * 100), mb = /(\d+)MB/.exec(r.text || ''), secs = Math.round((Date.now() - t0) / 1000);
 				bar.style.width = p + '%';
-				prog.textContent = (/cache|Loading model from cache/i.test(r.text || '') ? '📦 טוען מהמחשב... ' : '⬇️ מוריד את המוח של הדרקון... ') + p + '%';
-			} };
-			var worker = new Worker(BASE + 'talk-worker.js', { type: 'module' });
-			return webllm.CreateWebWorkerMLCEngine(worker, id, opts);
+				prog.textContent = /cache\[/i.test(r.text || '') && /Loading/i.test(r.text || '') ? '📦 טוען מהמחשב... ' + p + '%' :
+					/Fetching param/i.test(r.text || '') ? '⬇️ מוריד את המוח של הדרקון... ' + p + '%' + (mb ? ' (' + mb[1] + ' MB)' : '') :
+					/shader|GPU|compil/i.test(r.text || '') ? '⚙️ מכין את המוח... ' + secs + ' שניות' : '⏳ מתחיל... ' + secs + ' שניות';
+			} });
 		}).then(function (e) {
-			engine = e; loading = false;
+			engine = e; loading = false; clearInterval(watch);
 			try { localStorage.setItem(KEY, key); } catch (er) { /* ignore */ }
 			ready();
 		}).catch(function (err) {
-			loading = false;
+			loading = false; clearInterval(watch); calm(false);
 			var m = String(err && err.message || err);
 			var offline = !navigator.onLine || /fetch|network/i.test(m);
 			screen.innerHTML = '<h3 class="npg__title">😕 לא הצלחתי להעיר את ' + esc(name()) + '</h3>' +
 				'<p class="npg__text">' + (offline ? 'בפעם הראשונה צריך אינטרנט כדי להוריד את המוח של הדרקון. אחרי זה – בלי אינטרנט.' :
-					/memory|device|lost|OOM/i.test(m) ? 'למחשב הזה אין מספיק זיכרון בכרטיס המסך. נסו את המהיר.' : 'משהו השתבש. נסו שוב.') + '</p>' +
+					/memory|device|lost|OOM|quota/i.test(m) ? 'אין מספיק מקום או זיכרון במחשב הזה. נסו את הקל והמהיר.' : 'משהו השתבש. נסו שוב.') + '</p>' +
 				'<p class="npg__text" style="font-size:12px;opacity:.6;direction:ltr">' + esc(m.slice(0, 160)) + '</p>' +
-				'<div class="npg__actions"><button class="btn btn--fire" type="button" data-tlk="fast">⚡ לנסות שוב (מהיר)</button></div>';
+				'<div class="npg__actions"><button class="btn btn--fire" type="button" data-tlk="fast">⚡ לנסות שוב (קל ומהיר)</button><button class="btn btn--ghost" type="button" data-tlk="simple">💬 מצב פשוט</button></div>';
 		});
 	}
 
@@ -184,7 +203,7 @@
 		var b = e.target.closest('[data-tlk]');
 		if (b) {
 			var k = b.getAttribute('data-tlk');
-			if (k === 'simple') { simple = true; screen.hidden = true; input.disabled = false; send.disabled = false; stateEl.textContent = '💬 מצב פשוט'; bubble('bot', 'היי! אני ' + esc(name()) + ' 🐲'); input.focus(); }
+			if (k === 'simple') { simple = true; screen.hidden = true; calm(false); input.disabled = false; send.disabled = false; stateEl.textContent = '💬 מצב פשוט'; bubble('bot', 'היי! אני ' + esc(name()) + ' 🐲'); input.focus(); }
 			else load(k);
 			return;
 		}
@@ -198,9 +217,11 @@
 		el.querySelector('.tlk__name').textContent = name();
 		el.hidden = false;
 		document.documentElement.classList.add('npg-open');
+		if (engine || loading) calm(true);
 		if (!engine && !simple && !loading) intro();
 	}
 	function close() {
+		if (!loading) calm(false);
 		el.hidden = true;
 		document.documentElement.classList.remove('npg-open');
 		if (lastFocus && lastFocus.focus) lastFocus.focus();
