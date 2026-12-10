@@ -1220,7 +1220,7 @@ html.is-bday .hero__video, html.is-bday .hero::before { filter: hue-rotate(185de
 html.is-bday .hero__title { background: linear-gradient(90deg, #ffd23f, #00b4ff, #39e75f, #ff8a1f, #ffd23f); background-size: 300% 100%;
 	-webkit-background-clip: text; background-clip: text; color: transparent; animation: bday-rainbow 6s linear infinite; filter: drop-shadow(0 4px 18px rgba(0, 180, 255, .45)); }
 @keyframes bday-rainbow { to { background-position: 300% 0; } }
-html.is-bday .hero__inner::before { content: "🎂 יום הולדת שמח לנחמן! 🎉"; display: inline-block; margin-bottom: 12px; padding: 6px 16px; border-radius: 999px;
+html.is-bday .hero__inner::before { content: "🎂 חוגגים יום הולדת! 🎉"; display: inline-block; margin-bottom: 12px; padding: 6px 16px; border-radius: 999px;
 	background: linear-gradient(90deg, #00b4ff, #39e75f); color: #fff; font: 700 16px var(--head); transform: rotate(-2deg); box-shadow: 0 6px 20px rgba(0, 180, 255, .45); }
 html.is-bday .hero__price { border: 2px dashed #ffd23f; background: rgba(11, 36, 71, .75); }
 
@@ -1263,7 +1263,7 @@ html.is-bday .plan__bday { color: #ffd23f; font-size: 1.3rem; }
 html.is-bday main, html.is-bday .site-footer { position: relative; z-index: 1; }
 
 html.is-bday .bday-bar { position: relative; z-index: 2; background: linear-gradient(90deg, #00b4ff, #39e75f, #ff8a1f); color: #fff; font-size: 1.05rem; }
-html.is-bday .site-footer::before { content: "🎂 היום יום ההולדת של נחמן – תודה שחגגתם איתנו! 🎈"; display: block; text-align: center; margin: -30px 0 30px; font: 700 18px var(--head); color: #ffd23f; }
+html.is-bday .site-footer::before { content: "🎂 תודה שחגגתם איתנו! 🎈"; display: block; text-align: center; margin: -30px 0 30px; font: 700 18px var(--head); color: #ffd23f; }
 
 @media (prefers-reduced-motion: reduce) {
 	html.is-bday .hero__title, .bday-bunting i, .bday-float span, html.is-bday .btn--fire:hover { animation: none; }

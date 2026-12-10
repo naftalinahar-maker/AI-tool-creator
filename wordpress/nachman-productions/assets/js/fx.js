@@ -809,7 +809,7 @@
 		if (!(age > 0 && age < 120)) { age = null; if (tp) { var am = /בן (\d{1,2})/.exec(tp.textContent); if (am) age = +am[1]; } }
 		if (tp && age) tp.innerHTML = tp.innerHTML.replace(/בן \d{1,2}/, 'בן ' + age);
 		var badge = document.createElement('p'); badge.className = 'about__bday';
-		badge.innerHTML = '🎂 <strong>היום אני חוגג יום הולדת' + (age ? ' ' + age : '') + '!</strong> 🎉<br><span>תודה שבאתם לחגוג איתי – ולכבוד זה, כל הזמנה היום' + (pct ? ' ב-' + pct + '% הנחה' : ' מקבלת יחס של יום הולדת') + ' 🎈</span>';
+		badge.innerHTML = '🎂 <strong>היום אני חוגג יום הולדת!</strong> 🎉<br><span>תודה שבאתם לחגוג איתי – ולכבוד זה, כל הזמנה היום' + (pct ? ' ב-' + pct + '% הנחה' : ' מקבלת יחס של יום הולדת') + ' 🎈</span>';
 		var h2 = ab.querySelector('.section__title');
 		(h2 || ab.firstChild).insertAdjacentElement(h2 ? 'afterend' : 'beforebegin', badge);
 	}
@@ -819,7 +819,7 @@
 	// Banner
 	var bar = document.createElement('div');
 	bar.className = 'bday-bar'; bar.setAttribute('role', 'status');
-	bar.innerHTML = '<span class="bday-bar__cake" aria-hidden="true">🎂</span><span class="bday-bar__txt"><strong>היום יום ההולדת של נחמן!</strong> ' + (pct ? 'לכבוד זה: <b>' + pct + '% הנחה</b> על כל הזמנה שנשלחת היום 🎉' : 'תודה שאתם כאן 🎉') + '</span>';
+	bar.innerHTML = '<span class="bday-bar__cake" aria-hidden="true">🎂</span><span class="bday-bar__txt"><strong>היום חוגגים יום הולדת!</strong> ' + (pct ? 'לכבוד זה: <b>' + pct + '% הנחה</b> על כל הזמנה שנשלחת היום 🎉' : 'תודה שאתם כאן 🎉') + '</span>';
 	var main = document.querySelector('main') || document.body.firstChild;
 	main.parentNode.insertBefore(bar, main);
 
@@ -867,6 +867,13 @@
 	if (!window.npBirthday) return;
 	var B = (window.NP_CONFIG && window.NP_CONFIG.birthday) || {};
 	if (B.gift === false) return;
+	// a personal surprise - only on Nachman's own devices (logged in to the editor, or opened the site once with ?me=1)
+	var mine = false;
+	try {
+		if (/[?&]me=1/.test(location.search)) localStorage.setItem('np-me', '1');
+		mine = !!localStorage.getItem('np-editor-key') || localStorage.getItem('np-me') === '1';
+	} catch (e) { /* ignore */ }
+	if (!mine) return;
 	try { if (sessionStorage.getItem('np-wow')) return; } catch (e) { /* ignore */ }
 	var still = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('a11y-still');
 	var age = 0;
@@ -1123,9 +1130,9 @@
 		return s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳';
 	};
 	var when = heb(bDay) + ' ב' + mName;
-	var head = days === 1 ? 'מחר יום ההולדת של נחמן! 🎉' : 'יום ההולדת של נחמן מתקרב!';
-	var sub = pct ? 'ביום ההולדת (' + when + ') כל הזמנה מקבלת <b>' + pct + '% הנחה</b>. תכננו כבר עכשיו את הסרטון שלכם 🎈'
-		: 'ביום ההולדת (' + when + ') מחכה לכם הפתעה 🎈';
+	var head = days === 1 ? 'מחר חוגגים יום הולדת! 🎉' : 'יום הולדת מתקרב!';
+	var sub = pct ? 'ביום ההולדת כל הזמנה מקבלת <b>' + pct + '% הנחה</b>. תכננו כבר עכשיו את הסרטון שלכם 🎈'
+		: 'ביום ההולדת מחכה לכם הפתעה 🎈';
 	var box = document.createElement('div');
 	box.className = 'bday-count';
 	box.innerHTML = '<div class="container bday-count__inner">'
@@ -1147,7 +1154,7 @@
 	tick();
 	box.querySelector('.bday-count__btn').addEventListener('click', function () {
 		var ta = document.querySelector('form[name="contact"] textarea[name="message"]');
-		var msg = 'אני רוצה להזמין סרטון ליום ההולדת (' + when + ')' + (pct ? ' עם ' + pct + '% הנחה' : '') + ' 🎂';
+		var msg = 'אני רוצה להזמין סרטון ליום ההולדת' + (pct ? ' עם ' + pct + '% הנחה' : '') + ' 🎂';
 		if (ta && ta.value.indexOf(msg) < 0) ta.value = msg + (ta.value ? '\n' + ta.value : '');
 	});
 })();
