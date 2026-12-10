@@ -152,7 +152,7 @@
 
 	// ---------- The quick brain: answers instantly, without downloading anything ----------
 	var simple = false;
-	var ctx = { topic: '', offer: '', user: '', jokes: 0, last: '' };
+	var ctx = { topic: '', offer: '', user: '', jokes: 0, last: '', owner: false, said: '', fb: 0 };
 	function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 	function norm(t) {
 		return String(t || '').toLowerCase().replace(/[֑-ׇ]/g, '').replace(/ך/g, 'כ').replace(/ם/g, 'מ').replace(/ן/g, 'נ').replace(/ף/g, 'פ').replace(/ץ/g, 'צ')
@@ -177,6 +177,8 @@
 			if (fq.some(function (x) { return same(x, w); })) sc += 2 * k;
 			else if (fa.some(function (x) { return same(x, w); })) sc += k;
 		});
+		var nq = norm(f.q.split('?')[0]), nt = norm(t);
+		if (nq.length > 4 && (nt.indexOf(nq) > -1 || nq.indexOf(nt) > -1 && nt.length > 6)) sc += 10;
 		return sc;
 	}
 	function bestFaq(t) {
@@ -238,18 +240,35 @@
 		}
 		if (/^(לא|לא תודה|ממש לא|אין צורכ)$/.test(t)) { ctx.offer = ''; return pick(['בסדר גמור 😊 אפשר לשאול אותי משהו אחר', 'אוקי! אני כאן אם תצטרכו 🐲']); }
 		if (/תודה|תודות|אחלה|מעולה|יופי/.test(t) && short) return pick(['בכיף' + you + '! 💛', 'בשמחה! עוד משהו? 🐲', 'אין בעד מה 😊']);
-		if (/^(ביי|להתראות|לילה טוב|יאללה ביי|שלומ שלומ)/.test(t)) return pick(['ביי' + you + '! תחזור לבקר אותי 👋🐲', 'להתראות! אל תשכח להאכיל אותי 🍕']);
+		if (/^(ביי|להתראות|לילה טוב|יאללה ביי|שלומ שלומ)(?=\s|$)/.test(t)) return pick(['ביי' + you + '! תחזור לבקר אותי 👋🐲', 'להתראות! אל תשכח להאכיל אותי 🍕']);
+		// the owner of the site
+		if (/אני נחמנ|קוראימ לי נחמנ|שמי נחמנ|נחמנ זה אני|זה אני נחמנ|יצרתי את האתר|בניתי את האתר|אני (היוצר|הבעלימ|העורכ)|האתר שלי/.test(t) || (/^(אבל )?זה אני/.test(t) && /נחמנ|קשר|טופס/.test(norm(ctx.said)))) {
+			if (ctx.owner) return pick(['כן כן, אני יודע שזה אתה, נחמן 😄🐲', 'ברור! הבוס הכי טוב בעולם 👑🐲']);
+			ctx.owner = true; ctx.user = 'נחמן';
+			return pick(['וואו, נחמן! 😍 הבוס בעצמו! תודה שבנית לי בית כזה מגניב 🏠🐲', 'נחמן!!! 🎉 היוצר שלי! איזה כבוד. מה תרצה לבדוק היום?']);
+		}
 		if ((m = /(?:קוראימ לי|השמ שלי|שמי)\s+(\S+)/.exec(norm(raw))) || (short && (m = /^אני\s+(\S+)$/.exec(t)) && !/רעב|עייפ|משועממ|עצוב|שמח/.test(t))) {
-			ctx.user = clean(raw).split(' ').pop().replace(/[?!.,]/g, '').slice(0, 14);
+			ctx.user = clean(raw).split(' ').pop().replace(/[?!.,]/g, '').slice(0, 14); ctx.owner = false;
 			return 'נעים מאוד ' + esc(ctx.user) + '! אני ' + nm + ' 🐲 מה תרצה לדעת?';
 		}
-		if (/^(היי|הי|שלומ|אהלנ|הלו|בוקר טוב|ערב טוב|מה נשמע|מה קורה|מה שלומכ|מה המצב)/.test(t)) {
+		if (/לא מאמינ|תאמינ לי|אתה לא מאמינ/.test(t)) { if (/נחמנ/.test(norm(ctx.said)) || ctx.owner) ctx.owner = true; return ctx.owner ? 'ברור שאני מאמין לך, נחמן! 💛 סליחה, לפעמים אני דרקון קצת איטי 🐢🐲' : 'אני מאמין לך! 💛 ספר לי עוד'; }
+		if (/מה (שמכ|השמ שלכ)|איכ קוראימ לכ|ככה קוראימ לכ|מי אתה|את מי אני מדבר/.test(t)) return 'קוראים לי ' + nm + ' 🐲 אני הדרקון שגר באתר של נחמן הפקות!';
+		if (/(אתה )?יודע (חשבונ|לחשב|מתמטיקה)/.test(t)) return 'בטח! 🧮 תן לי תרגיל, למשל 7*8 או 120+35';
+		if (/מדבר (ב)?שגיאות|עילג|לא מובנ|לא הבנתי אותכ|מה זה אומר|מה אתה אומר|לא ברור/.test(t)) return { t: 'סליחה אם לא הייתי ברור 😅 אני דרקון קטן שמדבר קצר. אפשר לשאול אותי ככה:', qs: ['כמה זה עולה?', 'איך מזמינים?', 'בוא נשחק'] };
+		if (/טיפש|מטומטמ|סתומ|טמבל|שלומפער|נודניק|אידיוט|דביל|מפגר|גרוע|שונא אותכ/.test(t)) return pick(['אוי, זה קצת העליב אותי 🥺 אבל אני לא כועס. בוא ננסה שוב?', 'נו, נו, נו 😅 גם דרקונים יש להם רגשות. מה רצית לשאול?', 'אני אולי קטן, אבל אני משתדל מאוד 🐲💪 בוא נהיה חברים?']);
+		if (/יומ (טוב|מעולה|כיפי)|אני שמח|כיפ לי|הצלחתי/.test(t)) return pick(['איזה כיף לשמוע! 😊🎉', 'יש! אני שמח בשבילך 🐲💛']);
+		if (/יומ (רע|גרוע)|משעממ היומ/.test(t)) return 'אוי 😕 רוצה לשחק משהו כדי להתעודד?';
+		if (/סליחה|מצטער/.test(t) && short) return 'זה בסדר! 💛 אני לא כועס';
+		if (/אתה (חמוד|מגניב|מצחיק|הכי|אלופ)|אוהב אותכ/.test(t)) return pick(['גם אני אוהב אותך! 💛🐲', 'אוווו, הסמקתי 🥹🔥', 'תודה! גם אתה מגניב 😎']);
+		if (/מה אתה (אוהב|עושה)|מה התחביבימ/.test(t)) return 'אני אוהב פיצה 🍕, לשחק מטקות 🏓, לתפוס דרקונים ולעזור לאנשים באתר של נחמן!';
+		if (/אתה (עייפ|ישנ)|לכ לישונ|לילה/.test(t) && short) return 'דרקונים לא ישנים כשיש אורחים באתר 😄 אבל אחר כך אני מתכרבל בפינה 💤';
+		if (/^(היי|הי|שלומ|אהלנ|הלו|בוקר טוב|ערב טוב|מה נשמע|מה קורה|מה שלומכ|מה המצב)(?=\s|$)/.test(t)) {
 			if (/מה (נשמע|קורה|שלומכ|המצב)/.test(t)) return moodLine() + ' ומה איתך?';
 			return pick(['היי' + you + '! 🐲 איך אפשר לעזור?', 'שלום! כיף שבאת 😊 שאל אותי כל דבר על האתר של נחמן', 'אהלן! 👋 רוצה לדעת מחירים, איך מזמינים, או סתם לשחק?']);
 		}
-		if (/^(טוב|מצוינ|סבבה|בסדר|מעולה)/.test(t) && short) return pick(['איזה כיף לשמוע! 😊', 'יופי! 🐲 במה אפשר לעזור?']);
+		if (/^(טוב|מצוינ|סבבה|בסדר|מעולה)(?=\s|$)/.test(t) && short) return pick(['איזה כיף לשמוע! 😊', 'יופי! 🐲 במה אפשר לעזור?']);
 		if (/(אתה|את) (בנ אדמ|אמיתי|רובוט|מחשב)|בנ אדמ אמיתי/.test(t)) return 'אני לא בן אדם 🙂 אני ' + nm + ', דרקון של מחשב שגר באתר של נחמן. אבל אני ממש אוהב לדבר!';
-		if (/איכ קוראימ לכ|מה השמ שלכ|מי אתה|על עצמכ|ספר לי עליכ|תציג את עצמכ/.test(t)) return 'אני ' + nm + ' 🐲 הדרקון של האתר של נחמן הפקות! אני יודע הכל על האתר, ואוהב פיצה ומטקות.';
+		if (/על עצמכ|ספר לי עליכ|תציג את עצמכ/.test(t)) return 'אני ' + nm + ' 🐲 הדרקון של האתר של נחמן הפקות! אני יודע הכל על האתר, ואוהב פיצה ומטקות.';
 		if (/בנ כמה|גיל/.test(t) && /אתה|שלכ/.test(t)) { var p = pet(), days = p && p.born > 1 ? Math.max(1, Math.round((Date.now() - p.born) / 864e5)) : 1; return (days === 1 ? 'בקעתי מהביצה היום' : 'בקעתי מהביצה לפני ' + days + ' ימים') + ' 🥚🐲 אני עוד דרקון צעיר!'; }
 		if ((m = /(\d+(?:\.\d+)?)\s*([+\-*x×/:])\s*(\d+(?:\.\d+)?)/.exec(raw))) {
 			var a = +m[1], b = +m[3], op = m[2], res = op === '+' ? a + b : op === '-' ? a - b : /[*x×]/.test(op) ? a * b : b ? a / b : NaN;
@@ -267,6 +286,7 @@
 		if (/בדיחה|תצחיק|משהו מצחיק/.test(t)) { ctx.offer = 'joke'; var j = JOKES[ctx.jokes++ % JOKES.length]; return { t: j, b: ['joke'] }; }
 		// questions about the site
 		var bf = /(^|\s)מתי(\s|$)|כמה זמנ|תוכ כמה|יהיה מוכנ/.test(t) ? bestFaq('כמה זמן לוקח לקבל את הסרט ' + raw) : bestFaq(raw);
+		if (bf.s >= 4 && ctx.owner && /קשר/.test(bf.f.q)) return 'אבל נחמן, אתה זה הוא 😄 אתה לא צריך ליצור קשר עם עצמך!';
 		if (bf.s >= 4) { ctx.topic = 'faq'; ctx.last = bf.f.q; return bf.f.a + (/קשר|מזמינימ/.test(bf.f.q) ? '' : pick(['', '', ' 🐲', ' עוד שאלה?'])); }
 		// fun
 		if (/משחק|לשחק|משעממ|שעממ|מה לעשות|מטקות/.test(t)) { ctx.offer = 'matkot'; return { t: (/משעממ|שעממ/.test(t) ? 'משעמם? לא אצלי! 😄 ' : '') + 'בוא נשחק! מה בא לך?', b: ['matkot', 'catch', 'memory', 'hunt'] }; }
@@ -276,15 +296,15 @@
 		if (/איזה יומ|תאריכ|היומ יומ/.test(t)) return hebDate();
 		if (/שעה|מה השעה/.test(t)) { var d = new Date(); return 'השעה עכשיו ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) + ' ⏰'; }
 		if (/עצוב|בוכה|רע לי|פוחד|מפחד|בודד/.test(t)) return 'אוי, אני מצטער לשמוע 💛 כדאי לספר למישהו שאתה סומך עליו – אמא, אבא או מבוגר קרוב. ואני פה אם בא לך לשחק ולהתעודד 🐲';
-		if (/אוהב אותכ|אתה חמוד|אתה מגניב|אתה הכי/.test(t)) return pick(['גם אני אוהב אותך! 💛🐲', 'אוווו, הסמקתי 🥹🔥', 'תודה! אתה גם מגניב 😎']);
-		if (/טיפש|מטומטמ|סתומ|שונא/.test(t)) return pick(['אוי 😢 אני עוד לומד... תנסה לשאול אחרת?', 'אני דרקון קטן ואני משתדל 🐲 שאל אותי על מחירים, הזמנה או משחקים – בזה אני אלוף!']);
 		if (/צבע/.test(t)) return 'הצבע האהוב עליי הוא כתום – כמו אש! 🔥🧡';
 		if (/איפה אתה גר|איפה אתה/.test(t)) return 'אני גר בפינה של האתר, ליד הכפתור הירוק של וואטסאפ 😄🐲';
 		if (/^למה/.test(t)) return pick(['שאלה טובה! 🤔 ככה זה בעולם של הדרקונים', 'כי ככה! 😄 טוב, האמת שאני לא בטוח']);
 		if (/עוד|תמשיכ|תסביר/.test(t) && short && ctx.last) { var ff = facts.faq.filter(function (x) { return x.q !== ctx.last; }); var nx = pick(ff); if (nx) { ctx.last = nx.q; return 'עוד משהו שכדאי לדעת: ' + nx.q + ' – ' + nx.a; } }
 		// not sure: offer the closest questions as buttons
 		if (bf.s >= 2) return { t: 'לא בטוח שהבנתי 🤔 התכוונת ל...', qs: [bf.f.q.split('?')[0] + '?'].concat(['כמה זה עולה?', 'איך מזמינים?']).filter(function (x, i, a) { return a.indexOf(x) === i; }) };
-		return { t: pick(['הממ, את זה אני לא יודע 🤔', 'אני דרקון קטן, ואת זה עוד לא למדתי 🐲']) + ' אבל על האתר של נחמן אני יודע הכל! למשל:', qs: ['כמה עולים 5 סרטונים?', 'איך שולחים את החומרים?', 'בוא נשחק', 'ספר בדיחה'] };
+		ctx.fb++;
+		if (!/\?|^(מה|מי|איכ|למה|מתי|איפה|כמה|האמ|אפשר|יש)\s/.test(norm(raw) + (/\?/.test(raw) ? '?' : '')) && ctx.fb % 3 !== 0) return pick(['אהה, מעניין! 😊 ספר לי עוד', 'וואו! 🐲', 'חחח 😄 אני אוהב לדבר איתך', 'הבנתי! 👍 רוצה לשאול אותי משהו על האתר?']);
+		return { t: pick(['הממ, את זה אני לא יודע 🤔', 'אני דרקון קטן, ואת זה עוד לא למדתי 🐲', 'שאלה קשה! 😅']) + ' אבל על האתר של נחמן אני יודע הכל, למשל:', qs: ctx.fb % 2 ? ['כמה עולים 5 סרטונים?', 'בוא נשחק'] : ['איך שולחים את החומרים?', 'ספר בדיחה'] };
 	}
 	function renderReply(r) {
 		if (typeof r === 'string') r = { t: r };
@@ -297,7 +317,7 @@
 	function ask(text) {
 		if (busy) return;
 		bubble('me', esc(text));
-		if (simple) { busy = true; var tb = bubble('bot', '<span class="tlk__dots">...</span>'); setTimeout(function () { var rr = reply(text); tb.innerHTML = renderReply(rr); if (rr && rr.run && ACTS[rr.run]) setTimeout(ACTS[rr.run].f, 700); log.scrollTop = log.scrollHeight; busy = false; if (window.npPet) window.npPet.hop('is-hop'); }, 350 + Math.random() * 400); return; }
+		if (simple) { busy = true; var tb = bubble('bot', '<span class="tlk__dots">...</span>'); setTimeout(function () { var rr = reply(text); ctx.said = typeof rr === 'string' ? rr : (rr && rr.t) || ''; tb.innerHTML = renderReply(rr); if (rr && rr.run && ACTS[rr.run]) setTimeout(ACTS[rr.run].f, 700); log.scrollTop = log.scrollHeight; busy = false; if (window.npPet) window.npPet.hop('is-hop'); }, 350 + Math.random() * 400); return; }
 		if (!engine) return;
 		busy = true; send.disabled = true;
 		var out = bubble('bot', '<span class="tlk__dots">...</span>'), acc = '';
@@ -351,13 +371,8 @@
 		el.hidden = false;
 		document.documentElement.classList.add('npg-open');
 		if (!engine && !simple) startSimple();
-		if (!engine && !loading) checkGPU().then(function (ok) {
-			if (!ok) return;
-			var k = savedKey();
-			// downloaded before? wake the smart brain by itself (from the device, no internet needed)
-			if (k && MODELS[k]) lib().then(function (w) { return w.hasModelInCache(modelId(k)); }).then(function (has) { if (has) load(k); else offer(); }).catch(offer);
-			else offer();
-		});
+		// the big in-browser brain is off: the small models that fit in a browser speak broken Hebrew
+
 		input.focus();
 	}
 	function close() {
