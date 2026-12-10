@@ -1375,7 +1375,7 @@
 		window.npPet = api;
 		if (window.npTalk) { window.npTalk.open(); return; }
 		var b = document.querySelector('[data-np-memory]'), base = b ? b.getAttribute('data-np-memory').replace(/memory\.js.*$/, '') : 'assets/js/';
-		loadScript(base + 'talk.js?v=dd1061b1fd', function () { return false; });
+		loadScript(base + 'talk.js?v=403c65e625', function () { return false; });
 	}
 	function huntHelp() {
 		var d = Array.prototype.filter.call(document.querySelectorAll('.hunt-dragon'), function (x) { return !x.disabled; })[0];
@@ -1395,7 +1395,8 @@
 		get: function () { return pet; },
 		save: function () { save(); },
 		say: function (h, ms) { say(h, ms); },
-		hop: function (c) { hop(c || 'is-hop'); }
+		hop: function (c) { hop(c || 'is-hop'); },
+		act: function (a) { if (!pet) return; if (a === 'matkot') matkot(); else if (a === 'hunt') huntHelp(); else if (a === 'menu') menu(); }
 	};
 	window.npPet = pet ? api : null;
 

@@ -10,8 +10,6 @@
 		smart: { name: '🧠 חכם יותר', id: 'Qwen3.5-2B-q4f16_1-MLC', id32: 'Qwen3.5-2B-q4f32_1-MLC', size: 'בערך 1 GB' }
 	};
 	var KEY = 'np-talk-model2';
-	// while the brain loads or the chat is open, the site's decorations rest so the computer has all its power
-	function calm(on) { document.documentElement.classList.toggle('np-calm', !!on); Array.prototype.forEach.call(document.querySelectorAll('video'), function (v) { if (on) { v.dataset.npWasPlaying = v.paused ? '' : '1'; v.pause(); } else if (v.dataset.npWasPlaying) { v.play().catch(function () {}); } }); }
 	function pet() { return window.npPet && window.npPet.get ? window.npPet.get() : null; }
 	function name() { var p = pet(); return p ? p.name : 'דרקי'; }
 	function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -36,8 +34,10 @@
 			var q = clean((d.querySelector('summary') || {}).textContent), a = clean((d.querySelector('p') || {}).textContent);
 			if (q && a) faq.push({ q: q, a: a });
 		});
+		var planObjs = [];
 		var plans = Array.prototype.map.call(doc.querySelectorAll('.plan'), function (p) {
 			var n = clean((p.querySelector('.plan__name') || {}).textContent), pr = clean((p.querySelector('.plan__price .num') || {}).textContent);
+			if (n && pr) planObjs.push({ n: n, price: +pr.replace(/[^\d]/g, '') });
 			return n && pr ? n + ' ₪' + pr : '';
 		}).filter(Boolean);
 		if (plans.length) parts.push('מחירים: ' + plans.join(', ') + '.');
@@ -54,10 +54,12 @@
 		}).join(' ');
 		if (stepTxt) faq.push({ q: 'איך מזמינים? איך עובד התהליך? שלבים הזמנה', a: 'ככה מזמינים: ' + stepTxt });
 		faq.push({ q: 'איך יוצרים קשר? טלפון וואטסאפ מייל לדבר עם נחמן', a: 'אפשר לכתוב לנחמן בטופס בחלק "צור קשר" באתר, או בוואטסאפ בכפתור הירוק' + (tel ? ', או בטלפון ' + clean(tel.textContent).replace(/[^\d-]/g, '') : '') + ' 📞' });
+		var pay = Array.prototype.filter.call(doc.querySelectorAll('#process .step'), function (x) { return /משלמ/.test((x.querySelector('.step__title') || {}).textContent || ''); })[0];
+		if (pay) faq.push({ q: 'איך משלמים? תשלום לשלם', a: clean((pay.querySelector('.step__text') || {}).textContent) + ' 💳 משלמים אחרי העריכה.' });
 		faq.push({ q: 'אילו משחקים יש באתר? לשחק משחק', a: 'יש "תפוס את הדרקון", משחק זיכרון, ציד 5 דרקונים מוסתרים, ואיתי אפשר לשחק מטקות 🏓 (לוחצים עליי).' });
 		faq.push({ q: 'מי זה נחמן? מי עורך', a: 'נחמן פומברג הוא העורך של "נחמן הפקות" – הוא עורך כל סוג של סרט עד חצי שעה, מהר ובמחיר הכי זול 🎬' });
 		faq.forEach(function (f) { parts.push('ש: ' + f.q + ' ת: ' + f.a.slice(0, 260)); });
-		facts = { faq: faq, text: parts.join('\n') };
+		facts = { faq: faq, text: parts.join('\n'), plans: planObjs };
 	}
 	if (document.querySelector('.faq__item')) readSite(document);
 	else fetch('./').then(function (r) { return r.text(); }).then(function (h) { readSite(new DOMParser().parseFromString(h, 'text/html')); }).catch(function () {});
@@ -94,13 +96,18 @@
 		}).join(''));
 		c.classList.add('tlk__chips');
 	}
-	function ready() {
-		screen.hidden = true;
+	// Drakey answers right away from what he knows about the site. The bigger brain is optional and loads in the background.
+	function startSimple() {
+		simple = true; screen.hidden = true;
 		input.disabled = false; send.disabled = false;
-		stateEl.textContent = '🟢 עובד גם בלי אינטרנט';
+		if (!loading) stateEl.innerHTML = '';
+		if (!log.children.length) greet();
+	}
+	function ready() {
+		input.disabled = false; send.disabled = false;
+		stateEl.textContent = '🧠 חכם · עובד גם בלי אינטרנט';
 		if (simple) { simple = false; bubble('bot', '🧠 המוח החכם מוכן! עכשיו אפשר לדבר איתי על הכל 🐲'); }
 		if (!log.children.length) greet();
-		input.focus();
 	}
 
 	function checkGPU() {
@@ -114,118 +121,183 @@
 	}
 	function modelId(key) { var m = MODELS[key] || MODELS.fast; return f16 ? m.id : m.id32; }
 	function savedKey() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+	function lib() { return import(BASE.replace(/js\/$/, '') + 'vendor/web-llm.js'); }
 
-	var watch = 0, lastProg = 0;
+	function offer() {
+		stateEl.innerHTML = '<button type="button" class="tlk__up" data-tlk="fast">🧠 לעשות את ' + esc(name()) + ' חכם יותר</button>';
+		stateEl.title = 'הורדה של פעם אחת (' + MODELS.fast.size + '). בינתיים אפשר להמשיך לדבר.';
+	}
 	function load(key) {
-		if (loading) return;
+		if (loading || engine) return;
 		loading = true;
-		calm(true);
 		try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
-		var id = modelId(key), t0 = Date.now();
-		screen.innerHTML = '<h3 class="npg__title">🧠 מעיר את ' + esc(name()) + '...</h3>' +
-			'<div class="tlk__bar"><i></i></div><p class="npg__text tlk__prog">מתחבר...</p>' +
-			'<p class="npg__text" style="font-size:14px;opacity:.75">בפעם הראשונה זה לוקח כמה דקות (תלוי באינטרנט). אל תסגרו את הדף. אחר כך זה נשמר במחשב ועובד מהר, גם בלי אינטרנט.</p>';
-		screen.hidden = false;
-		var bar = screen.querySelector('.tlk__bar i'), prog = screen.querySelector('.tlk__prog');
-		lastProg = Date.now();
-		clearInterval(watch);
-		watch = setInterval(function () {
-			if (!loading) { clearInterval(watch); return; }
-			var still = Math.round((Date.now() - lastProg) / 1000);
-			if (still > 75 && !screen.querySelector('.tlk__stuck')) {
-				var p = document.createElement('div'); p.className = 'tlk__stuck';
-				p.innerHTML = '<p class="npg__text" style="font-size:14px">🐢 זה לוקח הרבה זמן... אפשר לחכות עוד, או לדבר במצב פשוט בינתיים.</p>' +
-					'<div class="npg__actions"><button class="btn btn--ghost" type="button" data-tlk="simple">💬 מצב פשוט</button></div>';
-				screen.appendChild(p);
-			}
-		}, 5000);
-		import(BASE.replace(/js\/$/, '') + 'vendor/web-llm.js').then(function (webllm) {
+		var id = modelId(key);
+		stateEl.innerHTML = '<span class="tlk__mini"><i></i></span> <span class="tlk__pt">🧠 מעיר מוח חכם...</span>';
+		var bar = stateEl.querySelector('.tlk__mini i'), pt = stateEl.querySelector('.tlk__pt');
+		lib().then(function (webllm) {
 			return webllm.CreateMLCEngine(id, { initProgressCallback: function (r) {
-				lastProg = Date.now();
-				var p = Math.round((r.progress || 0) * 100), mb = /(\d+)MB/.exec(r.text || ''), secs = Math.round((Date.now() - t0) / 1000);
-				bar.style.width = p + '%';
-				prog.textContent = /cache\[/i.test(r.text || '') && /Loading/i.test(r.text || '') ? '📦 טוען מהמחשב... ' + p + '%' :
-					/Fetching param/i.test(r.text || '') ? '⬇️ מוריד את המוח של הדרקון... ' + p + '%' + (mb ? ' (' + mb[1] + ' MB)' : '') :
-					/shader|GPU|compil/i.test(r.text || '') ? '⚙️ מכין את המוח... ' + secs + ' שניות' : '⏳ מתחיל... ' + secs + ' שניות';
+				var p = Math.round((r.progress || 0) * 100), t = r.text || '';
+				if (bar) bar.style.width = p + '%';
+				if (pt) pt.textContent = /Loading/i.test(t) && /cache\[/i.test(t) ? '🧠 טוען ' + p + '%' : /Fetching param/i.test(t) ? '🧠 מוריד ' + p + '%' : '🧠 מכין...';
 			} });
 		}).then(function (e) {
-			engine = e; loading = false; clearInterval(watch);
+			engine = e; loading = false;
 			try { localStorage.setItem(KEY, key); } catch (er) { /* ignore */ }
 			ready();
-		}).catch(function (err) {
-			loading = false; clearInterval(watch); calm(false);
-			var m = String(err && err.message || err);
-			var offline = !navigator.onLine || /fetch|network/i.test(m);
-			screen.innerHTML = '<h3 class="npg__title">😕 לא הצלחתי להעיר את ' + esc(name()) + '</h3>' +
-				'<p class="npg__text">' + (offline ? 'בפעם הראשונה צריך אינטרנט כדי להוריד את המוח של הדרקון. אחרי זה – בלי אינטרנט.' :
-					/memory|device|lost|OOM|quota/i.test(m) ? 'אין מספיק מקום או זיכרון במחשב הזה. נסו את הקל והמהיר.' : 'משהו השתבש. נסו שוב.') + '</p>' +
-				'<p class="npg__text" style="font-size:12px;opacity:.6;direction:ltr">' + esc(m.slice(0, 160)) + '</p>' +
-				'<div class="npg__actions"><button class="btn btn--fire" type="button" data-tlk="fast">⚡ לנסות שוב (קל ומהיר)</button><button class="btn btn--ghost" type="button" data-tlk="simple">💬 מצב פשוט</button></div>';
+		}).catch(function () {
+			loading = false;
+			stateEl.innerHTML = '<button type="button" class="tlk__up" data-tlk="fast">🧠 לנסות שוב מוח חכם</button>';
 		});
 	}
 
-	function intro() {
-		checkGPU().then(function (ok) {
-			if (!ok) {
-				screen.innerHTML = '<h3 class="npg__title">🐲 ' + esc(name()) + ' רוצה לדבר!</h3>' +
-					'<p class="npg__text">הצ׳אט החכם עובד בתוך המחשב עצמו, ולכן הוא צריך דפדפן Chrome או Edge חדש במחשב (בטלפון זה עוד לא עובד ברוב המכשירים).</p>' +
-					'<p class="npg__text">💬 בינתיים אפשר לדבר איתו ככה:</p>' +
-					'<div class="npg__actions"><button class="btn btn--fire" type="button" data-tlk="simple">💬 לדבר במצב פשוט</button></div>';
-				screen.hidden = false;
-				return;
-			}
-			var k = savedKey();
-			if (k && MODELS[k]) {
-				// already downloaded before? then wake him straight away (works offline)
-				return import(BASE.replace(/js\/$/, '') + 'vendor/web-llm.js').then(function (w) { return w.hasModelInCache(modelId(k)); }).then(function (has) {
-					if (has) load(k); else choose();
-				}).catch(choose);
-			}
-			choose();
-		});
-	}
-	function choose() {
-		screen.innerHTML = '<h3 class="npg__title">💬 לדבר עם ' + esc(name()) + '</h3>' +
-			'<p class="npg__text">' + esc(name()) + ' מקבל מוח מיוחד שעובד <b>בתוך המחשב שלך</b>: בלי התחברות לשום אתר, ואחרי ההורדה הראשונה – גם בלי אינטרנט.</p>' +
-			'<p class="npg__text" style="font-size:15px">⬇️ בפעם הראשונה בלבד צריך להוריד אותו. עדיף ב-WiFi.</p>' +
-			'<div class="npg__actions">' +
-				'<button class="btn btn--fire" type="button" data-tlk="fast">' + MODELS.fast.name + ' · ' + MODELS.fast.size + '</button>' +
-				'<button class="btn btn--ghost" type="button" data-tlk="smart">' + MODELS.smart.name + ' · ' + MODELS.smart.size + '</button>' +
-			'</div>';
-		screen.hidden = false;
-	}
-
-	// a simple mode for devices that can't run the AI
-	var SIMPLE = [
-		[/מה שלומך|מה נשמע|מה קורה/, 'מצוין! אכלתי פיצה ואני מלא אנרגיה 🍕'], [/שלום|היי|הי|אהלן/, 'היי! כיף שבאת 🐲'],
-		[/אוכל|רעב|פיצה/, 'אני הכי אוהב פיצה! אפשר להאכיל אותי בתפריט 🍽️'], [/משחק|לשחק|מטקות/, 'בוא נשחק מטקות! 🏓 לחץ עליי ובחר מטקות.'],
-		[/מחיר|עולה|כמה/, 'סרטון אחד אצל נחמן עולה רק ₪20 🎬'], [/נחמן|סרט|סרטון|עריכה/, 'נחמן עורך כל סוג של סרטון, עד חצי שעה 🎥'],
-		[/שם|קוראים/, 'קוראים לי ' + name() + ' 🐲']
-	];
+	// ---------- The quick brain: answers instantly, without downloading anything ----------
 	var simple = false;
-	var SYN = { 'תוכנות': 'כלים', 'תוכנה': 'כלים', 'אפליקציות': 'כלים', 'קבצים': 'חומרים', 'קובץ': 'חומרים', 'סרטונים': 'חומרים', 'מחיר': 'עולה', 'מחירים': 'עולה', 'עלות': 'עולה', 'משלמים': 'עולה',
-		'לוקח': 'זמן', 'מהר': 'זמן', 'מתי': 'זמן', 'רזולוציה': 'איכות', 'hd': 'איכות', '4k': 'איכות', 'להזמין': 'מזמינים', 'הזמנה': 'מזמינים', 'משעה': 'מחצי', 'ארוך': 'ארוך', 'טלפון': 'קשר', 'וואטסאפ': 'קשר' };
-	function words(t) { return clean(t).replace(/[?!.,:;"'()\-–]/g, ' ').split(' ').filter(function (w) { return w.length > 1; }).map(function (w) { w = w.toLowerCase(); return SYN[w] || SYN[w.replace(/^[והבלמש]/, '')] || w.replace(/^[והבלמש](?=\S{3,})/, ''); }); }
-	function faqAnswer(t) {
-		var qw = words(t), best = null, score = 0;
-		facts.faq.forEach(function (f) {
-			var fw = words(f.q + ' ' + f.a), sc = 0;
-			qw.forEach(function (w) { if (fw.some(function (x) { return x.indexOf(w) === 0 || w.indexOf(x) === 0 && x.length > 2; })) sc += w.length > 3 ? 2 : 1; });
-			if (words(f.q).some(function (x) { return qw.indexOf(x) > -1 && x.length > 2; })) sc += 2;
-			if (sc > score) { score = sc; best = f; }
-		});
-		return score >= 3 ? best.a : '';
+	var ctx = { topic: '', offer: '', user: '', jokes: 0, last: '' };
+	function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+	function norm(t) {
+		return String(t || '').toLowerCase().replace(/[֑-ׇ]/g, '').replace(/ך/g, 'כ').replace(/ם/g, 'מ').replace(/ן/g, 'נ').replace(/ף/g, 'פ').replace(/ץ/g, 'צ')
+			.replace(/[?!.,:;"'()\-–״׳…]/g, ' ').replace(/\s+/g, ' ').trim();
 	}
-	function simpleReply(t) {
-		var fa = faqAnswer(t); if (fa) return fa;
-		for (var i = 0; i < SIMPLE.length; i++) if (SIMPLE[i][0].test(t)) return SIMPLE[i][1];
-		return 'לא בטוח שאני יודע 🤔 אפשר לשאול אותי על מחירים, הזמנה, זמנים, איכות או שליחת חומרים. ולשאלות אחרות – נחמן עונה בטופס או בוואטסאפ 💬';
+	var SYN = { 'תוכנות': 'כלימ', 'תוכנה': 'כלימ', 'אפליקציות': 'כלימ', 'קבצימ': 'חומרימ', 'קובצ': 'חומרימ', 'תמונות': 'חומרימ', 'מחיר': 'עולה', 'מחירימ': 'עולה', 'עלות': 'עולה', 'עולימ': 'עולה',
+		'לוקח': 'זמנ', 'מהר': 'זמנ', 'מתי': 'זמנ', 'רזולוציה': 'איכות', 'hd': 'איכות', '4k': 'איכות', 'להזמינ': 'מזמינימ', 'הזמנה': 'מזמינימ', 'משעה': 'מחצי', 'שעה': 'חצי',
+		'טלפונ': 'קשר', 'וואטסאפ': 'קשר', 'מייל': 'קשר', 'ארוכ': 'ארוכ', 'אורכ': 'ארוכ', 'דקות': 'ארוכ', 'שולחימ': 'שולחימ', 'לשלמ': 'משלמימ', 'תשלומ': 'משלמימ', 'משלמ': 'משלמימ', 'שלמ': 'משלמימ', 'לשלוח': 'שולחימ', 'עורכ': 'עורכ', 'לערוכ': 'עורכ' };
+	var STOP = { 'מה': 1, 'זה': 1, 'איכ': 1, 'אני': 1, 'אתה': 1, 'של': 1, 'על': 1, 'יש': 1, 'את': 1, 'כמה': 1, 'הוא': 1, 'היא': 1, 'גמ': 1, 'אפשר': 1, 'רוצה': 1, 'לי': 1, 'פה': 1, 'כל': 1, 'או': 1, 'עמ': 1, 'אמ': 1, 'בבקשה': 1, 'אילו': 1, 'איזה': 1, 'אתמ': 1, 'שלכמ': 1, 'לכמ': 1 };
+	function words(t) {
+		return norm(t).split(' ').filter(function (w) { return w.length > 1 && !STOP[w]; }).map(function (w) {
+			return SYN[w] || SYN[w.replace(/^[והבלמש]/, '')] || w.replace(/^(וה|שה|וב|ול|ומ|וש|ה|ו|ב|ל|מ|ש)(?=\S{3,})/, '');
+		});
+	}
+	function same(x, w) { return x === w || (x.length > 3 && w.length > 3 && (x.indexOf(w) === 0 || w.indexOf(x) === 0)); }
+	// rare words count more (a word that appears in only one answer tells us the most)
+	function df(w) { var n = 0; facts.faq.forEach(function (f) { if (words(f.q + ' ' + f.a).some(function (x) { return same(x, w); })) n++; }); return Math.max(1, n); }
+	function faqScore(t, f) {
+		var qw = words(t), fq = words(f.q), fa = words(f.a), sc = 0;
+		qw.forEach(function (w) {
+			var k = 1 + 2 / df(w);
+			if (fq.some(function (x) { return same(x, w); })) sc += 2 * k;
+			else if (fa.some(function (x) { return same(x, w); })) sc += k;
+		});
+		return sc;
+	}
+	function bestFaq(t) {
+		var best = null, score = 0;
+		facts.faq.forEach(function (f) { var s = faqScore(t, f); if (s > score) { score = s; best = f; } });
+		return { f: best, s: score };
+	}
+	// price for any number of videos, using the site's own packages
+	function packs() {
+		return (facts.plans || []).map(function (p) { var m = /(\d+)/.exec(p.n); return [m ? +m[1] : 1, p.price, p.n]; }).sort(function (a, b) { return a[0] - b[0]; });
+	}
+	function priceFor(n) {
+		var P = packs(); if (!P.length) return null;
+		var max = n + P[P.length - 1][0], cost = [0], how = [null];
+		for (var v = 1; v <= max; v++) { cost[v] = Infinity; for (var i = 0; i < P.length; i++) { var pv = Math.max(0, v - P[i][0]); if (cost[pv] + P[i][1] < cost[v]) { cost[v] = cost[pv] + P[i][1]; how[v] = i; } } }
+		var bv = n; for (var w = n; w <= max; w++) if (cost[w] < cost[bv]) bv = w;
+		var cnt = P.map(function () { return 0; }), at = bv, got = 0;
+		while (at > 0) { var k = how[at]; cnt[k]++; got += P[k][0]; at = Math.max(0, at - P[k][0]); }
+		var parts = []; for (var j = P.length - 1; j >= 0; j--) if (cnt[j]) parts.push(cnt[j] === 1 ? P[j][2] : cnt[j] + ' × ' + P[j][2]);
+		return { price: cost[bv], got: got, how: parts.join(' + ') };
+	}
+	function go(sel) { var e = document.querySelector(sel); if (e) { close(); e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else location.href = './' + sel; }
+	var ACTS = {
+		contact: { l: '📝 לטופס ההזמנה', f: function () { go('#contact'); } },
+		pricing: { l: '💰 למחירים', f: function () { go('#pricing'); } },
+		gift: { l: '🎁 לכרטיס מתנה', f: function () { go('#gift'); } },
+		quiz: { l: '🧭 לשאלון', f: function () { go('#quiz'); } },
+		matkot: { l: '🏓 מטקות איתי', f: function () { close(); if (window.npPet && window.npPet.act) window.npPet.act('matkot'); } },
+		catch: { l: '🎮 תפוס את הדרקון', f: function () { close(); var b = document.querySelector('[data-np-game]'); if (b) b.click(); else location.href = './#game'; } },
+		memory: { l: '🃏 משחק זיכרון', f: function () { close(); var b = document.querySelector('[data-np-memory]'); if (b) b.click(); else location.href = './#game'; } },
+		hunt: { l: '🔎 איפה דרקון מוסתר?', f: function () { close(); if (window.npPet && window.npPet.act) window.npPet.act('hunt'); } },
+		feed: { l: '🍽️ להאכיל אותי', f: function () { close(); if (window.npPet && window.npPet.act) window.npPet.act('menu'); } },
+		joke: { l: '😂 עוד בדיחה', q: 'עוד בדיחה' },
+		ideas: { l: '💡 עוד רעיון', q: 'תן לי רעיון לסרטון' }
+	};
+	var JOKES = ['למה הדרקון לא הולך לים? כי הוא מפחד לכבות 🔥😂', 'מה אומר סרטון לסרטון אחר? "בוא נחתוך מפה!" ✂️😄',
+		'למה הצלם תמיד רגוע? כי הוא יודע לעשות פוקוס 📸', 'איך קוראים לדרקון שאוכל רק פיצה? פיצרקון 🍕🐲',
+		'מה המצלמה אמרה כשנגמרה לה הסוללה? "אני צריכה לטעון את עצמי" 🔋', 'למה הסרטון הלך לישון מוקדם? כי הוא היה עייף מכל העריכה 😴',
+		'מה עושה דרקון בחורף? מחמם את כל השכונה 🔥❄️', 'למה העורך לא משחק מחבואים? כי תמיד מוצאים אותו בציר הזמן ⏱️'];
+	function moodLine() {
+		var p = pet(); if (!p) return 'מצוין! 🐲';
+		var full = p.full != null ? Math.max(0, p.full - Math.floor((Date.now() - (p.fed || 0)) / 10800000)) : 2;
+		return full <= 1 ? 'האמת? קצת רעב 😢 תאכיל אותי?' : full >= 4 ? 'מעולה! אכלתי טוב ואני מלא אנרגיה 💪🐲' : 'טוב מאוד, תודה ששאלת 😊';
+	}
+	function hebDate() {
+		var d = new Date(), days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+		var heb = ''; try { heb = new Intl.DateTimeFormat('he-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(d); } catch (e) { /* ignore */ }
+		return 'היום יום ' + days[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1) + (heb ? ' (' + heb + ')' : '') + ' 📅';
+	}
+	function reply(raw) {
+		var t = norm(raw), w = t.split(' '), short = w.length <= 3, m;
+		var nm = esc(name()), you = ctx.user ? ' ' + esc(ctx.user) : '';
+		if (!t) return pick(['🐲❤️', 'חחח 😄', '👋🐲']);
+		// follow-ups to something I offered
+		if (/^(כנ|כמובנ|יאללה|בטח|סבבה|אוקי|ok|בשמחה|רוצה)(?=\s|$)/.test(t) && ctx.offer && ACTS[ctx.offer]) {
+			var o = ctx.offer; ctx.offer = '';
+			if (ACTS[o].q) return reply(ACTS[o].q);
+			return { t: 'יאללה! 🐲', run: o };
+		}
+		if (/^(לא|לא תודה|ממש לא|אין צורכ)$/.test(t)) { ctx.offer = ''; return pick(['בסדר גמור 😊 אפשר לשאול אותי משהו אחר', 'אוקי! אני כאן אם תצטרכו 🐲']); }
+		if (/תודה|תודות|אחלה|מעולה|יופי/.test(t) && short) return pick(['בכיף' + you + '! 💛', 'בשמחה! עוד משהו? 🐲', 'אין בעד מה 😊']);
+		if (/^(ביי|להתראות|לילה טוב|יאללה ביי|שלומ שלומ)/.test(t)) return pick(['ביי' + you + '! תחזור לבקר אותי 👋🐲', 'להתראות! אל תשכח להאכיל אותי 🍕']);
+		if ((m = /(?:קוראימ לי|השמ שלי|שמי)\s+(\S+)/.exec(norm(raw))) || (short && (m = /^אני\s+(\S+)$/.exec(t)) && !/רעב|עייפ|משועממ|עצוב|שמח/.test(t))) {
+			ctx.user = clean(raw).split(' ').pop().replace(/[?!.,]/g, '').slice(0, 14);
+			return 'נעים מאוד ' + esc(ctx.user) + '! אני ' + nm + ' 🐲 מה תרצה לדעת?';
+		}
+		if (/^(היי|הי|שלומ|אהלנ|הלו|בוקר טוב|ערב טוב|מה נשמע|מה קורה|מה שלומכ|מה המצב)/.test(t)) {
+			if (/מה (נשמע|קורה|שלומכ|המצב)/.test(t)) return moodLine() + ' ומה איתך?';
+			return pick(['היי' + you + '! 🐲 איך אפשר לעזור?', 'שלום! כיף שבאת 😊 שאל אותי כל דבר על האתר של נחמן', 'אהלן! 👋 רוצה לדעת מחירים, איך מזמינים, או סתם לשחק?']);
+		}
+		if (/^(טוב|מצוינ|סבבה|בסדר|מעולה)/.test(t) && short) return pick(['איזה כיף לשמוע! 😊', 'יופי! 🐲 במה אפשר לעזור?']);
+		if (/(אתה|את) (בנ אדמ|אמיתי|רובוט|מחשב)|בנ אדמ אמיתי/.test(t)) return 'אני לא בן אדם 🙂 אני ' + nm + ', דרקון של מחשב שגר באתר של נחמן. אבל אני ממש אוהב לדבר!';
+		if (/איכ קוראימ לכ|מה השמ שלכ|מי אתה|על עצמכ|ספר לי עליכ|תציג את עצמכ/.test(t)) return 'אני ' + nm + ' 🐲 הדרקון של האתר של נחמן הפקות! אני יודע הכל על האתר, ואוהב פיצה ומטקות.';
+		if (/בנ כמה|גיל/.test(t) && /אתה|שלכ/.test(t)) { var p = pet(), days = p && p.born > 1 ? Math.max(1, Math.round((Date.now() - p.born) / 864e5)) : 1; return (days === 1 ? 'בקעתי מהביצה היום' : 'בקעתי מהביצה לפני ' + days + ' ימים') + ' 🥚🐲 אני עוד דרקון צעיר!'; }
+		if ((m = /(\d+(?:\.\d+)?)\s*([+\-*x×/:])\s*(\d+(?:\.\d+)?)/.exec(raw))) {
+			var a = +m[1], b = +m[3], op = m[2], res = op === '+' ? a + b : op === '-' ? a - b : /[*x×]/.test(op) ? a * b : b ? a / b : NaN;
+			return isNaN(res) ? 'אי אפשר לחלק באפס! 😵' : m[1] + ' ' + op + ' ' + m[3] + ' = ' + (Math.round(res * 1000) / 1000) + ' 🧮 קל!';
+		}
+		// price for a number of videos
+		if ((m = /(\d+)\s*(סרטונ|סרטונימ|סרטימ|סרט)/.exec(t)) || (/כמה (עולה|עולימ|יעלה|זה)/.test(t) && (m = /(\d+)/.exec(t)))) {
+			var n = Math.min(500, +m[1]), r = priceFor(n);
+			if (r && n > 0) { ctx.topic = 'price'; ctx.offer = 'contact'; return { t: n + ' סרטונים יעלו ₪' + r.price + ' 💰 הכי משתלם: ' + r.how + (r.got > n ? ' (ככה מקבלים ' + r.got + ' סרטונים!)' : '') + '. רוצה להזמין?', b: ['contact'] }; }
+		}
+		if (/חבילה|הכי משתלמ|הנחה|זול/.test(t)) { ctx.topic = 'price'; var P = packs(); return { t: P.length ? 'יש ' + P.map(function (x) { return x[2] + ' ב-₪' + x[1]; }).join(', ') + '. ככל שהחבילה גדולה יותר – כל סרטון זול יותר 😉 תגיד לי כמה סרטונים צריך ואחשב לך.' : 'סרטון מ-₪20 בלבד!', b: ['pricing'] }; }
+		if (/מתנה|גיפט|שובר/.test(t)) return { t: 'אפשר לקנות כרטיס מתנה לעריכת סרטון 🎁 – מתנה מעולה ליום הולדת!', b: ['gift'] };
+		if (/איזה סרטונ מתאימ|מה מתאימ לי|לא יודע איזה/.test(t)) return { t: 'יש שאלון קצר של 3 שאלות שימליץ לך בדיוק 🧭', b: ['quiz'] };
+		if (/(רוצה|בא לי|איכ|אפשר) ?(ל)?הזמינ|להזמינ/.test(t)) { ctx.topic = 'order'; var f0 = bestFaq('איך מזמינים'); return { t: (f0.f ? f0.f.a : 'ממלאים את הטופס באתר ונחמן חוזר אליכם.') + ' 📝', b: ['contact'] }; }
+		if (/בדיחה|תצחיק|משהו מצחיק/.test(t)) { ctx.offer = 'joke'; var j = JOKES[ctx.jokes++ % JOKES.length]; return { t: j, b: ['joke'] }; }
+		// questions about the site
+		var bf = /(^|\s)מתי(\s|$)|כמה זמנ|תוכ כמה|יהיה מוכנ/.test(t) ? bestFaq('כמה זמן לוקח לקבל את הסרט ' + raw) : bestFaq(raw);
+		if (bf.s >= 4) { ctx.topic = 'faq'; ctx.last = bf.f.q; return bf.f.a + (/קשר|מזמינימ/.test(bf.f.q) ? '' : pick(['', '', ' 🐲', ' עוד שאלה?'])); }
+		// fun
+		if (/משחק|לשחק|משעממ|שעממ|מה לעשות|מטקות/.test(t)) { ctx.offer = 'matkot'; return { t: (/משעממ|שעממ/.test(t) ? 'משעמם? לא אצלי! 😄 ' : '') + 'בוא נשחק! מה בא לך?', b: ['matkot', 'catch', 'memory', 'hunt'] }; }
+		if (/אני רעב|אני רעבה/.test(t)) { ctx.offer = 'feed'; return { t: 'גם אני! 😋 בוא נאכל ביחד – אתה משהו טעים, ואני פיצה 🍕 תאכיל אותי?', b: ['feed'] }; }
+		if (/רעב|אוכל|לאכול|פיצה|תאכל/.test(t)) { ctx.offer = 'feed'; return { t: moodLine() + ' אני הכי אוהב פיצה 🍕 (וממש לא ברוקולי 🥦😖)', b: ['feed'] }; }
+		if (/רעיונ/.test(t)) { var ids = (window.NP_CONFIG || {}).ideas || []; ctx.offer = 'ideas'; return ids.length ? { t: '💡 רעיון לסרטון: ' + pick(ids), b: ['ideas'] } : 'מה דעתך על סרטון של יום בחיים שלך? 🎬'; }
+		if (/איזה יומ|תאריכ|היומ יומ/.test(t)) return hebDate();
+		if (/שעה|מה השעה/.test(t)) { var d = new Date(); return 'השעה עכשיו ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) + ' ⏰'; }
+		if (/עצוב|בוכה|רע לי|פוחד|מפחד|בודד/.test(t)) return 'אוי, אני מצטער לשמוע 💛 כדאי לספר למישהו שאתה סומך עליו – אמא, אבא או מבוגר קרוב. ואני פה אם בא לך לשחק ולהתעודד 🐲';
+		if (/אוהב אותכ|אתה חמוד|אתה מגניב|אתה הכי/.test(t)) return pick(['גם אני אוהב אותך! 💛🐲', 'אוווו, הסמקתי 🥹🔥', 'תודה! אתה גם מגניב 😎']);
+		if (/טיפש|מטומטמ|סתומ|שונא/.test(t)) return pick(['אוי 😢 אני עוד לומד... תנסה לשאול אחרת?', 'אני דרקון קטן ואני משתדל 🐲 שאל אותי על מחירים, הזמנה או משחקים – בזה אני אלוף!']);
+		if (/צבע/.test(t)) return 'הצבע האהוב עליי הוא כתום – כמו אש! 🔥🧡';
+		if (/איפה אתה גר|איפה אתה/.test(t)) return 'אני גר בפינה של האתר, ליד הכפתור הירוק של וואטסאפ 😄🐲';
+		if (/^למה/.test(t)) return pick(['שאלה טובה! 🤔 ככה זה בעולם של הדרקונים', 'כי ככה! 😄 טוב, האמת שאני לא בטוח']);
+		if (/עוד|תמשיכ|תסביר/.test(t) && short && ctx.last) { var ff = facts.faq.filter(function (x) { return x.q !== ctx.last; }); var nx = pick(ff); if (nx) { ctx.last = nx.q; return 'עוד משהו שכדאי לדעת: ' + nx.q + ' – ' + nx.a; } }
+		// not sure: offer the closest questions as buttons
+		if (bf.s >= 2) return { t: 'לא בטוח שהבנתי 🤔 התכוונת ל...', qs: [bf.f.q.split('?')[0] + '?'].concat(['כמה זה עולה?', 'איך מזמינים?']).filter(function (x, i, a) { return a.indexOf(x) === i; }) };
+		return { t: pick(['הממ, את זה אני לא יודע 🤔', 'אני דרקון קטן, ואת זה עוד לא למדתי 🐲']) + ' אבל על האתר של נחמן אני יודע הכל! למשל:', qs: ['כמה עולים 5 סרטונים?', 'איך שולחים את החומרים?', 'בוא נשחק', 'ספר בדיחה'] };
+	}
+	function renderReply(r) {
+		if (typeof r === 'string') r = { t: r };
+		var html = esc(r.t);
+		if (r.b && r.b.length) html += '<div class="tlk__acts">' + r.b.map(function (k) { return ACTS[k] ? '<button type="button" class="tlk__chip" data-act="' + k + '">' + ACTS[k].l + '</button>' : ''; }).join('') + '</div>';
+		if (r.qs && r.qs.length) html += '<div class="tlk__acts">' + r.qs.map(function (q) { return '<button type="button" class="tlk__chip" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
+		return html;
 	}
 
 	function ask(text) {
 		if (busy) return;
 		bubble('me', esc(text));
-		if (simple) { setTimeout(function () { bubble('bot', esc(simpleReply(text))); }, 400); return; }
+		if (simple) { busy = true; var tb = bubble('bot', '<span class="tlk__dots">...</span>'); setTimeout(function () { var rr = reply(text); tb.innerHTML = renderReply(rr); if (rr && rr.run && ACTS[rr.run]) setTimeout(ACTS[rr.run].f, 700); log.scrollTop = log.scrollHeight; busy = false; if (window.npPet) window.npPet.hop('is-hop'); }, 350 + Math.random() * 400); return; }
 		if (!engine) return;
 		busy = true; send.disabled = true;
 		var out = bubble('bot', '<span class="tlk__dots">...</span>'), acc = '';
@@ -258,13 +330,14 @@
 		input.value = ''; ask(t);
 	});
 	el.addEventListener('click', function (e) {
+		var ab = e.target.closest('[data-act]');
+		if (ab) { var A = ACTS[ab.getAttribute('data-act')]; if (A) { if (A.q) ask(A.q); else A.f(); } return; }
 		var qb = e.target.closest('[data-q]');
 		if (qb) { if (!input.disabled) ask(qb.getAttribute('data-q')); return; }
 		var b = e.target.closest('[data-tlk]');
 		if (b) {
 			var k = b.getAttribute('data-tlk');
-			if (k === 'simple') { simple = true; screen.hidden = true; calm(false); input.disabled = false; send.disabled = false; stateEl.textContent = '💬 מצב פשוט'; if (!log.children.length) greet(); input.focus(); }
-			else load(k);
+			if (k === 'simple') startSimple(); else load(k);
 			return;
 		}
 		if (e.target.closest('.npg__close') || e.target === el) close();
@@ -277,11 +350,17 @@
 		el.querySelector('.tlk__name').textContent = name();
 		el.hidden = false;
 		document.documentElement.classList.add('npg-open');
-		if (engine || loading) calm(true);
-		if (!engine && !simple && !loading) intro();
+		if (!engine && !simple) startSimple();
+		if (!engine && !loading) checkGPU().then(function (ok) {
+			if (!ok) return;
+			var k = savedKey();
+			// downloaded before? wake the smart brain by itself (from the device, no internet needed)
+			if (k && MODELS[k]) lib().then(function (w) { return w.hasModelInCache(modelId(k)); }).then(function (has) { if (has) load(k); else offer(); }).catch(offer);
+			else offer();
+		});
+		input.focus();
 	}
 	function close() {
-		if (!loading) calm(false);
 		el.hidden = true;
 		document.documentElement.classList.remove('npg-open');
 		if (lastFocus && lastFocus.focus) lastFocus.focus();
