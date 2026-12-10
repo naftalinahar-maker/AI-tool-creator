@@ -1478,3 +1478,15 @@
 	box.innerHTML = html;
 	document.body.appendChild(box);
 })();
+
+/* np-wa-group: the link to the outside WhatsApp group of before/after videos. NP_CONFIG.waGroup = the link ("" hides it). */
+(function () {
+	'use strict';
+	var box = document.querySelector('[data-wa-group]');
+	if (!box) return;
+	var c = window.NP_CONFIG || {};
+	if (c.waGroup == null) return;
+	var u = String(c.waGroup).trim();
+	if (!/^https:\/\/chat\.whatsapp\.com\/\w+/.test(u)) { box.hidden = true; return; }
+	box.querySelector('a').href = u;
+})();

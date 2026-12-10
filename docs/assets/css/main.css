@@ -1578,3 +1578,8 @@ html.np-calm .snow, html.np-calm .night-sky, html.np-calm .bday-float, html.np-c
 .tlk__mini { display: inline-block; width: 70px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; vertical-align: middle; }
 .tlk__mini i { display: block; height: 100%; width: 0; background: #7be08a; transition: width .3s; }
 .tlk__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.wa-group { margin-top: 22px; text-align: center; }
+.wa-group[hidden] { display: none; }
+.wa-group__btn { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #25d366; color: #06290f; font-weight: 800; text-decoration: none; box-shadow: 0 8px 22px rgba(37, 211, 102, .3); }
+.wa-group__btn:hover { filter: brightness(1.08); }
+.wa-group__note { max-width: 560px; margin: 10px auto 0; font-size: 13px; line-height: 1.6; opacity: .75; }

@@ -267,6 +267,8 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 		<label for="c-bt" style="margin-top:8px">מה כתוב כשעמוס</label><input id="c-bt" type="text"></div>
 	<div class="grp"><label for="c-hunt">🐲 כמה דרקונים מתחבאים באתר (0 = בלי ציד)</label>
 		<input id="c-hunt" type="number" min="0" max="10" style="width:90px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#120d0b;color:var(--text)"></div>
+	<div class="grp"><label for="c-wag">🎬 קישור לקבוצת הוואטסאפ של סרטוני לפני ואחרי (ריק = להסתיר)</label>
+		<input id="c-wag" type="url" dir="ltr" style="width:100%;padding:6px;border-radius:8px;border:1px solid var(--line);background:#120d0b;color:var(--text)"></div>
 	<div class="grp"><label class="row" style="gap:6px"><input id="c-pet" type="checkbox"> 🐲 דרקון מחמד בפינת המסך</label></div>
 	<div class="grp"><label for="c-snow">❄️ שלג באתר</label>
 		<select id="c-snow" style="padding:6px;border-radius:8px;border:1px solid var(--line);background:#120d0b;color:var(--text)"><option value="auto">אוטומטי – רק בחורף (דצמבר עד פברואר)</option><option value="on">תמיד</option><option value="off">אף פעם</option></select></div>
@@ -1054,6 +1056,7 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 			Array.prototype.forEach.call(document.getElementsByName('c-busy'), function (r) { r.checked = (r.value === '1') === !!c.busy; });
 			$('c-free').value = c.freeText || ''; $('c-bt').value = c.busyText || '';
 			$('c-hunt').value = c.huntDragons != null ? c.huntDragons : 5;
+			$('c-wag').value = c.waGroup != null ? c.waGroup : '';
 			$('c-pet').checked = c.pet !== false; $('c-snow').value = c.snow === true ? 'on' : c.snow === false ? 'off' : 'auto';
 			cfgdlgData = c;
 			cdlg.showModal();
@@ -1069,6 +1072,7 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 		var busyR = document.querySelector('input[name="c-busy"]:checked'); c.busy = !!busyR && busyR.value === '1';
 		c.freeText = $('c-free').value.trim(); c.busyText = $('c-bt').value.trim();
 		c.huntDragons = Math.max(0, Math.min(10, Math.round(+$('c-hunt').value || 0)));
+		c.waGroup = $('c-wag').value.trim();
 		c.pet = $('c-pet').checked; c.snow = $('c-snow').value === 'on' ? true : $('c-snow').value === 'off' ? false : 'auto';
 		if (!c.rotator.length) { toast('צריך לפחות מילה אחת במילים המתחלפות.'); return; }
 		if (!c.ideas.length) { toast('צריך לפחות רעיון אחד.'); return; }

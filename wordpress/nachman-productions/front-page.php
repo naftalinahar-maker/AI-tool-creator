@@ -171,6 +171,10 @@ $np_faq = array(
 				<span class="ba__time">0:00</span>
 			</div>
 			<p class="ba__note">הסרטון המלא: יוגה בפארק (מצולם בטלפון). נחמן שיפר את הקול, הוסיף מסגרת מעוצבת וכתוביות לכל משפט. תדליקו קול 🔊 וגררו את הפס – שומעים את הצד שרואים יותר</p>
+			<div class="wa-group" data-wa-group>
+				<a class="wa-group__btn" href="https://chat.whatsapp.com/Kr2PaOM62dzLyDbv1ljP3r" target="_blank" rel="noopener nofollow">🎬 עוד כ-50 סרטוני לפני ואחרי – בקבוצת וואטסאפ ←</a>
+				<p class="wa-group__note">⚠️ שימו לב: זו קבוצת וואטסאפ חיצונית, שאינה קשורה לאתר. היא לא הקבוצה של האתר, האתר לא נותן לה חסות ולא מפרסם בה, ואין לאתר אחריות על מה שמתפרסם בה. הקישור מוצג לנוחותכם בלבד.</p>
+			</div>
 		</div>
 	</section>
 
