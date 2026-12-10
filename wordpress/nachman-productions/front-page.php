@@ -51,7 +51,7 @@ $np_faq = array(
 		<div class="hero__embers" aria-hidden="true"></div>
 		<div class="container hero__inner">
 			<p class="avail avail--free" role="status"><span class="avail__dot" aria-hidden="true"></span><span class="avail__txt">פנוי לעבודה – אפשר להזמין עכשיו</span></p>
-			<p class="eyebrow">נחמן הפקות · Nachman Productions</p>
+			<p class="eyebrow">נחמן הפקות</p>
 			<h1 class="hero__title"><?php echo esc_html( np_opt( 'np_tagline' ) ); ?></h1>
 			<p class="hero__text"><?php echo esc_html( np_opt( 'np_hero_text' ) ); ?></p>
 
@@ -108,7 +108,7 @@ $np_faq = array(
 			<div class="about__media reveal">
 				<?php $np_photo = np_opt( 'np_about_photo' ) ? np_opt( 'np_about_photo' ) : get_template_directory_uri() . '/assets/img/nachman.webp?v=5'; ?>
 				<img class="about__photo" src="<?php echo esc_url( $np_photo ); ?>" alt="נחמן פומברג" width="588" height="1043" loading="lazy">
-				<span class="about__tag">Nachman Productions</span>
+				<span class="about__tag">נחמן הפקות</span>
 			</div>
 			<div class="about__body">
 				<p class="eyebrow">מי אני</p>

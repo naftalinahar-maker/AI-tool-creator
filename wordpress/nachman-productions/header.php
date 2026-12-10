@@ -29,7 +29,7 @@
 	<meta property="og:image:height" content="630">
 	<meta name="twitter:card" content="summary_large_image">
 	<meta name="twitter:image" content="<?php echo np_img( 'og.jpg' ); ?>">
-	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "נחמן הפקות", "alternateName": ["Nachman Productions", "נחמן הפקות – עריכת סרטים"], "url": "<?php echo esc_url( home_url( '/' ) ); ?>"}</script>
+	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "נחמן הפקות", "alternateName": ["נחמן הפקות – עריכת סרטים"], "url": "<?php echo esc_url( home_url( '/' ) ); ?>"}</script>
 	<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "כמה זה עולה?", "acceptedAnswer": {"@type": "Answer", "text": "סרטון בודד עולה ₪20. חבילת 10 סרטונים עולה ₪180, וחבילת 20 סרטונים עולה ₪350 בלבד. החבילות מתאימות במיוחד לעסקים ולמי שמעלה תוכן לרשתות באופן קבוע."}}, {"@type": "Question", "name": "אילו סרטים אפשר לערוך?", "acceptedAnswer": {"@type": "Answer", "text": "כל סוגי הסרטים – רשתות חברתיות, יוטיוב, עסקים, מזכרות ועוד – באורך של עד 30 דקות לסרטון."}}, {"@type": "Question", "name": "הסרט שלי ארוך מחצי שעה, מה עושים?", "acceptedAnswer": {"@type": "Answer", "text": "צרו קשר ונבדוק יחד – אפשר לחלק לכמה סרטים או למצוא פתרון אחר."}}, {"@type": "Question", "name": "איך שולחים את החומרים?", "acceptedAnswer": {"@type": "Answer", "text": "אחרי שממלאים את הטופס נחמן חוזר אליכם במייל, ופשוט משיבים עליו עם החומרים. לקבצים גדולים הכי נוח קישור הורדה – Google Drive, WeTransfer או כל שירות שיתוף קבצים אחר."}}, {"@type": "Question", "name": "באיזו איכות אקבל את הסרט?", "acceptedAnswer": {"@type": "Answer", "text": "עד 4K (אולטרה HD), בהתאם לאיכות החומרים שתשלחו. אפשר לבקש גם קובץ קל יותר לשיתוף ברשתות."}}, {"@type": "Question", "name": "באילו כלים נחמן עובד?", "acceptedAnswer": {"@type": "Answer", "text": "נחמן משלב חמישה כלים ביחד: CapCut, Filmora, Canva, Clipchamp ו-Google Vids, יחד עם כלי בינה מלאכותית שמזרזים את העבודה ומשפרים את התוצאה."}}, {"@type": "Question", "name": "כמה זמן לוקח לקבל את הסרט?", "acceptedAnswer": {"@type": "Answer", "text": "תלוי באורך הסרט ובכמות החומרים. כשתשלחו פרטים תקבלו הערכת זמן מדויקת."}}]}</script>
 	<?php wp_head(); ?>
 </head>
@@ -44,7 +44,7 @@
 			<?php if ( has_custom_logo() ) : ?>
 				<?php echo wp_get_attachment_image( get_theme_mod( 'custom_logo' ), 'medium', false, array( 'class' => 'brand__logo', 'alt' => 'נחמן הפקות' ) ); ?>
 			<?php else : ?>
-				<img class="brand__logo" src="<?php echo np_img( 'logo.webp' ); ?>" alt="Nachman Productions – נחמן הפקות" width="800" height="270">
+				<img class="brand__logo" src="<?php echo np_img( 'logo.webp' ); ?>" alt="נחמן הפקות" width="800" height="270">
 			<?php endif; ?>
 			<span class="brand__name">נחמן הפקות</span>
 		</a>
