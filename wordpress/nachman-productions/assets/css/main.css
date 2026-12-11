@@ -1583,3 +1583,12 @@ html.np-calm .snow, html.np-calm .night-sky, html.np-calm .bday-float, html.np-c
 .wa-group__btn { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #25d366; color: #06290f; font-weight: 800; text-decoration: none; box-shadow: 0 8px 22px rgba(37, 211, 102, .3); }
 .wa-group__btn:hover { filter: brightness(1.08); }
 .wa-group__note { max-width: 560px; margin: 10px auto 0; font-size: 13px; line-height: 1.6; opacity: .75; }
+/* chat: videos, before/after, order summary */
+.tlk__vid video, .tlk__ba video { width: 100%; max-height: 320px; border-radius: 12px; background: #000; display: block; margin-top: 8px; }
+.tlk__ba { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tlk__ba figure { margin: 0; }
+.tlk__ba figcaption { text-align: center; font-size: 13px; opacity: .8; margin-top: 4px; }
+.tlk__sum { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); display: grid; gap: 4px; }
+.tlk__chip--go { background: #25a55f; border-color: #25a55f; color: #fff; text-decoration: none; display: inline-block; }
+.tlk__chip--go:hover { background: #1f8f52; }
+.tlk__note { display: block; margin-top: 6px; opacity: .75; font-size: 12px; }

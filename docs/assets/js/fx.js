@@ -1382,7 +1382,7 @@
 		window.npPet = api;
 		if (window.npTalk) { window.npTalk.open(); return; }
 		var b = document.querySelector('[data-np-memory]'), base = b ? b.getAttribute('data-np-memory').replace(/memory\.js.*$/, '') : 'assets/js/';
-		loadScript(base + 'talk.js?v=7233bef16f', function () { return false; });
+		loadScript(base + 'talk.js?v=6f59d2346d', function () { return false; });
 	}
 	function huntHelp() {
 		var d = Array.prototype.filter.call(document.querySelectorAll('.hunt-dragon'), function (x) { return !x.disabled; })[0];
@@ -1489,4 +1489,25 @@
 	var u = String(c.waGroup).trim();
 	if (!/^https:\/\/chat\.whatsapp\.com\/\w+/.test(u)) { box.hidden = true; return; }
 	box.querySelector('a').href = u;
+})();
+
+/* np-order-fill: an order the pet chat collected on another page - fill the real form here (and send it if the visitor already pressed "send"). */
+(function () {
+	var raw = null; try { raw = sessionStorage.getItem('np-order-fill'); } catch (e) { return; }
+	var form = document.querySelector('form[name="contact"]');
+	if (!raw || !form) return;
+	try { sessionStorage.removeItem('np-order-fill'); } catch (e) { /* ignore */ }
+	var o; try { o = JSON.parse(raw); } catch (e) { return; }
+	var d = (o && o.d) || {};
+	function set(n, v) {
+		var el = form.elements[n]; if (!el || v == null || v === '') return;
+		if (el.tagName === 'SELECT') { var op = Array.prototype.filter.call(el.options, function (x) { return x.value === v || x.textContent.trim() === v; })[0]; if (op) el.value = op.value; } else el.value = v;
+		el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+	}
+	set('name', d.name); set('email', d.email); set('film_type', d.film_type); set('package', d.package);
+	set('message', [d.message, d.phone ? 'טלפון: ' + d.phone : ''].filter(Boolean).join('\n'));
+	setTimeout(function () {
+		var c = document.getElementById('contact'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		if (o.send) setTimeout(function () { if (form.requestSubmit) form.requestSubmit(); }, 900);
+	}, 400);
 })();

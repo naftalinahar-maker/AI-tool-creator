@@ -59,7 +59,12 @@
 		faq.push({ q: 'אילו משחקים יש באתר? לשחק משחק', a: 'יש "תפוס את הדרקון", משחק זיכרון, ציד 5 דרקונים מוסתרים, ואיתי אפשר לשחק מטקות 🏓 (לוחצים עליי).' });
 		faq.push({ q: 'מי זה נחמן? מי עורך', a: 'נחמן פומברג הוא העורך של "נחמן הפקות" – הוא עורך כל סוג של סרט עד חצי שעה, מהר ובמחיר הכי זול 🎬' });
 		faq.forEach(function (f) { parts.push('ש: ' + f.q + ' ת: ' + f.a.slice(0, 260)); });
-		facts = { faq: faq, text: parts.join('\n'), plans: planObjs };
+		var vids = Array.prototype.map.call(doc.querySelectorAll('#videos video'), function (v) { return { src: absUrl(v.getAttribute('src') || v.getAttribute('data-src') || ''), poster: absUrl(v.getAttribute('poster') || '') }; }).filter(function (v) { return /\.(mp4|webm)/.test(v.src); });
+		var bA = doc.querySelector('#before-after .ba__after'), bB = doc.querySelector('#before-after .ba__before');
+		var ba = bA && bB ? { after: absUrl(bA.getAttribute('data-src') || bA.getAttribute('src')), afterP: absUrl(bA.getAttribute('poster') || ''), before: absUrl(bB.getAttribute('data-src') || bB.getAttribute('src')), beforeP: absUrl(bB.getAttribute('poster') || '') } : null;
+		var typesL = Array.prototype.map.call(doc.querySelectorAll('form[name="contact"] select[name="film_type"] option'), function (o) { return clean(o.textContent); }).filter(function (x) { return x && !/בחרו/.test(x); });
+		var pk = Array.prototype.map.call(doc.querySelectorAll('form[name="contact"] select[name="package"] option'), function (o) { return clean(o.value || o.textContent); }).filter(Boolean);
+		facts = { faq: faq, text: parts.join('\n'), plans: planObjs, videos: vids, ba: ba, types: typesL, pkgOpts: pk };
 	}
 	if (document.querySelector('.faq__item')) readSite(document);
 	else fetch('./').then(function (r) { return r.text(); }).then(function (h) { readSite(new DOMParser().parseFromString(h, 'text/html')); }).catch(function () {});
@@ -91,7 +96,7 @@
 	}
 	function greet() {
 		bubble('bot', 'היי! אני ' + esc(name()) + ' 🐲 אפשר לשאול אותי כל שאלה על האתר של נחמן:');
-		var c = bubble('bot', ['כמה זה עולה?', 'איך מזמינים?', 'איך שולחים את החומרים?', 'באיזו איכות?'].map(function (q) {
+		var c = bubble('bot', ['כמה זה עולה?', 'תראה לי סרטון', 'אני רוצה להזמין', 'איך שולחים את החומרים?'].map(function (q) {
 			return '<button type="button" class="tlk__chip" data-q="' + esc(q) + '">' + esc(q) + '</button>';
 		}).join(''));
 		c.classList.add('tlk__chips');
@@ -149,6 +154,102 @@
 			stateEl.innerHTML = '<button type="button" class="tlk__up" data-tlk="fast">🧠 לנסות שוב מוח חכם</button>';
 		});
 	}
+
+	// ---------- Connected to the site: videos, the order form, sections, theme ----------
+	function absUrl(u) { try { return new URL(u, location.href.replace(/[^/]*$/, '')).href; } catch (e) { return u; } }
+	var vidAt = 0;
+	function videoReply(ba) {
+		var V = facts.videos || [];
+		if (ba && facts.ba) return { html: '<b>לפני ואחרי ✨</b> – אותו רגע, לפני העריכה של נחמן ואחריה:<div class="tlk__ba"><figure><video src="' + esc(facts.ba.before) + '" poster="' + esc(facts.ba.beforeP) + '" controls playsinline preload="none" controlslist="nodownload"></video><figcaption>לפני</figcaption></figure><figure><video src="' + esc(facts.ba.after) + '" poster="' + esc(facts.ba.afterP) + '" controls playsinline preload="none" controlslist="nodownload"></video><figcaption>אחרי ✨</figcaption></figure></div>', b: ['morevid', 'order'] };
+		if (!V.length) return { t: 'את הסרטונים אפשר לראות בחלק "סרטונים" באתר 🎬', b: ['videos'] };
+		var v = V[vidAt++ % V.length];
+		return { html: '🎬 הנה סרטון שנחמן ערך (' + ((vidAt - 1) % V.length + 1) + ' מתוך ' + V.length + '):<div class="tlk__vid"><video src="' + esc(v.src) + '" poster="' + esc(v.poster) + '" controls playsinline preload="none" controlslist="nodownload"></video></div>', b: ['morevid', 'bavid', 'order'] };
+	}
+	function goSection(id) {
+		if (document.getElementById(id)) { close(); document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+		else location.href = './#' + id;
+	}
+	var SECTIONS = [[/מחיר|מחירונ|חבילות/, 'pricing', 'המחירים'], [/מחשבונ/, 'pricing', 'המחשבון'], [/שאלונ|איזה סרטונ מתאימ/, 'quiz', 'השאלון'], [/טופס|צור קשר|יצירת קשר/, 'contact', 'הטופס'],
+		[/שאלות|שאלות נפוצות/, 'faq', 'השאלות הנפוצות'], [/סרטונימ|דוגמאות/, 'videos', 'הסרטונים'], [/לפני ואחרי/, 'before-after', 'לפני ואחרי'], [/מתנה|גיפט/, 'gift', 'כרטיס המתנה'],
+		[/משחק/, 'game', 'המשחקים'], [/רעיונ/, 'ideas', 'מכונת הרעיונות'], [/שירות|מה אתמ עושימ/, 'services', 'השירותים'], [/מי זה נחמנ|על נחמנ|אודות/, 'about', 'על נחמן'], [/שלבימ|תהליכ/, 'process', 'השלבים']];
+
+	// the order, step by step, then the real form is filled (and sent only after the visitor says yes)
+	var FORM_KEY = 'np-order-fill';
+	function startOrder(pkg) {
+		ctx.form = { step: 'name', d: { package: pkg || '' } };
+		if (ctx.user && ctx.user !== 'נחמן') { ctx.form.d.name = ctx.user; ctx.form.step = 'email'; return { t: 'מעולה! 🎉 אני אמלא בשבילך את טופס ההזמנה. ' + esc(ctx.user) + ', מה המייל שלך? 📧', qs: ['ביטול'] }; }
+		return { t: 'מעולה! 🎉 אני אמלא בשבילך את טופס ההזמנה, זה לוקח חצי דקה. איך קוראים לך? (שם מלא)', qs: ['ביטול'] };
+	}
+	function types() { return facts.types && facts.types.length ? facts.types : ['רילס, טיקטוק ושורטס', 'סרטוני יוטיוב', 'כל סרט אחר']; }
+	function pkgs() { return (facts.pkgOpts && facts.pkgOpts.length) ? facts.pkgOpts : (facts.plans || []).map(function (p) { return p.n + ' – ₪' + p.price; }); }
+	function summary(d) {
+		return '📝 <b>זה מה שאשלח לנחמן:</b><div class="tlk__sum">' +
+			'<div>👤 ' + esc(d.name) + '</div><div dir="ltr" style="text-align:right">📧 ' + esc(d.email) + '</div>' + (d.phone ? '<div>📞 ' + esc(d.phone) + '</div>' : '') +
+			'<div>🎬 ' + esc(d.film_type || '—') + '</div><div>📦 ' + esc(d.package || '—') + '</div>' + (d.message ? '<div>💬 ' + esc(d.message) + '</div>' : '') + '</div>' +
+			'<div class="tlk__acts"><button type="button" class="tlk__chip tlk__chip--go" data-order="send">✅ לשלוח עכשיו</button><button type="button" class="tlk__chip" data-order="form">👀 לראות בטופס</button><button type="button" class="tlk__chip" data-order="cancel">✖️ ביטול</button></div>';
+	}
+	function orderStep(raw) {
+		var F = ctx.form, d = F.d, t = clean(raw);
+		if (/^(ביטול|בטל|לבטל|עזוב|לא רוצה)$/.test(t)) { ctx.form = null; return 'ביטלתי 👍 אם תתחרט – פשוט תכתוב "להזמין"'; }
+		if (F.step === 'name') {
+			if (t.length < 2 || /\d|@/.test(t)) return 'הממ, זה לא נראה כמו שם 🤔 איך קוראים לך?';
+			d.name = t.replace(/^(קוראימ לי|שמי|אני)\s+/, '').slice(0, 60); F.step = 'email';
+			return { t: 'נעים מאוד ' + esc(d.name.split(' ')[0]) + '! 😊 מה המייל שלך? (לשם נחמן ישלח את ההסבר איך לשלוח את החומרים) 📧', qs: ['ביטול'] };
+		}
+		if (F.step === 'email') {
+			var em = /[^\s@]+@[^\s@]+\.[^\s@]{2,}/.exec(t);
+			if (!em) return 'המייל לא נראה תקין 🤔 נסה שוב, למשל name@gmail.com';
+			d.email = em[0]; F.step = 'phone';
+			return { t: 'מצוין ✔️ רוצה להשאיר גם טלפון? (לא חובה)', qs: ['דלג'] };
+		}
+		if (F.step === 'phone') {
+			if (!/^(דלג|לא|אין|לא רוצה)$/.test(t)) { var ph = t.replace(/[^\d+]/g, ''); if (ph.length < 9) return { t: 'המספר קצר מדי 🤔 נסה שוב, או לחץ "דלג"', qs: ['דלג'] }; d.phone = ph; }
+			F.step = 'type';
+			return { t: 'איזה סוג סרט? 🎬', qs: types() };
+		}
+		if (F.step === 'type') {
+			d.film_type = types().filter(function (x) { return norm(x) === norm(t); })[0] || (words(t).length ? types().filter(function (x) { return words(x).some(function (w) { return words(t).indexOf(w) > -1; }); })[0] : '') || 'כל סרט אחר';
+			if (d.package) { F.step = 'msg'; return { t: 'סבבה! ספר במשפט על הסרט שאתה רוצה (או "דלג") ✍️', qs: ['דלג'] }; }
+			F.step = 'pkg';
+			return { t: 'איזו חבילה? 📦 (אם עוד לא יודע – גם בסדר)', qs: pkgs().concat(['עוד לא יודע']) };
+		}
+		if (F.step === 'pkg') {
+			var mN = /(\d+)/.exec(t), P = pkgs();
+			d.package = P.filter(function (x) { return norm(x) === norm(t); })[0] || (mN ? P.filter(function (x) { return x.indexOf(mN[1] + ' ') > -1 || (mN[1] === '1' && /בודד/.test(x)); })[0] : '') || (/בודד|אחד/.test(t) ? P[0] : '') || '';
+			F.step = 'msg';
+			return { t: 'סבבה! ספר במשפט על הסרט שאתה רוצה (או "דלג") ✍️', qs: ['דלג'] };
+		}
+		if (F.step === 'msg') {
+			if (!/^(דלג|לא|אין)$/.test(t)) d.message = t.slice(0, 600);
+			F.step = 'confirm';
+			return { html: summary(d) };
+		}
+		return { html: summary(d) };
+	}
+	function fillForm(d) {
+		var form = document.querySelector('form[name="contact"]');
+		if (!form) return null;
+		function set(n, v) { var e = form.elements[n]; if (!e || v == null || v === '') return; if (e.tagName === 'SELECT') { var o = Array.prototype.filter.call(e.options, function (x) { return x.value === v || x.textContent.trim() === v; })[0]; if (o) e.value = o.value; } else e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }
+		set('name', d.name); set('email', d.email); set('film_type', d.film_type); set('package', d.package);
+		set('message', [d.message, d.phone ? 'טלפון: ' + d.phone : ''].filter(Boolean).join('\n'));
+		return form;
+	}
+	function orderAction(a) {
+		var d = ctx.form && ctx.form.d;
+		if (a === 'cancel' || !d) { ctx.form = null; bubble('bot', 'ביטלתי 👍'); return; }
+		var form = fillForm(d);
+		if (!form) { try { sessionStorage.setItem(FORM_KEY, JSON.stringify({ d: d, send: a === 'send' })); } catch (e) { /* ignore */ } location.href = './#contact'; return; }
+		if (a === 'form') { ctx.form = null; close(); document.getElementById('contact').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+		bubble('bot', '📨 שולח לנחמן...');
+		var err = document.getElementById('form-err'), t0 = Date.now();
+		var watch = setInterval(function () {
+			if (err && !err.hidden) { clearInterval(watch); bubble('bot', '😕 השליחה לא הצליחה. אפשר לנסות שוב, או לכתוב לנחמן בוואטסאפ.'); }
+			else if (Date.now() - t0 > 20000) clearInterval(watch);
+		}, 500);
+		ctx.form = null;
+		if (form.requestSubmit) form.requestSubmit(); else form.querySelector('button[type="submit"]').click();
+	}
+	window.npOrderFill = fillForm;
 
 	// ---------- The quick brain: answers instantly, without downloading anything ----------
 	var simple = false;
@@ -212,7 +313,14 @@
 		hunt: { l: '🔎 איפה דרקון מוסתר?', f: function () { close(); if (window.npPet && window.npPet.act) window.npPet.act('hunt'); } },
 		feed: { l: '🍽️ להאכיל אותי', f: function () { close(); if (window.npPet && window.npPet.act) window.npPet.act('menu'); } },
 		joke: { l: '😂 עוד בדיחה', q: 'עוד בדיחה' },
-		ideas: { l: '💡 עוד רעיון', q: 'תן לי רעיון לסרטון' }
+		ideas: { l: '💡 עוד רעיון', q: 'תן לי רעיון לסרטון' },
+		order: { l: '📝 להזמין עכשיו', q: 'אני רוצה להזמין' },
+		morevid: { l: '🎬 עוד סרטון', q: 'תראה לי עוד סרטון' },
+		bavid: { l: '✨ לפני ואחרי', q: 'תראה לי לפני ואחרי' },
+		videos: { l: '🎬 לסרטונים', f: function () { goSection('videos'); } },
+		calc: { l: '🧮 לראות במחשבון', f: function () { go('#pricing'); } },
+		thumbpage: { l: '🖼️ ליוצר התמונות', f: function () { location.href = 'thumb.html'; } },
+		tipspage: { l: '📱 לטיפים', f: function () { location.href = 'tips.html'; } }
 	};
 	var JOKES = ['למה הדרקון לא הולך לים? כי הוא מפחד לכבות 🔥😂', 'מה אומר סרטון לסרטון אחר? "בוא נחתוך מפה!" ✂️😄',
 		'למה הצלם תמיד רגוע? כי הוא יודע לעשות פוקוס 📸', 'איך קוראים לדרקון שאוכל רק פיצה? פיצרקון 🍕🐲',
@@ -232,6 +340,52 @@
 		var t = norm(raw), w = t.split(' '), short = w.length <= 3, m;
 		var nm = esc(name()), you = ctx.user ? ' ' + esc(ctx.user) : '';
 		if (!t) return pick(['🐲❤️', 'חחח 😄', '👋🐲']);
+		if (ctx.form) return orderStep(raw);
+		if (!/קבוצ/.test(t) && /(תראה|תראי|הראה|להראות|אפשר לראות|רוצה לראות|יש).{0,12}(לפני ואחרי)/.test(t) || /^לפני ואחרי$/.test(t)) return videoReply(true);
+		if (/(תראה|תראי|הראה|להראות|אפשר לראות|רוצה לראות|תנ).{0,15}(סרטונ|סרט|דוגמ|עבודות|עבודה)|דוגמה לסרטונ|עוד סרטונ/.test(t)) return videoReply(false);
+		if (/(מצב|עיצוב) (בהיר|לבנ|יומ)|תבהיר/.test(t)) { var tb1 = document.querySelector('.theme-toggle:not(.sound-toggle)'); if (document.documentElement.getAttribute('data-theme') !== 'light' && tb1) tb1.click(); return 'עשיתי בהיר ☀️'; }
+		if (/(מצב|עיצוב) (כהה|חושכ|לילה|שחור)|תחשיכ/.test(t)) { var tb2 = document.querySelector('.theme-toggle:not(.sound-toggle)'); if (document.documentElement.getAttribute('data-theme') === 'light' && tb2) tb2.click(); return 'עשיתי כהה 🌙'; }
+		if (/שתפ|לשתפ/.test(t) && /אתר|חבר/.test(t)) { var sh = document.querySelector('[data-np-share]'); if (sh) sh.click(); return 'פתחתי את השיתוף 📲 תודה שאתה מספר לחברים!'; }
+		if (/תמונה (ל)?סרטונ|יוצר תמונה|תמונה ממוזערת/.test(t)) return { t: 'יש באתר יוצר תמונות לסרטונים 🖼️', qs: [], b: ['thumbpage'] };
+		if (/טיפימ|איכ לצלמ/.test(t)) return { t: 'יש באתר 7 טיפים לצלם בטלפון סרטון מעולה 📱', b: ['tipspage'] };
+		// connected to the rest of the site
+		if (/קבוצ/.test(t) && /(ווטסאפ|וואטסאפ|וואצאפ|ווצאפ|לפני ואחרי|קישור|להצטרפ)/.test(t)) {
+			var ga = document.querySelector('[data-wa-group] a'), gl = (ga && ga.href) || (window.NP_CONFIG && NP_CONFIG.waGroup) || '';
+			if (!/^https:\/\/chat\.whatsapp\.com\//.test(gl)) return 'כרגע אין קישור לקבוצה 🤷';
+			return { html: 'הנה הקישור לקבוצת הוואטסאפ של סרטוני לפני ואחרי 👇<div class="tlk__acts"><a class="tlk__chip tlk__chip--go" href="' + esc(gl) + '" target="_blank" rel="noopener">💬 להצטרפות לקבוצה</a></div><small class="tlk__note">שים לב: זו לא קבוצה של האתר, ואין לנו אחריות על מה שמתפרסם בה.</small>' };
+		}
+		if (/(ווטסאפ|וואטסאפ|וואצאפ|ווצאפ|לדבר עמ נחמנ|לכתוב לנחמנ|להתקשר)/.test(t)) {
+			var wf = document.querySelector('.wa-float');
+			if (wf && wf.href) return { html: 'אפשר לכתוב לנחמן ישר בוואטסאפ 👇<div class="tlk__acts"><a class="tlk__chip tlk__chip--go" href="' + esc(wf.href) + '" target="_blank" rel="noopener">💬 לשלוח הודעה לנחמן</a></div>' };
+		}
+		if (/פנוי|עמוס|(^|\s)זמינ/.test(t)) {
+			var C = window.NP_CONFIG || {};
+			return { t: C.busy ? '⏳ ' + (C.busyText || 'נחמן קצת עמוס כרגע') + '. אבל אפשר להזמין, הוא יגיע לזה!' : '✅ ' + (C.freeText || 'נחמן פנוי עכשיו'), b: ['order'] };
+		}
+		if ((m = /(\d{1,3})\s*סרטונ/.exec(norm(raw))) && /(חשב|מחשבונ|תחשב|כמה|עולה|מחיר)/.test(t)) {
+			var nIn = Math.min(60, Math.max(1, +m[1])), ci = document.querySelector('.smartcalc__input');
+			var pf = priceFor(nIn); ctx.offer = 'order'; ctx.pkg = '';
+			if (ci) { ci.value = nIn; ci.dispatchEvent(new Event('input', { bubbles: true })); ci.dispatchEvent(new Event('change', { bubbles: true })); var cr = document.querySelector('.smartcalc__range'); if (cr) { cr.value = nIn; cr.dispatchEvent(new Event('input', { bubbles: true })); } }
+			return { t: (pf ? nIn + ' סרטונים = ₪' + pf.price + (pf.got > nIn ? ' (וזה בעצם ' + pf.got + ' סרטונים: ' + pf.how + ')' : ' (' + pf.how + ')') + ' 💰' : 'שמתי ' + nIn + ' במחשבון 💰') + (ci ? ' שמתי את זה גם במחשבון באתר.' : '') + ' רוצה להזמין?', b: ci ? ['calc', 'order'] : ['order'] };
+		}
+		if (/(צבע|צבעימ)/.test(t) && /(כתומ|כחול|ירוק|אתר|תשנה|להחליפ)/.test(t)) {
+			var col = /כחול/.test(t) ? 'blue' : /ירוק/.test(t) ? 'green' : /כתומ/.test(t) ? 'orange' : '';
+			var dot = col && document.querySelector('.accent-pick__dot[data-c="' + col + '"]');
+			if (dot) { dot.click(); return 'צבעתי את האתר ב' + ({ blue: 'כחול 💙', green: 'ירוק 💚', orange: 'כתום 🧡' })[col]; }
+			return { t: 'איזה צבע לאתר? 🎨', qs: ['תצבע את האתר בכתום', 'תצבע את האתר בכחול', 'תצבע את האתר בירוק'] };
+		}
+		if (/נגישות|אותיות גדולות|להגדיל טקסט|כתב גדול/.test(t)) { var ab = document.querySelector('.a11y__btn'); if (ab) { close(); setTimeout(function () { ab.click(); }, 300); return 'פתחתי את תפריט הנגישות ♿'; } }
+		if (/(צלילימ|קולות|סאונד|רעש)/.test(t) && /(תכבה|לכבות|תשתיק|בלי|תדליק|להדליק|תפעיל|עמ)/.test(t)) {
+			var sb = document.querySelector('.sound-toggle'); if (!sb) return 'אין פה צלילים 🔇';
+			var isOn = sb.getAttribute('aria-pressed') === 'true', want = !/(תכבה|לכבות|תשתיק|בלי)/.test(t);
+			if (isOn !== want) sb.click();
+			return want ? 'הדלקתי את הצלילים 🔊' : 'כיביתי את הצלילים 🔇';
+		}
+		if (/(כרטיס מתנה|מתנה ל|לתת במתנה)/.test(t)) return { t: 'אפשר לתת סרטון במתנה 🎁 יש באתר כרטיס מתנה מוכן.', b: ['gift', 'order'] };
+		if (/(לא יודע|תעזור לי לבחור|איזה סרטונ|מה מתאימ לי)/.test(t)) return { t: 'יש באתר שאלון קצר שעוזר לבחור 🧭', b: ['quiz', 'order'] };
+		if (/(תעביר|קח|תיקח|תוביל|לכ|ללכת|עבור|תראה|איפה)( אותי)?( ל| את| אל)?/.test(t)) {
+			for (var si = 0; si < SECTIONS.length; si++) if (SECTIONS[si][0].test(t) && /(תעביר|קח|תיקח|תוביל|ללכת|עבור|איפה|תראה לי את)/.test(t)) { var sid = SECTIONS[si][1]; setTimeout(function () { goSection(sid); }, 600); return 'לוקח אותך ל' + SECTIONS[si][2] + ' 🚀'; }
+		}
 		// follow-ups to something I offered
 		if (/^(כנ|כמובנ|יאללה|בטח|סבבה|אוקי|ok|בשמחה|רוצה)(?=\s|$)/.test(t) && ctx.offer && ACTS[ctx.offer]) {
 			var o = ctx.offer; ctx.offer = '';
@@ -277,12 +431,12 @@
 		// price for a number of videos
 		if ((m = /(\d+)\s*(סרטונ|סרטונימ|סרטימ|סרט)/.exec(t)) || (/כמה (עולה|עולימ|יעלה|זה)/.test(t) && (m = /(\d+)/.exec(t)))) {
 			var n = Math.min(500, +m[1]), r = priceFor(n);
-			if (r && n > 0) { ctx.topic = 'price'; ctx.offer = 'contact'; return { t: n + ' סרטונים יעלו ₪' + r.price + ' 💰 הכי משתלם: ' + r.how + (r.got > n ? ' (ככה מקבלים ' + r.got + ' סרטונים!)' : '') + '. רוצה להזמין?', b: ['contact'] }; }
+			if (r && n > 0) { ctx.topic = 'price'; ctx.offer = 'order'; ctx.pkg = /\+/.test(r.how) ? '' : (pkgs().filter(function (x) { return x.indexOf(r.how.replace(/^\d+ × /, '')) === 0; })[0] || ''); return { t: n + ' סרטונים יעלו ₪' + r.price + ' 💰 הכי משתלם: ' + r.how + (r.got > n ? ' (ככה מקבלים ' + r.got + ' סרטונים!)' : '') + '. רוצה להזמין?', b: ['order'] }; }
 		}
 		if (/חבילה|הכי משתלמ|הנחה|זול/.test(t)) { ctx.topic = 'price'; var P = packs(); return { t: P.length ? 'יש ' + P.map(function (x) { return x[2] + ' ב-₪' + x[1]; }).join(', ') + '. ככל שהחבילה גדולה יותר – כל סרטון זול יותר 😉 תגיד לי כמה סרטונים צריך ואחשב לך.' : 'סרטון מ-₪20 בלבד!', b: ['pricing'] }; }
 		if (/מתנה|גיפט|שובר/.test(t)) return { t: 'אפשר לקנות כרטיס מתנה לעריכת סרטון 🎁 – מתנה מעולה ליום הולדת!', b: ['gift'] };
 		if (/איזה סרטונ מתאימ|מה מתאימ לי|לא יודע איזה/.test(t)) return { t: 'יש שאלון קצר של 3 שאלות שימליץ לך בדיוק 🧭', b: ['quiz'] };
-		if (/(רוצה|בא לי|איכ|אפשר) ?(ל)?הזמינ|להזמינ/.test(t)) { ctx.topic = 'order'; var f0 = bestFaq('איך מזמינים'); return { t: (f0.f ? f0.f.a : 'ממלאים את הטופס באתר ונחמן חוזר אליכם.') + ' 📝', b: ['contact'] }; }
+		if (/(רוצה|בא לי|אפשר) ?(ל)?הזמינ|^להזמינ|^הזמנה$|תזמינ לי|תמלא (לי )?(את )?הטופס/.test(t)) return startOrder(ctx.pkg || '');
 		if (/בדיחה|תצחיק|משהו מצחיק/.test(t)) { ctx.offer = 'joke'; var j = JOKES[ctx.jokes++ % JOKES.length]; return { t: j, b: ['joke'] }; }
 		// questions about the site
 		var bf = /(^|\s)מתי(\s|$)|כמה זמנ|תוכ כמה|יהיה מוכנ/.test(t) ? bestFaq('כמה זמן לוקח לקבל את הסרט ' + raw) : bestFaq(raw);
@@ -308,7 +462,7 @@
 	}
 	function renderReply(r) {
 		if (typeof r === 'string') r = { t: r };
-		var html = esc(r.t);
+		var html = r.html != null ? r.html : esc(r.t);
 		if (r.b && r.b.length) html += '<div class="tlk__acts">' + r.b.map(function (k) { return ACTS[k] ? '<button type="button" class="tlk__chip" data-act="' + k + '">' + ACTS[k].l + '</button>' : ''; }).join('') + '</div>';
 		if (r.qs && r.qs.length) html += '<div class="tlk__acts">' + r.qs.map(function (q) { return '<button type="button" class="tlk__chip" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>';
 		return html;
@@ -350,6 +504,8 @@
 		input.value = ''; ask(t);
 	});
 	el.addEventListener('click', function (e) {
+		var ob = e.target.closest('[data-order]');
+		if (ob) { ob.parentNode.querySelectorAll('button').forEach(function (x) { x.disabled = true; }); orderAction(ob.getAttribute('data-order')); return; }
 		var ab = e.target.closest('[data-act]');
 		if (ab) { var A = ACTS[ab.getAttribute('data-act')]; if (A) { if (A.q) ask(A.q); else A.f(); } return; }
 		var qb = e.target.closest('[data-q]');
