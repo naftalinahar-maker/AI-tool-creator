@@ -468,9 +468,26 @@
 		return html;
 	}
 
+	var SECRET = {"s":"H61N6IgeWGtpHs735JGnpg==","i":"oOMb0eQzyJnW0puT","d":"lN82sqDrW+U1gDCXE6QjBOYxQre+112Pi4ahjzy9TYhks+9snAOcXQ8YYqFS9lHtGu1Fb192dpYDVhsy9qg6k+0tWXl1WKSTd0woHqoaHDZudAVNy63Amjh26Qe23jFKgjcdfVXw1AqN2/G3xNAGLnyZJ8fvwPXg4Dmt5wuNkQHzbCE3oD7i"};
+	function b64(x) { return Uint8Array.from(atob(x), function (c) { return c.charCodeAt(0); }); }
+	function secret(text) {
+		var pw = String(text).trim();
+		if (!/^[A-Za-z0-9]{4,20}$/.test(pw) || !(window.crypto && crypto.subtle)) return false;
+		var S = crypto.subtle, enc = new TextEncoder();
+		S.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (k) {
+			return S.deriveKey({ name: 'PBKDF2', salt: b64(SECRET.s), iterations: 250000, hash: 'SHA-256' }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+		}).then(function (k) { return S.decrypt({ name: 'AES-GCM', iv: b64(SECRET.i) }, k, b64(SECRET.d)); }).then(function (buf) {
+			var o = JSON.parse(new TextDecoder().decode(buf));
+			bubble('bot', '🔐 הסיסמה נכונה! הנה מה שנחמן השאיר בשבילך:<div class="tlk__sum"><b>הקוד:</b> <code style="user-select:all;direction:ltr;unicode-bidi:embed">' + esc(o.c) + '</code><br><b>הקישור:</b> <a href="' + esc(o.l) + '" target="_blank" rel="noopener" style="direction:ltr;unicode-bidi:embed">' + esc(o.l) + '</a></div>');
+			log.scrollTop = log.scrollHeight;
+		}).catch(function () { var rr = reply(text); ctx.said = typeof rr === 'string' ? rr : (rr && rr.t) || ''; var tb = bubble('bot', renderReply(rr)); if (rr && rr.run && ACTS[rr.run]) setTimeout(ACTS[rr.run].f, 700); log.scrollTop = log.scrollHeight; });
+		return true;
+	}
+
 	function ask(text) {
 		if (busy) return;
 		bubble('me', esc(text));
+		if (secret(text)) return;
 		if (simple) { busy = true; var tb = bubble('bot', '<span class="tlk__dots">...</span>'); setTimeout(function () { var rr = reply(text); ctx.said = typeof rr === 'string' ? rr : (rr && rr.t) || ''; tb.innerHTML = renderReply(rr); if (rr && rr.run && ACTS[rr.run]) setTimeout(ACTS[rr.run].f, 700); log.scrollTop = log.scrollHeight; busy = false; if (window.npPet) window.npPet.hop('is-hop'); }, 350 + Math.random() * 400); return; }
 		if (!engine) return;
 		busy = true; send.disabled = true;
