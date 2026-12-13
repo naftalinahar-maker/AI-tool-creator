@@ -756,6 +756,31 @@
 	});
 })();
 
+/* np-age: Nachman's age in "About me" - counted from the Hebrew birth year in site settings,
+   and it only goes up on the birthday itself (7 Tevet), not on Rosh Hashana. */
+(function () {
+	'use strict';
+	var B = (window.NP_CONFIG && window.NP_CONFIG.birthday) || {};
+	var tp = document.querySelector('#about .about__text p');
+	if (!tp || !+B.year || !/בן \d{1,2}/.test(tp.innerHTML)) return;
+	var MONTHS = { 'תשרי': ['Tishri'], 'חשוון': ['Heshvan'], 'חשון': ['Heshvan'], 'כסלו': ['Kislev'], 'טבת': ['Tevet'], 'שבט': ['Shevat'],
+		'אדר': ['Adar', 'Adar II'], 'אדר א': ['Adar I'], 'אדר ב': ['Adar II'], 'ניסן': ['Nisan'], 'אייר': ['Iyar'], 'סיוון': ['Sivan'], 'סיון': ['Sivan'],
+		'תמוז': ['Tamuz'], 'אב': ['Av'], 'אלול': ['Elul'] };
+	var bMonth = MONTHS[String(B.month || 'טבת').replace(/['׳"״]/g, '').trim()] || ['Tevet'], bDay = +B.day || 7;
+	var age = 0;
+	try {
+		var fmt = new Intl.DateTimeFormat('en-u-ca-hebrew', { year: 'numeric', month: 'long', day: 'numeric' });
+		var now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+		for (var i = 0; i <= 390; i++) {
+			var o = {};
+			fmt.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+			if (bMonth.indexOf(o.month) > -1 && +o.day === bDay) { age = +o.year - +B.year - (i ? 1 : 0); break; }
+			d.setDate(d.getDate() + 1);
+		}
+	} catch (e) { return; }
+	if (age > 0 && age < 120) tp.innerHTML = tp.innerHTML.replace(/בן \d{1,2}/, 'בן ' + age);
+})();
+
 /* np-bday: Nachman's birthday (7 Tevet, Hebrew calendar) - balloons, a banner and 25% off that day.
    ?bday=1 forces it (for testing). */
 (function () {
