@@ -112,7 +112,6 @@ window.NP_CONFIG = {
  "freeText": "פנוי לעבודה – אפשר להזמין עכשיו",
  "busyText": "עמוס כרגע – הסרטון יהיה מוכן קצת יותר מאוחר",
  "huntDragons": 5,
- "waGroup": "https://chat.whatsapp.com/Kr2PaOM62dzLyDbv1ljP3r",
  "pet": false,
  "snow": "auto"
 };

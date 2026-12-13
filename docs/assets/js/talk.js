@@ -349,11 +349,6 @@
 		if (/תמונה (ל)?סרטונ|יוצר תמונה|תמונה ממוזערת/.test(t)) return { t: 'יש באתר יוצר תמונות לסרטונים 🖼️', qs: [], b: ['thumbpage'] };
 		if (/טיפימ|איכ לצלמ/.test(t)) return { t: 'יש באתר 7 טיפים לצלם בטלפון סרטון מעולה 📱', b: ['tipspage'] };
 		// connected to the rest of the site
-		if (/קבוצ/.test(t) && /(ווטסאפ|וואטסאפ|וואצאפ|ווצאפ|לפני ואחרי|קישור|להצטרפ)/.test(t)) {
-			var ga = document.querySelector('[data-wa-group] a'), gl = (ga && ga.href) || (window.NP_CONFIG && NP_CONFIG.waGroup) || '';
-			if (!/^https:\/\/chat\.whatsapp\.com\//.test(gl)) return 'כרגע אין קישור לקבוצה 🤷';
-			return { html: 'הנה הקישור לקבוצת הוואטסאפ של סרטוני לפני ואחרי 👇<div class="tlk__acts"><a class="tlk__chip tlk__chip--go" href="' + esc(gl) + '" target="_blank" rel="noopener">💬 להצטרפות לקבוצה</a></div><small class="tlk__note">שים לב: זו לא קבוצה של האתר, ואין לנו אחריות על מה שמתפרסם בה.</small>' };
-		}
 		if (/(ווטסאפ|וואטסאפ|וואצאפ|ווצאפ|לדבר עמ נחמנ|לכתוב לנחמנ|להתקשר)/.test(t)) {
 			var wf = document.querySelector('.wa-float');
 			if (wf && wf.href) return { html: 'אפשר לכתוב לנחמן ישר בוואטסאפ 👇<div class="tlk__acts"><a class="tlk__chip tlk__chip--go" href="' + esc(wf.href) + '" target="_blank" rel="noopener">💬 לשלוח הודעה לנחמן</a></div>' };

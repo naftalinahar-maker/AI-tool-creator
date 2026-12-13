@@ -1407,7 +1407,7 @@
 		window.npPet = api;
 		if (window.npTalk) { window.npTalk.open(); return; }
 		var b = document.querySelector('[data-np-memory]'), base = b ? b.getAttribute('data-np-memory').replace(/memory\.js.*$/, '') : 'assets/js/';
-		loadScript(base + 'talk.js?v=f773c5aad1', function () { return false; });
+		loadScript(base + 'talk.js?v=fd6ff70870', function () { return false; });
 	}
 	function huntHelp() {
 		var d = Array.prototype.filter.call(document.querySelectorAll('.hunt-dragon'), function (x) { return !x.disabled; })[0];
@@ -1502,18 +1502,6 @@
 	}
 	box.innerHTML = html;
 	document.body.appendChild(box);
-})();
-
-/* np-wa-group: the link to the outside WhatsApp group of before/after videos. NP_CONFIG.waGroup = the link ("" hides it). */
-(function () {
-	'use strict';
-	var box = document.querySelector('[data-wa-group]');
-	if (!box) return;
-	var c = window.NP_CONFIG || {};
-	if (c.waGroup == null) return;
-	var u = String(c.waGroup).trim();
-	if (!/^https:\/\/chat\.whatsapp\.com\/\w+/.test(u)) { box.hidden = true; return; }
-	box.querySelector('a').href = u;
 })();
 
 /* np-order-fill: an order the pet chat collected on another page - fill the real form here (and send it if the visitor already pressed "send"). */
