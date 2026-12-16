@@ -106,7 +106,7 @@
 		<div class="container">
 			<header class="article__head" id="o-intro">
 				<h1 class="section__title">📤 מעלים חומרים – <span class="text-fire">מקבלים סרט ערוך</span></h1>
-				<p class="section__lead">בלי הרשמה ובלי מייל: הסרט מופיע כאן בדף. תצוגה מקדימה בחינם, אהבתם? 20 ₪ לסרטון.</p>
+				<p class="section__lead">בלי הרשמה: הסרט מופיע כאן בדף. תצוגה מקדימה בחינם, אהבתם? 20 ₪ לסרטון.</p>
 			</header>
 			<p id="o-off" class="ord__box" hidden>השירות האוטומטי נפתח ממש בקרוב 🙂 בינתיים <a href="./#contact">שלחו לנו פנייה</a> ונחזור אליכם.</p>
 			<p style="text-align:center"><a class="btn btn--ghost" id="o-last" hidden href="#">🎬 לסרט שלי (ההזמנה האחרונה)</a></p>
@@ -118,7 +118,10 @@
 					<p class="ord__small" id="o-total"></p>
 					<label>על מה הסרטון ומה לעשות איתו?
 						<textarea id="o-request" rows="3" placeholder="למשל: שיעור של הרב כהן על אמונה. רילס של דקה מהקטע הכי מרגש, עם כתוביות."></textarea></label>
-					<label>שם<input id="o-name" required autocomplete="name"></label>
+					<div class="ord__row">
+						<label>שם<input id="o-name" required autocomplete="name"></label>
+						<label>מייל<input id="o-email" type="email" required autocomplete="email"></label>
+					</div>
 					<details class="ord__more" id="o-more">
 						<summary>⚙️ אפשרויות נוספות <small>(לא חובה)</small></summary>
 						<div class="ord__chips">
@@ -140,7 +143,6 @@
 							<label>🎵 מוזיקה משלכם<input id="o-music" type="file" accept="audio/*" hidden></label>
 							<button type="button" class="btn btn--ghost btn--sm" id="o-clear">ניקוי קבצים</button>
 						</div>
-						<label>מייל <small>(אם רוצים עדכון גם במייל)</small><input id="o-email" type="email" autocomplete="email"></label>
 						<label>טלפון<input id="o-phone" type="tel" autocomplete="tel"></label>
 						<label>🎁 קוד חבילה<input id="o-pkg" maxlength="12" autocomplete="off" placeholder="NP……" style="text-transform:uppercase;direction:ltr;text-align:right"></label>
 						<p class="ord__small" id="o-pkg-info"></p>
