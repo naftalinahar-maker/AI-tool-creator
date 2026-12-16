@@ -90,6 +90,8 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 	<h1>🐲 העורך של נחמן</h1>
 	<select class="b" id="page" aria-label="איזה דף לערוך">
 		<option value="index.html">דף הבית</option>
+		<option value="order.html">העלאה לעריכה</option>
+		<option value="thumb.html">יוצר תמונה לסרטון</option>
 		<option value="tips.html">טיפים לצילום</option>
 		<option value="legal.html">פרטיות ותנאים</option>
 		<option value="thanks.html">דף תודה</option>
@@ -729,7 +731,7 @@ dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid
 	};
 
 	// ---------- page list (from the site itself when connected)
-	var KNOWN = { 'index.html': 'דף הבית', 'tips.html': 'טיפים לצילום', 'legal.html': 'פרטיות ותנאים', 'thanks.html': 'דף תודה' };
+	var KNOWN = { 'index.html': 'דף הבית', 'order.html': 'העלאה לעריכה', 'thumb.html': 'יוצר תמונה לסרטון', 'tips.html': 'טיפים לצילום', 'legal.html': 'פרטיות ותנאים', 'thanks.html': 'דף תודה' };
 	var SKIP = /^(404|editor|gift-maker|google.*)\.html$/;
 	function listPages() {
 		if (!key()) return;

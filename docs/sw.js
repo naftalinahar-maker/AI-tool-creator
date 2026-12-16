@@ -4,8 +4,8 @@
    Pages: network first (always fresh), but after 4 seconds on a weak connection, or offline,
    the saved copy is shown. Files: served from the saved copy and refreshed in the background.
    Videos are not saved (too large); they stream when there is a connection. */
-var CACHE = 'np-v8';
-var PAGES = ['./', 'tips.html', 'legal.html', 'thanks.html', 'thumb.html'];
+var CACHE = 'np-v9';
+var PAGES = ['./', 'order.html', 'tips.html', 'legal.html', 'thanks.html', 'thumb.html'];
 var CORE = PAGES.concat(['manifest.webmanifest']);
 var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
@@ -53,6 +53,7 @@ self.addEventListener('fetch', function (e) {
 	var font = FONT_HOSTS.indexOf(url.hostname) > -1;
 	if (url.origin !== location.origin && !font) return;
 	if (/\.(mp4|webm|mov)$/i.test(url.pathname) || req.headers.has('range')) return;
+	if (/\/editor\.html$/.test(url.pathname)) return; // the editor always loads fresh from the internet
 
 	if (req.mode === 'navigate') {
 		e.respondWith(new Promise(function (resolve) {
