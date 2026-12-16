@@ -2,7 +2,11 @@
 window.NP_CONFIG = {
  "paymentsOpen": false,
  "videoBackend": "https://script.google.com/macros/s/AKfycbx6l4zCTR8wKNaU4nuM8pVAhKcC2hwS-9hLFQN-Sw8gBSjZU9DPr7i6ppN_a4_XcHxP/exec",
- "paypalHosted": {"clientId": "BAALc0CRPc765d1X9WVdpPcfTaxdqQHqyF5pcK3b1em4IKRc_uTNrrgNYTh3mARn6EuQZpuhUXldYYcYbQ", "buttonId": "47QZ252NTJMU2", "link": "https://www.paypal.com/ncp/payment/47QZ252NTJMU2"},
+ "paypalHosted": {
+  "clientId": "BAALc0CRPc765d1X9WVdpPcfTaxdqQHqyF5pcK3b1em4IKRc_uTNrrgNYTh3mARn6EuQZpuhUXldYYcYbQ",
+  "buttonId": "47QZ252NTJMU2",
+  "link": "https://www.paypal.com/ncp/payment/47QZ252NTJMU2"
+ },
  "rotator": [
   "סרטים",
   "רילס",
