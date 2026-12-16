@@ -53,7 +53,19 @@
 			b.addEventListener('click', function () { var t = $('#o-request'); t.value = (t.value ? t.value + '\n' : '') + b.getAttribute('data-req'); t.focus(); });
 		});
 		form.addEventListener('submit', function (e) { e.preventDefault(); startOrder(); });
-		setupPkg();
+		if (PAY_OPEN) setupPkg(); else closePayments();
+	}
+
+	// NP_CONFIG.paymentsOpen=false: free preview only, no payment buttons or packages
+	var PAY_OPEN = !(window.NP_CONFIG && window.NP_CONFIG.paymentsOpen === false);
+	function closePayments() {
+		var w = $('#o-pkgwrap'); if (w) w.remove();
+		var k = $('#o-pkg'); if (k && k.closest('label')) k.closest('label').remove();
+		var ki = $('#o-pkg-info'); if (ki) ki.remove();
+		var lead = document.querySelector('.ord .section__lead');
+		if (lead) lead.textContent = 'בלי הרשמה: הסרט מופיע כאן בדף, עם תצוגה מקדימה בחינם.';
+		var pay = $('#o-pay');
+		if (pay) pay.innerHTML = '<h2>✨ זו התצוגה המקדימה שלך</h2><p>התשלום על הסרט המלא עוד לא פתוח באתר. בינתיים התצוגה המקדימה בחינם.</p>';
 	}
 
 	function setupPkg() {
@@ -241,7 +253,7 @@
 		}).join('');
 		$('#o-pay').hidden = s.paid || s.status !== 'ready';
 		$('#o-price').textContent = s.price;
-		if (!s.paid && s.status === 'ready') setupPay(s);
+		if (PAY_OPEN && !s.paid && s.status === 'ready') setupPay(s);
 		var dl = $('#o-dl');
 		dl.hidden = !s.paid;
 		if (s.paid) {
