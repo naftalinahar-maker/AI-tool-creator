@@ -1595,3 +1595,15 @@ html.np-calm .snow, html.np-calm .night-sky, html.np-calm .bday-float, html.np-c
 .rv__card figcaption{font-weight:700;}
 .rv__card small{font-weight:400;opacity:.6;margin-inline-start:6px;}
 .rv__stars{letter-spacing:2px;}
+/* Top menu: keep every item on one line now that it has more items */
+.nav__list a, .brand__name, .nav__cta { white-space: nowrap; }
+@media (min-width: 961px) {
+	.brand__name { display: none; }
+	.nav { gap: 14px; }
+	.nav__list { gap: 15px; }
+	.nav__list a { font-size: 15px; }
+}
+@media (min-width: 961px) and (max-width: 1240px) {
+	.nav__list { gap: 11px; }
+	.nav__list a { font-size: 14px; }
+}
