@@ -63,6 +63,9 @@
 	.ord__pv img { width: 100%; border-radius: 10px; margin-top: 8px; }
 	.ord__pay { text-align: center; }
 	.ord__pay .btn { margin: 4px; }
+	#o-pkgsizes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+	#o-pkgsizes label { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .2); cursor: pointer; }
+	#o-pkgsizes input { width: auto; margin: 0; }
 	.ord__stars button { font-size: 30px; background: none; border: 0; cursor: pointer; filter: grayscale(1); opacity: .5; }
 	.ord__stars button.is-on { filter: none; opacity: 1; }
 	.ord__track { max-width: 900px; margin: 0 auto; display: grid; gap: 20px; }
@@ -131,6 +134,8 @@
 						<label>טלפון<input id="o-phone" type="tel" autocomplete="tel"></label>
 					</div>
 					<label>מייל <small>(לשם נשלח את הסרט)</small><input id="o-email" type="email" required autocomplete="email"></label>
+					<label>🎁 קוד חבילה <small>(אם קניתם חבילה, אז לא משלמים שוב)</small><input id="o-pkg" maxlength="12" autocomplete="off" placeholder="NP……" style="text-transform:uppercase;direction:ltr;text-align:right"></label>
+					<p class="ord__small" id="o-pkg-info"></p>
 					<button class="btn btn--fire ord__go" type="submit" id="o-go">🚀 שליחה לעריכה</button>
 					<div class="ord__bar" id="o-bar" hidden><i id="o-bar-fill"></i></div>
 					<p class="ord__status" id="o-status" role="status" aria-live="polite"></p>
@@ -147,6 +152,25 @@
 					<p class="ord__small">✂️ חיתוך שתיקות · 💬 כתוביות בעברית · 🎵 מוזיקה · ✨ מעברים ואפקטים · 🎯 מסגור חכם לכל גודל · 🖼️ תמונה ממוזערת</p>
 					<p><a class="btn btn--ghost btn--sm" id="o-last" hidden href="#">📦 להזמנה האחרונה שלי</a></p>
 				</aside>
+				<form class="ord__box ord__pay" id="o-pkgbuy">
+					<h2>🎁 חבילה – יותר זול</h2>
+					<p class="ord__small">קונים פעם אחת, מקבלים קוד במייל, ובכל הזמנה מקלידים אותו במקום לשלם.</p>
+					<div class="ord__chips" id="o-pkgsizes">
+						<label><input type="radio" name="pkgsize" value="10" checked> 10 סרטונים – 180 ₪</label>
+						<label><input type="radio" name="pkgsize" value="20"> 20 סרטונים – 350 ₪</label>
+					</div>
+					<label>שם<input id="o-pk-name" required autocomplete="name"></label>
+					<label>מייל <small>(לשם נשלח את הקוד)</small><input id="o-pk-email" type="email" required autocomplete="email"></label>
+					<label>טלפון<input id="o-pk-phone" type="tel" autocomplete="tel"></label>
+					<button class="btn btn--fire" type="submit" id="o-pk-go">לקניית החבילה</button>
+					<div id="o-pk-pay" hidden>
+						<p style="font-weight:700">סכום לתשלום: <span id="o-pk-price"></span> ₪ · מספר אסמכתא: <b id="o-pk-ref"></b></p>
+						<p><a class="btn btn--fire" id="o-pk-bit" hidden target="_blank" rel="noopener">💙 תשלום בביט</a> <a class="btn btn--fire" id="o-pk-paybox" hidden target="_blank" rel="noopener">💚 תשלום בפייבוקס</a></p>
+						<p class="ord__small">אפשר להעביר בביט / פייבוקס למספר <b id="o-pk-phone2"></b> (לציין את מספר האסמכתא).</p>
+						<button class="btn btn--ghost" type="button" id="o-pk-claim">✅ שילמתי</button>
+					</div>
+					<p class="ord__status" id="o-pk-status" role="status" aria-live="polite"></p>
+				</form>
 			</div>
 			<section class="ord__track" id="o-track" hidden>
 				<div class="ord__box">
@@ -213,7 +237,7 @@
 <script src="assets/js/ui.js?v=95f98fa4dd" defer></script>
 <script src="assets/js/more.js?v=d3dcefc640" defer></script>
 <script src="assets/js/site-config.js" defer></script>
-<script src="assets/js/order.js?v=201fc487a5" defer></script>
+<script src="assets/js/order.js?v=62f3950b42" defer></script>
 <script src="assets/js/fx.js?v=a47d957ff0" defer></script>
 </body>
 </html>

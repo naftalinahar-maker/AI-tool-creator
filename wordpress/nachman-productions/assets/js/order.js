@@ -53,6 +53,49 @@
 			b.addEventListener('click', function () { var t = $('#o-request'); t.value = (t.value ? t.value + '\n' : '') + b.getAttribute('data-req'); t.focus(); });
 		});
 		form.addEventListener('submit', function (e) { e.preventDefault(); startOrder(); });
+		setupPkg();
+	}
+
+	function setupPkg() {
+		var inp = $('#o-pkg'), info = $('#o-pkg-info');
+		if (inp) {
+			if (qs.get('pkg')) inp.value = qs.get('pkg');
+			else try { inp.value = localStorage.getItem('np-pkg') || ''; } catch (e) { }
+			var check = function () {
+				var c = inp.value.trim().toUpperCase();
+				if (c.length < 8) { info.textContent = ''; return; }
+				post({ action: 'pkg_check', code: c }).then(function (r) {
+					info.textContent = '✅ קוד תקין: נשארו ' + r.left + ' מתוך ' + r.size + ' סרטונים. ההזמנה הזו לא תעלה כסף.';
+					try { localStorage.setItem('np-pkg', c); } catch (e) { }
+				}).catch(function (e) { info.textContent = '⚠️ ' + e.message; });
+			};
+			inp.addEventListener('change', check);
+			if (inp.value) check();
+		}
+		var f = $('#o-pkgbuy');
+		if (!f) return;
+		var tok = '';
+		f.addEventListener('submit', function (e) {
+			e.preventDefault();
+			var st = $('#o-pk-status'), size = (f.querySelector('input[name=pkgsize]:checked') || {}).value || '10';
+			$('#o-pk-go').disabled = true; st.textContent = 'רגע…';
+			post({ action: 'pkg_buy', size: size, name: $('#o-pk-name').value.trim(), email: $('#o-pk-email').value.trim(), phone: $('#o-pk-phone').value.trim() })
+				.then(function (r) {
+					tok = r.token; st.textContent = '';
+					$('#o-pk-price').textContent = r.price; $('#o-pk-ref').textContent = r.ref;
+					$('#o-pk-phone2').textContent = r.pay.phone || '';
+					if (r.pay.bit) { $('#o-pk-bit').href = r.pay.bit; $('#o-pk-bit').hidden = false; }
+					if (r.pay.paybox) { $('#o-pk-paybox').href = r.pay.paybox; $('#o-pk-paybox').hidden = false; }
+					$('#o-pk-pay').hidden = false; $('#o-pk-go').hidden = true;
+				}).catch(function (err) { st.textContent = '⚠️ ' + err.message; $('#o-pk-go').disabled = false; });
+		});
+		$('#o-pk-claim').addEventListener('click', function () {
+			var st = $('#o-pk-status');
+			this.disabled = true;
+			post({ action: 'pkg_claim', token: tok, method: 'ביט/פייבוקס' }).then(function () {
+				st.textContent = '🙏 תודה! ברגע שנאשר את התשלום, הקוד יישלח אליך במייל.';
+			}).catch(function (err) { st.textContent = '⚠️ ' + err.message; });
+		});
 	}
 
 	function filesToSend() {
@@ -73,6 +116,7 @@
 			action: 'create', origin: location.origin, name: $('#o-name').value.trim(), email: $('#o-email').value.trim(),
 			phone: $('#o-phone').value.trim(), request: $('#o-request').value.trim(), formats: formats,
 			quality: $('#o-quality').value,
+			pkg: ($('#o-pkg') ? $('#o-pkg').value.trim().toUpperCase() : ''),
 			files: list.map(function (x) { return { name: x.name, size: x.file.size, type: x.file.type || 'application/octet-stream' }; })
 		};
 		post(body).then(function (res) {
