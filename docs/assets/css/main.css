@@ -1587,3 +1587,11 @@ html.np-calm .snow, html.np-calm .night-sky, html.np-calm .bday-float, html.np-c
 .tlk__chip--go { background: #25a55f; border-color: #25a55f; color: #fff; text-decoration: none; display: inline-block; }
 .tlk__chip--go:hover { background: #1f8f52; }
 .tlk__note { display: block; margin-top: 6px; opacity: .75; font-size: 12px; }
+
+/* המלצות לקוחות – reviews from the order system */
+.rv__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;}
+.rv__card{margin:0;padding:20px;border-radius:18px;border:1px solid rgba(255,138,31,.3);background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:10px;}
+.rv__card blockquote{margin:0;line-height:1.7;flex:1;}
+.rv__card figcaption{font-weight:700;}
+.rv__card small{font-weight:400;opacity:.6;margin-inline-start:6px;}
+.rv__stars{letter-spacing:2px;}

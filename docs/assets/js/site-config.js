@@ -1,5 +1,7 @@
 /* הגדרות האתר – משתנות מהעורך (🧩 הגדרות מיוחדות). Site settings, edited from editor.html. */
 window.NP_CONFIG = {
+ "videoBackend": "",
+ "paypalHosted": {"clientId": "BAALc0CRPc765d1X9WVdpPcfTaxdqQHqyF5pcK3b1em4IKRc_uTNrrgNYTh3mARn6EuQZpuhUXldYYcYbQ", "buttonId": ""},
  "rotator": [
   "סרטים",
   "רילס",
