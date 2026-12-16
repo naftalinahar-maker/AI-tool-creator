@@ -64,6 +64,13 @@
 	.ord__pay { text-align: center; }
 	.ord__pay .btn { margin: 4px; }
 	.ord [hidden] { display: none !important; }
+	.ord__got { background: rgba(31, 138, 76, .18); border: 1px solid rgba(31, 138, 76, .6); border-radius: 12px; padding: 10px 14px; font-weight: 700; text-align: center; margin: 0 0 12px; }
+	.ord__steps { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; margin: 10px 0 14px; }
+	.ord__steps li { padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .2); opacity: .5; font-weight: 700; font-size: .95em; }
+	.ord__steps li.is-done { opacity: 1; background: rgba(31, 138, 76, .25); border-color: rgba(31, 138, 76, .7); }
+	.ord__steps li.is-now { opacity: 1; border-color: currentColor; animation: ordPulse 1.6s ease-in-out infinite; }
+	@keyframes ordPulse { 50% { transform: scale(1.06); } }
+	@media (prefers-reduced-motion: reduce) { .ord__steps li.is-now { animation: none; } }
 	.ord #o-intro { text-align: center; }
 	.ord__one { max-width: 680px; margin: 0 auto; display: grid; gap: 16px; }
 	.ord__more summary { cursor: pointer; font-weight: 700; padding: 8px 0; list-style: none; }
@@ -178,7 +185,14 @@
 			</div>
 			<section class="ord__track" id="o-track" hidden>
 				<div class="ord__box">
+					<p class="ord__got">✅ קיבלנו את ההזמנה שלך! אין צורך לעשות שום דבר נוסף.</p>
 					<h2 id="o-hello">ההזמנה שלך</h2>
+					<ol class="ord__steps" id="o-steps">
+						<li data-s="sent">📨 הפרטים נשלחו</li>
+						<li data-s="queued">⏳ בתור</li>
+						<li data-s="processing">✂️ בעריכה</li>
+						<li data-s="ready">🎬 הסרט מוכן</li>
+					</ol>
 					<p id="o-msg" style="font-weight:700">טוען…</p>
 					<div class="ord__bar" id="o-prog"><i id="o-prog-fill"></i></div>
 					<p class="ord__small" id="o-wait">העריכה לוקחת בדרך כלל בין 15 דקות לשעה. הסרט יופיע כאן בדף. אפשר לסגור ולחזור לכאן מאותו מכשיר דרך "העלאה לעריכה".</p>
@@ -241,7 +255,7 @@
 <script src="assets/js/ui.js?v=95f98fa4dd" defer></script>
 <script src="assets/js/more.js?v=d3dcefc640" defer></script>
 <script src="assets/js/site-config.js" defer></script>
-<script src="assets/js/order.js?v=17e56e570f" defer></script>
+<script src="assets/js/order.js?v=a2159629e1" defer></script>
 <script src="assets/js/fx.js?v=e1fc7f30b1" defer></script>
 </body>
 </html>

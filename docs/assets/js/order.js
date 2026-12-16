@@ -2,6 +2,7 @@
    Talks to the free Google Apps Script backend (NP_CONFIG.videoBackend). */
 (function () {
 	'use strict';
+	var PAY_OPEN = !(window.NP_CONFIG && window.NP_CONFIG.paymentsOpen === false);
 	var API = (window.NP_CONFIG && window.NP_CONFIG.videoBackend) || '';
 	var $ = function (s) { return document.querySelector(s); };
 	var CHUNK = 8 * 1024 * 1024;
@@ -57,7 +58,6 @@
 	}
 
 	// NP_CONFIG.paymentsOpen=false: free preview only, no payment buttons or packages
-	var PAY_OPEN = !(window.NP_CONFIG && window.NP_CONFIG.paymentsOpen === false);
 	function closePayments() {
 		var w = $('#o-pkgwrap'); if (w) w.remove();
 		var k = $('#o-pkg'); if (k && k.closest('label')) k.closest('label').remove();
@@ -234,9 +234,15 @@
 	function show(s) {
 		var first = lastStatus !== s.status;
 		lastStatus = s.status;
-		$('#o-hello').textContent = 'שלום ' + (s.name || '') + ' 👋 הזמנה ' + s.id;
+		$('#o-hello').textContent = 'שלום ' + (s.name || '') + ' 👋 הזמנה \u2066' + s.id + '\u2069';
 		$('#o-msg').textContent = s.statusText + (s.message && s.message !== s.statusText ? ' · ' + s.message : '');
 		var working = ['uploading', 'queued', 'processing'].indexOf(s.status) > -1;
+		var ORDER = ['sent', 'queued', 'processing', 'ready'];
+		var at = { uploading: 0, queued: 1, processing: 2, ready: 3, delivered: 3 }[s.status];
+		document.querySelectorAll('#o-steps li').forEach(function (li, i) {
+			li.className = at === undefined ? '' : (i < at || (i === 3 && at === 3) ? 'is-done' : (i === at ? 'is-now' : ''));
+		});
+		if (!PAY_OPEN && s.status === 'ready' && !s.paid) $('#o-msg').textContent = 'הסרט מוכן! התצוגה המקדימה כאן למטה 👇';
 		$('#o-prog').hidden = !working;
 		$('#o-prog-fill').style.width = Math.max(3, s.progress) + '%';
 		$('#o-wait').hidden = !working;
@@ -252,7 +258,7 @@
 				(o.thumb ? '<img src="' + esc(o.thumb) + '" alt="תמונה ממוזערת" loading="lazy">' : '') + '</figure>';
 		}).join('');
 		$('#o-pay').hidden = s.paid || s.status !== 'ready';
-		$('#o-price').textContent = s.price;
+		if ($('#o-price')) $('#o-price').textContent = s.price;
 		if (PAY_OPEN && !s.paid && s.status === 'ready') setupPay(s);
 		var dl = $('#o-dl');
 		dl.hidden = !s.paid;
