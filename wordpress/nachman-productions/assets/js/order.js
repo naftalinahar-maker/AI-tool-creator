@@ -70,7 +70,7 @@
 				}).catch(function (e) { info.textContent = '⚠️ ' + e.message; });
 			};
 			inp.addEventListener('change', check);
-			if (inp.value) check();
+			if (inp.value) { check(); var d = $('#o-more'); if (d) d.open = true; }
 		}
 		var f = $('#o-pkgbuy');
 		if (!f) return;

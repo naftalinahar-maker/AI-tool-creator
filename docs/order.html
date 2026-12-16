@@ -63,6 +63,15 @@
 	.ord__pv img { width: 100%; border-radius: 10px; margin-top: 8px; }
 	.ord__pay { text-align: center; }
 	.ord__pay .btn { margin: 4px; }
+	.ord [hidden] { display: none !important; }
+	.ord #o-intro { text-align: center; }
+	.ord__one { max-width: 680px; margin: 0 auto; display: grid; gap: 16px; }
+	.ord__more summary { cursor: pointer; font-weight: 700; padding: 8px 0; list-style: none; }
+	.ord__more summary::-webkit-details-marker { display: none; }
+	.ord__more summary::before { content: "▸ "; display: inline-block; transition: transform .2s; }
+	.ord__more[open] summary::before { transform: rotate(90deg); }
+	.ord__more[open] > summary { margin-bottom: 12px; }
+	#oform .ord__more { margin: 4px 0 12px; border-top: 1px solid rgba(255, 255, 255, .12); padding-top: 6px; }
 	#o-pkgsizes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 	#o-pkgsizes label { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .2); cursor: pointer; }
 	#o-pkgsizes input { width: auto; margin: 0; }
@@ -96,81 +105,75 @@
 	<article class="article ord">
 		<div class="container">
 			<header class="article__head" id="o-intro">
-				<p class="eyebrow">עריכה אוטומטית · 20 ₪ לסרטון</p>
 				<h1 class="section__title">📤 מעלים חומרים – <span class="text-fire">מקבלים סרט ערוך</span></h1>
-				<p class="section__lead">מעלים סרטונים ותמונות, כותבים במילים פשוטות מה רוצים, והעורך החכם שלנו חותך, מוסיף כתוביות, מוזיקה, מעברים ואפקטים, ומתאים לכל גודל עד 4K. רואים תצוגה מקדימה ומשלמים רק אם אוהבים.</p>
+				<p class="section__lead">תצוגה מקדימה בחינם. אהבתם? 20 ₪ לסרטון.</p>
 			</header>
 			<p id="o-off" class="ord__box" hidden>השירות האוטומטי נפתח ממש בקרוב 🙂 בינתיים <a href="./#contact">שלחו לנו פנייה</a> ונחזור אליכם.</p>
-			<div class="ord__grid" id="oform-wrap">
+			<div class="ord__one" id="oform-wrap">
 				<form class="ord__box" id="oform">
-					<label for="o-mats">1. החומרים שלכם <small>(סרטונים ותמונות, עד 30 דקות סרט)</small></label>
-					<label class="ord__drop" id="o-drop"><span>🎬</span><b>לחצו לבחירת קבצים</b><small>או גררו לכאן</small>
+					<label class="ord__drop" id="o-drop"><span>🎬</span><b>לחצו להעלאת סרטונים ותמונות</b><small>או גררו לכאן · עד 30 דקות</small>
 						<input id="o-mats" type="file" multiple accept="video/*,image/*" hidden></label>
-					<div class="ord__extras">
-						<label>🏷️ לוגו <small>(לא חובה)</small><input id="o-logo" type="file" accept="image/*" hidden></label>
-						<label>🎵 מוזיקה משלכם <small>(לא חובה)</small><input id="o-music" type="file" accept="audio/*" hidden></label>
-						<button type="button" class="btn btn--ghost btn--sm" id="o-clear">ניקוי</button>
-					</div>
 					<ul class="ord__files" id="o-files"></ul>
 					<p class="ord__small" id="o-total"></p>
-					<label>2. על מה הסרטון ומה לעשות איתו? <small>(כמו שהייתם מסבירים לעורך)</small>
-						<textarea id="o-request" rows="4" placeholder="למשל: זה שיעור של הרב כהן על אמונה, לקהל צעיר. תעשו רילס של דקה מהקטע הכי מרגש, עם כתוביות, כותרת בהתחלה ומוזיקה שקטה. לחתוך את השתיקות."></textarea></label>
-					<div class="ord__chips">
-						<button type="button" data-req="רילס קצר (עד דקה) מהקטעים הכי חזקים, עם כתוביות מילה-מילה.">⚡ רילס מהקטעים החזקים</button>
-						<button type="button" data-req="שיעור/הרצאה מלאה: לנקות שתיקות וגמגומים, להוסיף כתוביות וכותרת עם השם.">🎓 שיעור מלא ונקי</button>
-						<button type="button" data-req="סרטון מזכרת מרגש עם מוזיקה, מעברים רכים ותמונות.">💝 מזכרת מרגשת</button>
-						<button type="button" data-req="סרטון שיווקי לעסק עם כותרות, לוגו וקריאה לפעולה בסוף.">🛍️ סרטון לעסק</button>
-					</div>
-					<label>3. לאיזה גודל?</label>
-					<div class="ord__fmts" style="margin:-6px 0 14px">
-						<label><input type="checkbox" name="fmt" value="reels" checked> 📱 רילס / סטורי / טיקטוק</label>
-						<label><input type="checkbox" name="fmt" value="youtube"> 🖥️ יוטיוב (רחב)</label>
-						<label><input type="checkbox" name="fmt" value="square"> ◻️ ריבוע</label>
-					</div>
-					<label>4. איכות
-						<select id="o-quality"><option value="hd">Full HD (1080p) – מהיר</option><option value="4k">4K אולטרה HD</option></select></label>
+					<label>על מה הסרטון ומה לעשות איתו?
+						<textarea id="o-request" rows="3" placeholder="למשל: שיעור של הרב כהן על אמונה. רילס של דקה מהקטע הכי מרגש, עם כתוביות."></textarea></label>
 					<div class="ord__row">
 						<label>שם<input id="o-name" required autocomplete="name"></label>
-						<label>טלפון<input id="o-phone" type="tel" autocomplete="tel"></label>
+						<label>מייל<input id="o-email" type="email" required autocomplete="email"></label>
 					</div>
-					<label>מייל <small>(לשם נשלח את הסרט)</small><input id="o-email" type="email" required autocomplete="email"></label>
-					<label>🎁 קוד חבילה <small>(אם קניתם חבילה, אז לא משלמים שוב)</small><input id="o-pkg" maxlength="12" autocomplete="off" placeholder="NP……" style="text-transform:uppercase;direction:ltr;text-align:right"></label>
-					<p class="ord__small" id="o-pkg-info"></p>
+					<details class="ord__more" id="o-more">
+						<summary>⚙️ אפשרויות נוספות <small>(לא חובה)</small></summary>
+						<div class="ord__chips">
+							<button type="button" data-req="רילס קצר (עד דקה) מהקטעים הכי חזקים, עם כתוביות מילה-מילה.">⚡ רילס מהקטעים החזקים</button>
+							<button type="button" data-req="שיעור/הרצאה מלאה: לנקות שתיקות וגמגומים, להוסיף כתוביות וכותרת עם השם.">🎓 שיעור מלא ונקי</button>
+							<button type="button" data-req="סרטון מזכרת מרגש עם מוזיקה, מעברים רכים ותמונות.">💝 מזכרת מרגשת</button>
+							<button type="button" data-req="סרטון שיווקי לעסק עם כותרות, לוגו וקריאה לפעולה בסוף.">🛍️ סרטון לעסק</button>
+						</div>
+						<label>גודל</label>
+						<div class="ord__fmts" style="margin:-6px 0 14px">
+							<label><input type="checkbox" name="fmt" value="reels" checked> 📱 רילס / סטורי</label>
+							<label><input type="checkbox" name="fmt" value="youtube"> 🖥️ יוטיוב</label>
+							<label><input type="checkbox" name="fmt" value="square"> ◻️ ריבוע</label>
+						</div>
+						<label>איכות
+							<select id="o-quality"><option value="hd">Full HD (1080p) – מהיר</option><option value="4k">4K אולטרה HD</option></select></label>
+						<div class="ord__extras">
+							<label>🏷️ לוגו<input id="o-logo" type="file" accept="image/*" hidden></label>
+							<label>🎵 מוזיקה משלכם<input id="o-music" type="file" accept="audio/*" hidden></label>
+							<button type="button" class="btn btn--ghost btn--sm" id="o-clear">ניקוי קבצים</button>
+						</div>
+						<label>טלפון<input id="o-phone" type="tel" autocomplete="tel"></label>
+						<label>🎁 קוד חבילה<input id="o-pkg" maxlength="12" autocomplete="off" placeholder="NP……" style="text-transform:uppercase;direction:ltr;text-align:right"></label>
+						<p class="ord__small" id="o-pkg-info"></p>
+					</details>
 					<button class="btn btn--fire ord__go" type="submit" id="o-go">🚀 שליחה לעריכה</button>
 					<div class="ord__bar" id="o-bar" hidden><i id="o-bar-fill"></i></div>
 					<p class="ord__status" id="o-status" role="status" aria-live="polite"></p>
-					<p class="ord__small">לא סוגרים את הדף עד שההעלאה מסתיימת. בשליחה אתם מאשרים את <a href="legal.html">התנאים</a>.</p>
+					<p class="ord__small">לא סוגרים את הדף עד שההעלאה מסתיימת. בשליחה אתם מאשרים את <a href="legal.html">התנאים</a>. <a id="o-last" hidden href="#">📦 להזמנה האחרונה שלי</a></p>
 				</form>
-				<aside class="ord__box">
-					<h2>איך זה עובד?</h2>
-					<ol class="ord__steps">
-						<li>מעלים חומרים וכותבים מה רוצים.</li>
-						<li>העורך החכם צופה בהכול, מתמלל את הדיבור ובונה את הסרט.</li>
-						<li>תוך זמן קצר מקבלים מייל עם <b>תצוגה מקדימה</b>.</li>
-						<li>אהבתם? משלמים 20 ₪ ומורידים את הסרט המלא, בלי סימן מים.</li>
-					</ol>
-					<p class="ord__small">✂️ חיתוך שתיקות · 💬 כתוביות בעברית · 🎵 מוזיקה · ✨ מעברים ואפקטים · 🎯 מסגור חכם לכל גודל · 🖼️ תמונה ממוזערת</p>
-					<p><a class="btn btn--ghost btn--sm" id="o-last" hidden href="#">📦 להזמנה האחרונה שלי</a></p>
-				</aside>
-				<form class="ord__box ord__pay" id="o-pkgbuy">
-					<h2>🎁 חבילה – יותר זול</h2>
-					<p class="ord__small">קונים פעם אחת, מקבלים קוד במייל, ובכל הזמנה מקלידים אותו במקום לשלם.</p>
-					<div class="ord__chips" id="o-pkgsizes">
-						<label><input type="radio" name="pkgsize" value="10" checked> 10 סרטונים – 180 ₪</label>
-						<label><input type="radio" name="pkgsize" value="20"> 20 סרטונים – 350 ₪</label>
-					</div>
-					<label>שם<input id="o-pk-name" required autocomplete="name"></label>
-					<label>מייל <small>(לשם נשלח את הקוד)</small><input id="o-pk-email" type="email" required autocomplete="email"></label>
-					<label>טלפון<input id="o-pk-phone" type="tel" autocomplete="tel"></label>
-					<button class="btn btn--fire" type="submit" id="o-pk-go">לקניית החבילה</button>
-					<div id="o-pk-pay" hidden>
-						<p style="font-weight:700">סכום לתשלום: <span id="o-pk-price"></span> ₪ · מספר אסמכתא: <b id="o-pk-ref"></b></p>
-						<p><a class="btn btn--fire" id="o-pk-bit" hidden target="_blank" rel="noopener">💙 תשלום בביט</a> <a class="btn btn--fire" id="o-pk-paybox" hidden target="_blank" rel="noopener">💚 תשלום בפייבוקס</a></p>
-						<p class="ord__small">אפשר להעביר בביט / פייבוקס למספר <b id="o-pk-phone2"></b> (לציין את מספר האסמכתא).</p>
-						<button class="btn btn--ghost" type="button" id="o-pk-claim">✅ שילמתי</button>
-					</div>
-					<p class="ord__status" id="o-pk-status" role="status" aria-live="polite"></p>
-				</form>
+				<details class="ord__box ord__more" id="o-pkgwrap">
+					<summary>🎁 חבילות: 10 סרטונים ב-180 ₪ · 20 ב-350 ₪</summary>
+					<form class="ord__pay" id="o-pkgbuy">
+						<p class="ord__small">מקבלים קוד במייל, ובכל הזמנה מקלידים אותו במקום לשלם.</p>
+						<div class="ord__chips" id="o-pkgsizes">
+							<label><input type="radio" name="pkgsize" value="10" checked> 10 סרטונים – 180 ₪</label>
+							<label><input type="radio" name="pkgsize" value="20"> 20 סרטונים – 350 ₪</label>
+						</div>
+						<div class="ord__row">
+							<label>שם<input id="o-pk-name" required autocomplete="name"></label>
+							<label>מייל<input id="o-pk-email" type="email" required autocomplete="email"></label>
+						</div>
+						<input id="o-pk-phone" type="hidden">
+						<button class="btn btn--fire" type="submit" id="o-pk-go">לקניית החבילה</button>
+						<div id="o-pk-pay" hidden>
+							<p style="font-weight:700">סכום לתשלום: <span id="o-pk-price"></span> ₪ · מספר אסמכתא: <b id="o-pk-ref"></b></p>
+							<p><a class="btn btn--fire" id="o-pk-bit" hidden target="_blank" rel="noopener">💙 תשלום בביט</a> <a class="btn btn--fire" id="o-pk-paybox" hidden target="_blank" rel="noopener">💚 תשלום בפייבוקס</a></p>
+							<p class="ord__small">אפשר להעביר בביט / פייבוקס למספר <b id="o-pk-phone2"></b> (לציין את מספר האסמכתא).</p>
+							<button class="btn btn--ghost" type="button" id="o-pk-claim">✅ שילמתי</button>
+						</div>
+						<p class="ord__status" id="o-pk-status" role="status" aria-live="polite"></p>
+					</form>
+				</details>
 			</div>
 			<section class="ord__track" id="o-track" hidden>
 				<div class="ord__box">
@@ -237,7 +240,7 @@
 <script src="assets/js/ui.js?v=95f98fa4dd" defer></script>
 <script src="assets/js/more.js?v=d3dcefc640" defer></script>
 <script src="assets/js/site-config.js" defer></script>
-<script src="assets/js/order.js?v=62f3950b42" defer></script>
+<script src="assets/js/order.js?v=88a5c0a37a" defer></script>
 <script src="assets/js/fx.js?v=a47d957ff0" defer></script>
 </body>
 </html>
