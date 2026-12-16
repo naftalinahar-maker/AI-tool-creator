@@ -106,9 +106,10 @@
 		<div class="container">
 			<header class="article__head" id="o-intro">
 				<h1 class="section__title">📤 מעלים חומרים – <span class="text-fire">מקבלים סרט ערוך</span></h1>
-				<p class="section__lead">תצוגה מקדימה בחינם. אהבתם? 20 ₪ לסרטון.</p>
+				<p class="section__lead">בלי הרשמה ובלי מייל: הסרט מופיע כאן בדף. תצוגה מקדימה בחינם, אהבתם? 20 ₪ לסרטון.</p>
 			</header>
 			<p id="o-off" class="ord__box" hidden>השירות האוטומטי נפתח ממש בקרוב 🙂 בינתיים <a href="./#contact">שלחו לנו פנייה</a> ונחזור אליכם.</p>
+			<p style="text-align:center"><a class="btn btn--ghost" id="o-last" hidden href="#">🎬 לסרט שלי (ההזמנה האחרונה)</a></p>
 			<div class="ord__one" id="oform-wrap">
 				<form class="ord__box" id="oform">
 					<label class="ord__drop" id="o-drop"><span>🎬</span><b>לחצו להעלאת סרטונים ותמונות</b><small>או גררו לכאן · עד 30 דקות</small>
@@ -117,10 +118,7 @@
 					<p class="ord__small" id="o-total"></p>
 					<label>על מה הסרטון ומה לעשות איתו?
 						<textarea id="o-request" rows="3" placeholder="למשל: שיעור של הרב כהן על אמונה. רילס של דקה מהקטע הכי מרגש, עם כתוביות."></textarea></label>
-					<div class="ord__row">
-						<label>שם<input id="o-name" required autocomplete="name"></label>
-						<label>מייל<input id="o-email" type="email" required autocomplete="email"></label>
-					</div>
+					<label>שם<input id="o-name" required autocomplete="name"></label>
 					<details class="ord__more" id="o-more">
 						<summary>⚙️ אפשרויות נוספות <small>(לא חובה)</small></summary>
 						<div class="ord__chips">
@@ -142,6 +140,7 @@
 							<label>🎵 מוזיקה משלכם<input id="o-music" type="file" accept="audio/*" hidden></label>
 							<button type="button" class="btn btn--ghost btn--sm" id="o-clear">ניקוי קבצים</button>
 						</div>
+						<label>מייל <small>(אם רוצים עדכון גם במייל)</small><input id="o-email" type="email" autocomplete="email"></label>
 						<label>טלפון<input id="o-phone" type="tel" autocomplete="tel"></label>
 						<label>🎁 קוד חבילה<input id="o-pkg" maxlength="12" autocomplete="off" placeholder="NP……" style="text-transform:uppercase;direction:ltr;text-align:right"></label>
 						<p class="ord__small" id="o-pkg-info"></p>
@@ -149,7 +148,7 @@
 					<button class="btn btn--fire ord__go" type="submit" id="o-go">🚀 שליחה לעריכה</button>
 					<div class="ord__bar" id="o-bar" hidden><i id="o-bar-fill"></i></div>
 					<p class="ord__status" id="o-status" role="status" aria-live="polite"></p>
-					<p class="ord__small">לא סוגרים את הדף עד שההעלאה מסתיימת. בשליחה אתם מאשרים את <a href="legal.html">התנאים</a>. <a id="o-last" hidden href="#">📦 להזמנה האחרונה שלי</a></p>
+					<p class="ord__small">לא סוגרים את הדף עד שההעלאה מסתיימת. בשליחה אתם מאשרים את <a href="legal.html">התנאים</a>.</p>
 				</form>
 				<details class="ord__box ord__more" id="o-pkgwrap">
 					<summary>🎁 חבילות: 10 סרטונים ב-180 ₪ · 20 ב-350 ₪</summary>
@@ -180,7 +179,7 @@
 					<h2 id="o-hello">ההזמנה שלך</h2>
 					<p id="o-msg" style="font-weight:700">טוען…</p>
 					<div class="ord__bar" id="o-prog"><i id="o-prog-fill"></i></div>
-					<p class="ord__small" id="o-wait">העריכה לוקחת בדרך כלל בין 15 דקות לשעה (סרט ארוך ב-4K יכול לקחת כמה שעות). אפשר לסגור את הדף, נשלח לך מייל כשזה מוכן.</p>
+					<p class="ord__small" id="o-wait">העריכה לוקחת בדרך כלל בין 15 דקות לשעה. הסרט יופיע כאן בדף. אפשר לסגור ולחזור לכאן מאותו מכשיר דרך "העלאה לעריכה".</p>
 				</div>
 				<div class="ord__box" id="o-result" hidden>
 					<h2>🎬 הסרט שלך</h2>
