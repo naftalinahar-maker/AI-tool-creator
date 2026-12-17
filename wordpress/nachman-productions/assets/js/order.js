@@ -98,6 +98,8 @@
 					$('#o-pk-phone2').textContent = r.pay.phone || '';
 					if (r.pay.bit) { $('#o-pk-bit').href = r.pay.bit; $('#o-pk-bit').hidden = false; }
 					if (r.pay.paybox) { $('#o-pk-paybox').href = r.pay.paybox; $('#o-pk-paybox').hidden = false; }
+					var pl = (((window.NP_CONFIG || {}).paypalHosted || {}).packs || {})[size];
+					if (pl) { $('#o-pk-pplink').href = pl; $('#o-pk-pplink').hidden = false; $('#o-pk-claim').textContent = '✅ שילמתי (PayPal / ביט / פייבוקס)'; }
 					$('#o-pk-pay').hidden = false; $('#o-pk-go').hidden = true;
 				}).catch(function (err) { st.textContent = '⚠️ ' + err.message; $('#o-pk-go').disabled = false; });
 		});
@@ -303,6 +305,10 @@
 		});
 		if (s.claimed) { var c = $('#o-claim'); c.disabled = true; c.textContent = '✓ מחכה לאישור התשלום'; }
 		var hb = (window.NP_CONFIG && window.NP_CONFIG.paypalHosted) || {};
+		if (!p.paypal && hb.link) { // PayPal payment link: opens PayPal's page (card or PayPal account), then press "I paid"
+			var pl = $('#o-pplink'); pl.href = hb.link; pl.hidden = false;
+			if (!s.claimed) $('#o-claim').textContent = '✅ שילמתי (PayPal / ביט / פייבוקס)';
+		}
 		if (!p.paypal && hb.clientId && hb.buttonId) { // PayPal button made in PayPal's site: pay, then press "I paid"
 			var hs = document.createElement('script');
 			hs.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(hb.clientId) + '&components=hosted-buttons&disable-funding=venmo&currency=ILS';
