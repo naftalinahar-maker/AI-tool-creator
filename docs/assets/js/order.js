@@ -98,7 +98,7 @@
 					$('#o-pk-phone2').textContent = r.pay.phone || '';
 					if (r.pay.bit) { $('#o-pk-bit').href = r.pay.bit; $('#o-pk-bit').hidden = false; }
 					if (r.pay.paybox) { $('#o-pk-paybox').href = r.pay.paybox; $('#o-pk-paybox').hidden = false; }
-					var pl = (((window.NP_CONFIG || {}).paypalHosted || {}).packs || {})[size];
+					var pl = payLink(size);
 					if (pl) { $('#o-pk-pplink').href = pl; $('#o-pk-pplink').hidden = false; $('#o-pk-claim').textContent = '✅ שילמתי (PayPal / ביט / פייבוקס)'; }
 					$('#o-pk-pay').hidden = false; $('#o-pk-go').hidden = true;
 				}).catch(function (err) { st.textContent = '⚠️ ' + err.message; $('#o-pk-go').disabled = false; });
@@ -275,7 +275,8 @@
 				(o.thumb ? '<img src="' + esc(o.thumb) + '" alt="תמונה ממוזערת" loading="lazy">' : '') + '</figure>';
 		}).join('');
 		$('#o-pay').hidden = s.paid || s.status !== 'ready';
-		if ($('#o-price')) $('#o-price').textContent = s.price;
+		if ($('#o-price')) $('#o-price').textContent = (window.npBirthday && window.npBirthdayPct && (((window.NP_CONFIG || {}).paypalHosted || {}).birthday || {})['1'])
+			? Math.round(s.price * (100 - window.npBirthdayPct)) / 100 : s.price;
 		if (PAY_OPEN && !s.paid && s.status === 'ready') setupPay(s);
 		var dl = $('#o-dl');
 		dl.hidden = !s.paid;
@@ -288,6 +289,13 @@
 			$('#o-reviewed').hidden = !s.reviewed;
 			if (qs.get('review') && !s.reviewed) setTimeout(function () { $('#o-review').scrollIntoView({ behavior: 'smooth' }); }, 400);
 		}
+	}
+
+	// PayPal payment links from site settings; on Nachman's birthday (fx.js sets npBirthday) the discounted link wins.
+	function payLink(size) {
+		var hb = (window.NP_CONFIG && window.NP_CONFIG.paypalHosted) || {};
+		var bd = window.npBirthday ? (hb.birthday || {}) : {};
+		return bd[size] || (size === '1' ? hb.link : (hb.packs || {})[size]) || '';
 	}
 
 	var paySetUp = false;
@@ -305,8 +313,12 @@
 		});
 		if (s.claimed) { var c = $('#o-claim'); c.disabled = true; c.textContent = '✓ מחכה לאישור התשלום'; }
 		var hb = (window.NP_CONFIG && window.NP_CONFIG.paypalHosted) || {};
+		var bdLink = window.npBirthday && (hb.birthday || {})['1'];
+		if (bdLink) { // birthday: discounted PayPal button + price
+			hb = { clientId: hb.clientId, buttonId: bdLink.split('/').pop(), link: bdLink };
+		}
 		if (!p.paypal && hb.link) { // PayPal payment link: opens PayPal's page (card or PayPal account), then press "I paid"
-			var pl = $('#o-pplink'); pl.href = hb.link; pl.hidden = false;
+			var pl = $('#o-pplink'); pl.href = payLink('1') || hb.link; pl.hidden = false;
 			if (!s.claimed) $('#o-claim').textContent = '✅ שילמתי (PayPal / ביט / פייבוקס)';
 		}
 		if (!p.paypal && hb.clientId && hb.buttonId) { // PayPal button made in PayPal's site: pay, then press "I paid"
