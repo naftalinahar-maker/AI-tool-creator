@@ -64,6 +64,9 @@
 	.ord__pay { text-align: center; }
 	.ord__pay .btn { margin: 4px; }
 	.ord [hidden] { display: none !important; }
+	.ord__pics { display: flex; justify-content: center; gap: 10px; margin: 0 0 12px; flex-wrap: wrap; }
+	.ord__pics label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 700; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .2); cursor: pointer; margin: 0; }
+	.ord__pics input { width: auto; margin: 0; }
 	.ord__mode { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 12px; }
 	.ord__mode button { font: inherit; font-weight: 700; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: inherit; cursor: pointer; }
 	.ord__mode button.is-on { background: var(--fire, #ff8a1f); border-color: transparent; color: #111; }
@@ -126,7 +129,13 @@
 						<button type="button" class="is-on" data-mode="files" role="tab" aria-selected="true">📤 יש לי סרטונים ותמונות</button>
 						<button type="button" data-mode="idea" role="tab" aria-selected="false">✨ אין לי חומרים: צרו לי סרטון מרעיון</button>
 					</div>
-					<p class="ord__small" id="o-idea-note" hidden>כותבים רעיון, ואנחנו מכינים סרטון שלם: תסריט, תמונות, קריינות בעברית וכתוביות.</p>
+					<div id="o-idea-note" hidden>
+						<p class="ord__small">כותבים רעיון, ואנחנו מכינים סרטון שלם: תסריט, תמונות, קריינות בעברית וכתוביות.</p>
+						<div class="ord__pics">
+							<label><input type="radio" name="pics" value="photos" checked> 📷 תמונות אמיתיות</label>
+							<label><input type="radio" name="pics" value="cards"> 🎨 רקעים צבעוניים</label>
+						</div>
+					</div>
 					<label class="ord__drop" id="o-drop"><span>🎬</span><b>לחצו להעלאת סרטונים ותמונות</b><small>או גררו לכאן · עד 30 דקות</small>
 						<input id="o-mats" type="file" multiple accept="video/*,image/*" hidden></label>
 					<ul class="ord__files" id="o-files"></ul>
@@ -263,7 +272,7 @@
 <script src="assets/js/ui.js?v=95f98fa4dd" defer></script>
 <script src="assets/js/more.js?v=d3dcefc640" defer></script>
 <script src="assets/js/site-config.js" defer></script>
-<script src="assets/js/order.js?v=ca9a24edee" defer></script>
+<script src="assets/js/order.js?v=adb7dd9ed6" defer></script>
 <script src="assets/js/fx.js?v=e1fc7f30b1" defer></script>
 </body>
 </html>

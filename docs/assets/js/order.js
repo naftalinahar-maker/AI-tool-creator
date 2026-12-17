@@ -124,7 +124,7 @@
 	});
 
 	function filesToSend() {
-		var out = mode === 'idea' ? [{ file: new File([$('#o-request').value.trim()], 'brief__idea.txt', { type: 'text/plain' }), name: 'brief__idea.txt' }]
+		var out = mode === 'idea' ? [{ file: new File([$('#o-request').value.trim() + '\n[pictures:' + ((document.querySelector('input[name=pics]:checked') || {}).value || 'photos') + ']'], 'brief__idea.txt', { type: 'text/plain' }), name: 'brief__idea.txt' }]
 			: picked.mats.map(function (f) { return { file: f, name: f.name }; });
 		if (picked.logo) out.push({ file: picked.logo, name: 'logo__' + picked.logo.name });
 		if (picked.music) out.push({ file: picked.music, name: 'music__' + picked.music.name });
