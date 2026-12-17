@@ -5,7 +5,7 @@ window.NP_CONFIG = {
  "paypalHosted": {
   "clientId": "BAALc0CRPc765d1X9WVdpPcfTaxdqQHqyF5pcK3b1em4IKRc_uTNrrgNYTh3mARn6EuQZpuhUXldYYcYbQ",
   "buttonId": "BC9FNQXT3CQHE",
-  "link": "https://www.paypal.com/ncp/payment/BC9FNQXT3CQHE", "packs": {"10": "https://www.paypal.com/ncp/payment/579BNNWDCPHPA", "20": "https://www.paypal.com/ncp/payment/79BXRVLW8Z5NU"}, "birthday": {"1": "https://www.paypal.com/ncp/payment/634564HZLSBNW", "10": "", "20": "https://www.paypal.com/ncp/payment/Q92BMKJWC7RYY"}
+  "link": "https://www.paypal.com/ncp/payment/BC9FNQXT3CQHE", "packs": {"10": "https://www.paypal.com/ncp/payment/579BNNWDCPHPA", "20": "https://www.paypal.com/ncp/payment/79BXRVLW8Z5NU"}, "birthday": {"1": "https://www.paypal.com/ncp/payment/634564HZLSBNW", "10": "https://www.paypal.com/ncp/payment/Q92BMKJWC7RYY", "20": ""}
  },
  "rotator": [
   "סרטים",
