@@ -9,7 +9,7 @@
 			el = document.createElement('div');
 			el.id = 'np-protect-toast';
 			el.setAttribute('role', 'status');
-			el.textContent = '© התוכן באתר שייך לנחמן הפקות';
+			el.textContent = ((window.NP_I18N || {})['© התוכן באתר שייך לנחמן הפקות'] || '© התוכן באתר שייך לנחמן הפקות');
 			el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;' +
 				'background:rgba(11,8,7,.92);color:#ffcf5a;border:1px solid rgba(255,138,31,.6);border-radius:999px;' +
 				'padding:10px 20px;font:700 15px/1.2 Heebo,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6);' +

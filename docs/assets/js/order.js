@@ -6,13 +6,15 @@
 	var API = (window.NP_CONFIG && window.NP_CONFIG.videoBackend) || '';
 	var $ = function (s) { return document.querySelector(s); };
 	var CHUNK = 8 * 1024 * 1024;
-	var FORMAT_HE = { reels: 'רילס / סטורי / טיקטוק', youtube: 'יוטיוב', square: 'ריבוע', portrait: 'פוסט לאורך' };
+	// T(): the page's language. Hebrew pages have no dictionary, so the Hebrew text below is used as is.
+	var T = function (s) { var d = window.NP_I18N || {}, a = arguments, t = d[s] != null ? d[s] : s; return t.replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); };
+	var FORMAT_HE = { reels: T('רילס / סטורי / טיקטוק'), youtube: T('יוטיוב'), square: T('ריבוע'), portrait: T('פוסט לאורך') };
 	var qs = new URLSearchParams(location.search);
 
 	function post(body) {
 		return fetch(API, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
 			.then(function (r) { return r.json(); })
-			.then(function (j) { if (!j.ok) throw new Error(j.error || 'שגיאה'); return j; });
+			.then(function (j) { if (!j.ok) throw new Error(j.error || T('שגיאה')); return j; });
 	}
 	function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
 	function fmtBytes(n) { return n > 1e9 ? (n / 1e9).toFixed(1) + 'GB' : Math.max(1, Math.round(n / 1e6)) + 'MB'; }
@@ -29,11 +31,11 @@
 	function renderList() {
 		var ul = $('#o-files'), all = picked.mats.concat(picked.logo ? [picked.logo] : [], picked.music ? [picked.music] : []);
 		ul.innerHTML = all.map(function (f) {
-			var tag = f === picked.logo ? ' (לוגו)' : f === picked.music ? ' (מוזיקה)' : '';
+			var tag = f === picked.logo ? ' (' + T('לוגו') + ')' : f === picked.music ? ' (' + T('מוזיקה') + ')' : '';
 			return '<li>' + (/^image/.test(f.type) ? '🖼️' : /^audio/.test(f.type) ? '🎵' : '🎬') + ' ' + esc(f.name) + tag + ' <small>' + fmtBytes(f.size) + '</small></li>';
 		}).join('');
 		var tot = all.reduce(function (s, f) { return s + f.size; }, 0);
-		$('#o-total').textContent = all.length ? all.length + ' קבצים · ' + fmtBytes(tot) : '';
+		$('#o-total').textContent = all.length ? T('{0} קבצים · {1}', all.length, fmtBytes(tot)) : '';
 	}
 	function addMats(list) {
 		Array.prototype.forEach.call(list, function (f) {
@@ -63,9 +65,9 @@
 		var k = $('#o-pkg'); if (k && k.closest('label')) k.closest('label').remove();
 		var ki = $('#o-pkg-info'); if (ki) ki.remove();
 		var lead = document.querySelector('.ord .section__lead');
-		if (lead) lead.textContent = 'בלי הרשמה: הסרט מופיע כאן בדף, עם תצוגה מקדימה בחינם.';
+		if (lead) lead.textContent = T('בלי הרשמה: הסרט מופיע כאן בדף, עם תצוגה מקדימה בחינם.');
 		var pay = $('#o-pay');
-		if (pay) pay.innerHTML = '<h2>✨ זו התצוגה המקדימה שלך</h2><p>התשלום על הסרט המלא עוד לא פתוח באתר. בינתיים התצוגה המקדימה בחינם.</p>';
+		if (pay) pay.innerHTML = '<h2>✨ ' + T('זו התצוגה המקדימה שלך') + '</h2><p>' + T('התשלום על הסרט המלא עוד לא פתוח באתר. בינתיים התצוגה המקדימה בחינם.') + '</p>';
 	}
 
 	function setupPkg() {
@@ -77,7 +79,7 @@
 				var c = inp.value.trim().toUpperCase();
 				if (c.length < 8) { info.textContent = ''; return; }
 				post({ action: 'pkg_check', code: c }).then(function (r) {
-					info.textContent = '✅ קוד תקין: נשארו ' + r.left + ' מתוך ' + r.size + ' סרטונים. ההזמנה הזו לא תעלה כסף.';
+					info.textContent = T('✅ קוד תקין: נשארו {0} מתוך {1} סרטונים. ההזמנה הזו לא תעלה כסף.', r.left, r.size);
 					try { localStorage.setItem('np-pkg', c); } catch (e) { }
 				}).catch(function (e) { info.textContent = '⚠️ ' + e.message; });
 			};
@@ -90,7 +92,7 @@
 		f.addEventListener('submit', function (e) {
 			e.preventDefault();
 			var st = $('#o-pk-status'), size = (f.querySelector('input[name=pkgsize]:checked') || {}).value || '10';
-			$('#o-pk-go').disabled = true; st.textContent = 'רגע…';
+			$('#o-pk-go').disabled = true; st.textContent = T('רגע…');
 			post({ action: 'pkg_buy', size: size, name: $('#o-pk-name').value.trim(), email: $('#o-pk-email').value.trim(), phone: $('#o-pk-phone').value.trim() })
 				.then(function (r) {
 					tok = r.token; st.textContent = '';
@@ -99,7 +101,7 @@
 					if (r.pay.bit) { $('#o-pk-bit').href = r.pay.bit; $('#o-pk-bit').hidden = false; }
 					if (r.pay.paybox) { $('#o-pk-paybox').href = r.pay.paybox; $('#o-pk-paybox').hidden = false; }
 					var pl = payLink(size);
-					if (pl) { $('#o-pk-pplink').href = pl; $('#o-pk-pplink').hidden = false; $('#o-pk-claim').textContent = '✅ שילמתי (PayPal / ביט / פייבוקס)'; }
+					if (pl) { $('#o-pk-pplink').href = pl; $('#o-pk-pplink').hidden = false; $('#o-pk-claim').textContent = T('✅ שילמתי (PayPal / ביט / פייבוקס)'); }
 					$('#o-pk-pay').hidden = false; $('#o-pk-go').hidden = true;
 				}).catch(function (err) { st.textContent = '⚠️ ' + err.message; $('#o-pk-go').disabled = false; });
 		});
@@ -107,7 +109,7 @@
 			var st = $('#o-pk-status');
 			this.disabled = true;
 			post({ action: 'pkg_claim', token: tok, method: 'ביט/פייבוקס' }).then(function () {
-				st.textContent = '🙏 תודה! ברגע שנאשר את התשלום, הקוד יישלח אליך במייל.';
+				st.textContent = T('🙏 תודה! ברגע שנאשר את התשלום, הקוד יישלח אליך במייל.');
 			}).catch(function (err) { st.textContent = '⚠️ ' + err.message; });
 		});
 	}
@@ -120,8 +122,8 @@
 			var idea = mode === 'idea';
 			['#o-drop', '#o-files', '#o-total'].forEach(function (q) { var e = $(q); if (e) e.hidden = idea; });
 			$('#o-idea-note').hidden = !idea;
-			$('#o-req-label').textContent = idea ? 'על מה הסרטון? כתבו את הרעיון (למי, כמה זמן, איזה סגנון)' : 'על מה הסרטון ומה לעשות איתו?';
-			$('#o-request').placeholder = idea ? 'למשל: סרטון של 40 שניות לחנוכה, מרגש, על משפחה שמדליקה נרות. קריינית.' : 'למשל: שיעור של הרב כהן על אמונה. רילס של דקה מהקטע הכי מרגש, עם כתוביות.';
+			$('#o-req-label').textContent = idea ? T('על מה הסרטון? כתבו את הרעיון (למי, כמה זמן, איזה סגנון)') : T('על מה הסרטון ומה לעשות איתו?');
+			$('#o-request').placeholder = idea ? T('למשל: סרטון של 40 שניות לחנוכה, מרגש, על משפחה שמדליקה נרות. קריינית.') : T('למשל: שיעור של הרב כהן על אמונה. רילס של דקה מהקטע הכי מרגש, עם כתוביות.');
 		});
 	});
 
@@ -135,12 +137,12 @@
 
 	function startOrder() {
 		var list = filesToSend();
-		if (mode === 'idea') { if ($('#o-request').value.trim().length < 8) return setStatus('כתבו כמה מילים על הרעיון של הסרטון 🙂', true); }
-		else if (!picked.mats.length) return setStatus('צריך לבחור לפחות סרטון או תמונה אחת 🙂', true);
+		if (mode === 'idea') { if ($('#o-request').value.trim().length < 8) return setStatus(T('כתבו כמה מילים על הרעיון של הסרטון 🙂'), true); }
+		else if (!picked.mats.length) return setStatus(T('צריך לבחור לפחות סרטון או תמונה אחת 🙂'), true);
 		var formats = Array.prototype.map.call(document.querySelectorAll('input[name=fmt]:checked'), function (c) { return c.value; });
-		if (!formats.length) return setStatus('בחרו לפחות גודל אחד', true);
+		if (!formats.length) return setStatus(T('בחרו לפחות גודל אחד'), true);
 		var btn = $('#o-go'); btn.disabled = true;
-		setStatus('פותח הזמנה…');
+		setStatus(T('פותח הזמנה…'));
 		var body = {
 			action: 'create', origin: location.origin, name: $('#o-name').value.trim(), email: $('#o-email').value.trim(),
 			phone: $('#o-phone').value.trim(), request: $('#o-request').value.trim(), formats: formats,
@@ -158,19 +160,19 @@
 					return uploadOne(x, res.uploads[i].url, res, function (b) {
 						var p = Math.floor(100 * (doneBytes + b) / total);
 						$('#o-bar-fill').style.width = p + '%';
-						setStatus('מעלה ' + (i + 1) + '/' + list.length + ': ' + x.name + ' – ' + p + '% · לא לסגור את הדף עד סוף ההעלאה');
+						setStatus(T('מעלה {0}/{1}: {2} – {3}% · לא לסגור את הדף עד סוף ההעלאה', i + 1, list.length, x.name, p));
 					}).then(function () { doneBytes += x.file.size; });
 				});
 			});
 			return chain.then(function () {
-				setStatus('כל הקבצים הועלו ✓ שולח לעריכה…');
+				setStatus(T('כל הקבצים הועלו ✓ שולח לעריכה…'));
 				return post({ action: 'submit', id: res.id, token: res.token });
 			}).then(function () {
 				location.href = 'order.html?id=' + encodeURIComponent(res.id) + '&t=' + encodeURIComponent(res.token);
 			});
 		}).catch(function (err) {
 			btn.disabled = false;
-			setStatus('לא הצלחנו: ' + err.message + ' – נסו שוב, או כתבו לנו בוואטסאפ', true);
+			setStatus(T('לא הצלחנו: {0} – נסו שוב, או כתבו לנו בוואטסאפ', err.message), true);
 		});
 	}
 
@@ -198,11 +200,11 @@
 						var rg = xhr.getResponseHeader('Range');
 						off = rg ? Number(rg.split('-')[1]) + 1 : end; tries = 0; return next();
 					}
-					retry('שגיאה ' + xhr.status);
+					retry(T('שגיאה') + ' ' + xhr.status);
 				};
 				xhr.onerror = function () {
 					if (off === 0 && tries === 0) { var e = new Error('cors'); e.cors = true; return reject(e); }
-					retry('בעיית רשת');
+					retry(T('בעיית רשת'));
 				};
 				xhr.send(f.slice(off, end));
 			}
@@ -251,28 +253,30 @@
 	function show(s) {
 		var first = lastStatus !== s.status;
 		lastStatus = s.status;
-		$('#o-hello').textContent = 'שלום ' + (s.name || '') + ' 👋 הזמנה \u2066' + s.id + '\u2069';
-		$('#o-msg').textContent = s.statusText + (s.message && s.message !== s.statusText ? ' · ' + s.message : '');
+		$('#o-hello').textContent = T('שלום {0} 👋 הזמנה {1}', s.name || '', '\u2066' + s.id + '\u2069');
+		// translated pages: status from the page's dictionary; the server's Hebrew progress notes are left out
+		var stText = window.NP_I18N ? T('@' + s.status) : s.statusText;
+		$('#o-msg').textContent = (stText.charAt(0) === '@' ? s.statusText : stText) + (!window.NP_I18N && s.message && s.message !== s.statusText ? ' · ' + s.message : '');
 		var working = ['uploading', 'queued', 'processing'].indexOf(s.status) > -1;
 		var ORDER = ['sent', 'queued', 'processing', 'ready'];
 		var at = { uploading: 0, queued: 1, processing: 2, ready: 3, delivered: 3 }[s.status];
 		document.querySelectorAll('#o-steps li').forEach(function (li, i) {
 			li.className = at === undefined ? '' : (i < at || (i === 3 && at === 3) ? 'is-done' : (i === at ? 'is-now' : ''));
 		});
-		if (!PAY_OPEN && s.status === 'ready' && !s.paid) $('#o-msg').textContent = 'הסרט מוכן! התצוגה המקדימה כאן למטה 👇';
+		if (!PAY_OPEN && s.status === 'ready' && !s.paid) $('#o-msg').textContent = T('הסרט מוכן! התצוגה המקדימה כאן למטה 👇');
 		$('#o-prog').hidden = !working;
 		$('#o-prog-fill').style.width = Math.max(3, s.progress) + '%';
 		$('#o-wait').hidden = !working;
-		if (s.status === 'failed') $('#o-msg').textContent = 'הייתה תקלה בעריכה. נחמן קיבל הודעה ויחזור אליך בהקדם 🙏';
+		if (s.status === 'failed') $('#o-msg').textContent = T('הייתה תקלה בעריכה. נחמן קיבל הודעה ויחזור אליך בהקדם 🙏');
 		if (!first && !(s.paid && !$('#o-dl').childElementCount)) return;
 		var res = $('#o-result');
 		res.hidden = !s.outputs.length;
 		if (s.summary) $('#o-summary').textContent = '✂️ ' + s.summary;
 		$('#o-previews').innerHTML = s.outputs.map(function (o) {
 			var tall = o.height > o.width;
-			return '<figure class="ord__pv' + (tall ? ' is-tall' : '') + '"><figcaption>' + esc(FORMAT_HE[o.format] || o.format) + ' · ' + Math.round(o.duration) + ' שנ׳</figcaption>' +
-				(s.paid ? '' : '<iframe src="' + esc(o.preview) + '" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="תצוגה מקדימה"></iframe>') +
-				(o.thumb ? '<img src="' + esc(o.thumb) + '" alt="תמונה ממוזערת" loading="lazy">' : '') + '</figure>';
+			return '<figure class="ord__pv' + (tall ? ' is-tall' : '') + '"><figcaption>' + esc(FORMAT_HE[o.format] || o.format) + ' · ' + Math.round(o.duration) + ' ' + T('שנ׳') + '</figcaption>' +
+				(s.paid ? '' : '<iframe src="' + esc(o.preview) + '" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="' + T('תצוגה מקדימה') + '"></iframe>') +
+				(o.thumb ? '<img src="' + esc(o.thumb) + '" alt="' + T('תמונה ממוזערת') + '" loading="lazy">' : '') + '</figure>';
 		}).join('');
 		$('#o-pay').hidden = s.paid || s.status !== 'ready';
 		if ($('#o-price')) $('#o-price').textContent = (window.npBirthday && window.npBirthdayPct && (((window.NP_CONFIG || {}).paypalHosted || {}).birthday || {})['1'])
@@ -281,10 +285,10 @@
 		var dl = $('#o-dl');
 		dl.hidden = !s.paid;
 		if (s.paid) {
-			dl.innerHTML = '<h3>🎉 תודה! הסרט שלך מוכן להורדה</h3>' + s.outputs.map(function (o) {
+			dl.innerHTML = '<h3>' + T('🎉 תודה! הסרט שלך מוכן להורדה') + '</h3>' + s.outputs.map(function (o) {
 				return '<p><a class="btn btn--fire" href="' + esc(o.download) + '" target="_blank" rel="noopener">⬇️ ' + esc(FORMAT_HE[o.format] || o.format) +
-					' (' + o.width + '×' + o.height + ')</a> ' + (o.thumbDownload ? '<a class="btn btn--ghost" href="' + esc(o.thumbDownload) + '" target="_blank" rel="noopener">🖼️ תמונה ממוזערת</a>' : '') + '</p>';
-			}).join('') + '<p class="ord__small">שלחנו את הקישורים גם למייל. הם פעילים 30 יום.</p>';
+					' (' + o.width + '×' + o.height + ')</a> ' + (o.thumbDownload ? '<a class="btn btn--ghost" href="' + esc(o.thumbDownload) + '" target="_blank" rel="noopener">🖼️ ' + T('תמונה ממוזערת') + '</a>' : '') + '</p>';
+			}).join('') + '<p class="ord__small">' + T('שלחנו את הקישורים גם למייל. הם פעילים 30 יום.') + '</p>';
 			$('#o-review').hidden = s.reviewed;
 			$('#o-reviewed').hidden = !s.reviewed;
 			if (qs.get('review') && !s.reviewed) setTimeout(function () { $('#o-review').scrollIntoView({ behavior: 'smooth' }); }, 400);
@@ -308,10 +312,10 @@
 		$('#o-claim').addEventListener('click', function () {
 			var m = $('#o-claim'); m.disabled = true;
 			post({ action: 'paid_claim', id: oid, token: otk, method: 'bit/paybox' }).then(function () {
-				m.textContent = '✓ קיבלנו! ברגע שנחמן יראה את התשלום, הסרט יישלח אליך (גם במייל)';
+				m.textContent = T('✓ קיבלנו! ברגע שנחמן יראה את התשלום, הסרט יישלח אליך (גם במייל)');
 			}).catch(function (e) { m.disabled = false; alert(e.message); });
 		});
-		if (s.claimed) { var c = $('#o-claim'); c.disabled = true; c.textContent = '✓ מחכה לאישור התשלום'; }
+		if (s.claimed) { var c = $('#o-claim'); c.disabled = true; c.textContent = T('✓ מחכה לאישור התשלום'); }
 		var hb = (window.NP_CONFIG && window.NP_CONFIG.paypalHosted) || {};
 		var bdLink = window.npBirthday && (hb.birthday || {})['1'];
 		if (bdLink) { // birthday: discounted PayPal button + price
@@ -319,7 +323,7 @@
 		}
 		if (!p.paypal && hb.link) { // PayPal payment link: opens PayPal's page (card or PayPal account), then press "I paid"
 			var pl = $('#o-pplink'); pl.href = payLink('1') || hb.link; pl.hidden = false;
-			if (!s.claimed) $('#o-claim').textContent = '✅ שילמתי (PayPal / ביט / פייבוקס)';
+			if (!s.claimed) $('#o-claim').textContent = T('✅ שילמתי (PayPal / ביט / פייבוקס)');
 		}
 		if (!p.paypal && hb.clientId && hb.buttonId) { // PayPal button made in PayPal's site: pay, then press "I paid"
 			var hs = document.createElement('script');
@@ -327,7 +331,7 @@
 			hs.onload = function () {
 				$('#o-paypal-wrap').hidden = false;
 				window.paypal.HostedButtons({ hostedButtonId: hb.buttonId }).render('#o-paypal');
-				$('#o-claim').textContent = '✅ שילמתי (PayPal / ביט / פייבוקס)';
+				$('#o-claim').textContent = T('✅ שילמתי (PayPal / ביט / פייבוקס)');
 			};
 			document.head.appendChild(hs);
 		}
@@ -344,9 +348,9 @@
 					},
 					onApprove: function (d, actions) {
 						return actions.order.capture().then(function () {
-							$('#o-paystatus').textContent = 'מאמת את התשלום…';
+							$('#o-paystatus').textContent = T('מאמת את התשלום…');
 							return post({ action: 'paypal_verify', id: oid, token: otk, orderID: d.orderID });
-						}).then(function () { $('#o-paystatus').textContent = '✓ שולם!'; lastStatus = ''; poll(); })
+						}).then(function () { $('#o-paystatus').textContent = T('✓ שולם!'); lastStatus = ''; poll(); })
 							.catch(function (e) { $('#o-paystatus').textContent = e.message; });
 					}
 				}).render('#o-paypal');
