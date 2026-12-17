@@ -64,6 +64,9 @@
 	.ord__pay { text-align: center; }
 	.ord__pay .btn { margin: 4px; }
 	.ord [hidden] { display: none !important; }
+	.ord__mode { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 12px; }
+	.ord__mode button { font: inherit; font-weight: 700; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: inherit; cursor: pointer; }
+	.ord__mode button.is-on { background: var(--fire, #ff8a1f); border-color: transparent; color: #111; }
 	.ord__got { background: rgba(31, 138, 76, .18); border: 1px solid rgba(31, 138, 76, .6); border-radius: 12px; padding: 10px 14px; font-weight: 700; text-align: center; margin: 0 0 12px; }
 	.ord__steps { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; margin: 10px 0 14px; }
 	.ord__steps li { padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .2); opacity: .5; font-weight: 700; font-size: .95em; }
@@ -119,11 +122,16 @@
 			<p style="text-align:center"><a class="btn btn--ghost" id="o-last" hidden href="#">🎬 לסרט שלי (ההזמנה האחרונה)</a></p>
 			<div class="ord__one" id="oform-wrap">
 				<form class="ord__box" id="oform">
+					<div class="ord__mode" role="tablist">
+						<button type="button" class="is-on" data-mode="files" role="tab" aria-selected="true">📤 יש לי סרטונים ותמונות</button>
+						<button type="button" data-mode="idea" role="tab" aria-selected="false">✨ אין לי חומרים: צרו לי סרטון מרעיון</button>
+					</div>
+					<p class="ord__small" id="o-idea-note" hidden>כותבים רעיון, ואנחנו מכינים סרטון שלם: תסריט, תמונות, קריינות בעברית וכתוביות.</p>
 					<label class="ord__drop" id="o-drop"><span>🎬</span><b>לחצו להעלאת סרטונים ותמונות</b><small>או גררו לכאן · עד 30 דקות</small>
 						<input id="o-mats" type="file" multiple accept="video/*,image/*" hidden></label>
 					<ul class="ord__files" id="o-files"></ul>
 					<p class="ord__small" id="o-total"></p>
-					<label>על מה הסרטון ומה לעשות איתו?
+					<label><span id="o-req-label">על מה הסרטון ומה לעשות איתו?</span>
 						<textarea id="o-request" rows="3" placeholder="למשל: שיעור של הרב כהן על אמונה. רילס של דקה מהקטע הכי מרגש, עם כתוביות."></textarea></label>
 					<div class="ord__row">
 						<label>שם<input id="o-name" required autocomplete="name"></label>
@@ -195,7 +203,7 @@
 					</ol>
 					<p id="o-msg" style="font-weight:700">טוען…</p>
 					<div class="ord__bar" id="o-prog"><i id="o-prog-fill"></i></div>
-					<p class="ord__small" id="o-wait">העריכה לוקחת בדרך כלל בין 15 דקות לשעה. הסרט יופיע כאן בדף. אפשר לסגור ולחזור לכאן מאותו מכשיר דרך "העלאה לעריכה".</p>
+					<p class="ord__small" id="o-wait">העריכה לוקחת בדרך כלל בין 15 דקות לשעה. הסרט יופיע כאן בדף. <b>אפשר לסגור את הדף עכשיו</b>, העריכה ממשיכה בשרת. חוזרים לכאן מאותו מכשיר דרך "העלאה לעריכה" ← "🎬 לסרט שלי".</p>
 				</div>
 				<div class="ord__box" id="o-result" hidden>
 					<h2>🎬 הסרט שלך</h2>
@@ -255,7 +263,7 @@
 <script src="assets/js/ui.js?v=95f98fa4dd" defer></script>
 <script src="assets/js/more.js?v=d3dcefc640" defer></script>
 <script src="assets/js/site-config.js" defer></script>
-<script src="assets/js/order.js?v=a2159629e1" defer></script>
+<script src="assets/js/order.js?v=ca9a24edee" defer></script>
 <script src="assets/js/fx.js?v=e1fc7f30b1" defer></script>
 </body>
 </html>

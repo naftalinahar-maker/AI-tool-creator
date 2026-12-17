@@ -110,8 +110,22 @@
 		});
 	}
 
+	var mode = 'files';
+	document.querySelectorAll('.ord__mode button').forEach(function (b) {
+		b.addEventListener('click', function () {
+			mode = b.getAttribute('data-mode');
+			document.querySelectorAll('.ord__mode button').forEach(function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); });
+			var idea = mode === 'idea';
+			['#o-drop', '#o-files', '#o-total'].forEach(function (q) { var e = $(q); if (e) e.hidden = idea; });
+			$('#o-idea-note').hidden = !idea;
+			$('#o-req-label').textContent = idea ? 'על מה הסרטון? כתבו את הרעיון (למי, כמה זמן, איזה סגנון)' : 'על מה הסרטון ומה לעשות איתו?';
+			$('#o-request').placeholder = idea ? 'למשל: סרטון של 40 שניות לחנוכה, מרגש, על משפחה שמדליקה נרות. קריינית.' : 'למשל: שיעור של הרב כהן על אמונה. רילס של דקה מהקטע הכי מרגש, עם כתוביות.';
+		});
+	});
+
 	function filesToSend() {
-		var out = picked.mats.map(function (f) { return { file: f, name: f.name }; });
+		var out = mode === 'idea' ? [{ file: new File([$('#o-request').value.trim()], 'brief__idea.txt', { type: 'text/plain' }), name: 'brief__idea.txt' }]
+			: picked.mats.map(function (f) { return { file: f, name: f.name }; });
 		if (picked.logo) out.push({ file: picked.logo, name: 'logo__' + picked.logo.name });
 		if (picked.music) out.push({ file: picked.music, name: 'music__' + picked.music.name });
 		return out;
@@ -119,7 +133,8 @@
 
 	function startOrder() {
 		var list = filesToSend();
-		if (!picked.mats.length) return setStatus('צריך לבחור לפחות סרטון או תמונה אחת 🙂', true);
+		if (mode === 'idea') { if ($('#o-request').value.trim().length < 8) return setStatus('כתבו כמה מילים על הרעיון של הסרטון 🙂', true); }
+		else if (!picked.mats.length) return setStatus('צריך לבחור לפחות סרטון או תמונה אחת 🙂', true);
 		var formats = Array.prototype.map.call(document.querySelectorAll('input[name=fmt]:checked'), function (c) { return c.value; });
 		if (!formats.length) return setStatus('בחרו לפחות גודל אחד', true);
 		var btn = $('#o-go'); btn.disabled = true;
@@ -141,7 +156,7 @@
 					return uploadOne(x, res.uploads[i].url, res, function (b) {
 						var p = Math.floor(100 * (doneBytes + b) / total);
 						$('#o-bar-fill').style.width = p + '%';
-						setStatus('מעלה ' + (i + 1) + '/' + list.length + ': ' + x.name + ' – ' + p + '%');
+						setStatus('מעלה ' + (i + 1) + '/' + list.length + ': ' + x.name + ' – ' + p + '% · לא לסגור את הדף עד סוף ההעלאה');
 					}).then(function () { doneBytes += x.file.size; });
 				});
 			});
