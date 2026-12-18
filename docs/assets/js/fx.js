@@ -1135,14 +1135,14 @@
 	var mName = String(B.month || 'טבת').replace(/['׳"״]/g, '').trim();
 	var bMonth = MONTHS[mName] || ['Tevet'], bDay = +B.day || 7;
 	var pct = Math.max(0, Math.min(90, +(B.discount != null ? B.discount : 25)));
-	var days = -1, target = null;
+	var days = -1, target = null, mLat = "";
 	try {
 		var fmt = new Intl.DateTimeFormat('en-u-ca-hebrew', { month: 'long', day: 'numeric' });
 		var now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
 		for (var i = 0; i <= 390; i++) {
 			var o = {};
 			fmt.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
-			if (bMonth.indexOf(o.month) > -1 && +o.day === bDay) { days = i; target = new Date(d.getFullYear(), d.getMonth(), d.getDate()); break; }
+			if (bMonth.indexOf(o.month) > -1 && +o.day === bDay) { days = i; mLat = o.month; target = new Date(d.getFullYear(), d.getMonth(), d.getDate()); break; }
 			d.setDate(d.getDate() + 1);
 		}
 	} catch (e) { return; }
@@ -1154,7 +1154,7 @@
 		s += t[n];
 		return s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳';
 	};
-	var when = heb(bDay) + ' ב' + mName;
+	var when = /^he/.test(document.documentElement.lang || 'he') ? heb(bDay) + ' ב' + mName : bDay + ' ' + mLat;
 	var head = days === 1 ? 'מחר יום ההולדת של נחמן! 🎉' : 'יום ההולדת של נחמן מתקרב!';
 	var sub = pct ? 'ביום ההולדת (' + when + ') כל הזמנה מקבלת <b>' + pct + '% הנחה</b>. תכננו כבר עכשיו את הסרטון שלכם 🎈'
 		: 'ביום ההולדת (' + when + ') מחכה לכם הפתעה 🎈';

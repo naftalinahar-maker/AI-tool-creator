@@ -9,7 +9,7 @@ tools/i18n/<lang>.json maps those numbers to the translation. Change Hebrew text
 translate the new numbers, run the build. Hebrew left without a translation is reported.
 The parts of the home page that are Hebrew-only games/quiz/gift card are left out of the copies.
 """
-import json, os, re, sys
+import json, os, re, subprocess, sys
 from bs4 import BeautifulSoup, NavigableString, Comment, Doctype
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -25,10 +25,18 @@ LANGS = [
 ]
 ATTRS = ["alt", "title", "aria-label", "placeholder", "data-req", "data-package", "data-plan", "data-prefix"]
 # Hebrew-only interactive parts that are not copied (games, quiz, gift card, idea machine, promo, reviews)
-DROP = [".lang-select", "#reviews", "#quiz", "#gift", "#ideas > .container", "#promo", "#game", ".smartcalc",
-        ".process__tip", "a[href$='#game']", "a[href='thumb.html']", "a[href='tips.html']",
-        "script[type='application/ld+json']", "script[src*='fx.js']", "script[src*='pages-form.js']",
-        ".hunt-info", ".lang-switch"]
+DROP = [".lang-select", "#reviews", "script[type='application/ld+json']", "script[src*='reviews.js']", ".lang-switch",
+        "a[href='thumb.html']", "a[href='tips.html']", ".process__tip"]
+# Page scripts with Hebrew texts: each language gets its own translated copy in assets/js/i18n/<lang>/.
+# Their texts are numbered in tools/i18n/jsstrings.json (ids x1, x2, ...); site-config.js texts (ideas,
+# rotating words, availability line) are swapped in at run time by the translated fx.js.
+# talk.js (the chat with the pet dragon) understands only Hebrew, so its button is left out of the copies.
+JS_FILES = ["fx.js", "game.js", "matkot.js", "memory.js", "sevivon.js", "more.js"]
+CONFIG_JS = "site-config.js"
+# Kept in Hebrew: Hebrew-calendar month names and letters (the birthday date is worked out with them),
+# and the texts of messages that go to Nachman.
+KEEP_HEBREW = re.compile(r"^(תשרי|חשוון|חשון|כסלו|טבת|שבט|אדר|אדר א|אדר ב|ניסן|אייר|סיוון|סיון|תמוז|אב|אלול|[א-ת]|ט״ו|ט״ז|״|׳| ב|כרטיס מתנה)$"
+                         r"|הנחת יום הולדת של נחמן|הזמנת כרטיס מתנה|\nלמי: |\nממי: |\nמה: |\nהקדשה: |\nמייל של המזמין: ")
 # Shown on every translated page (the owner asked to say the translation was made with AI)
 AI_NOTE = {
     "en": "🤖 This page was translated from Hebrew with artificial intelligence (AI).",
@@ -105,12 +113,15 @@ JS_ALSO = ["12", "157", "187", "248"]
 
 def relink(soup, lang):
     for el in soup.find_all(True):
-        for a in ("href", "src", "data-src", "poster", "data-np-game"):
+        for a in ("href", "src", "data-src", "poster", "data-np-game", "data-np-memory"):
             v = el.get(a)
             if not isinstance(v, str) or not v or re.match(r"^(https?:|mailto:|tel:|#|data:|/|\.\./)", v):
                 continue
             if v.split("#")[0].split("?")[0] in KEEP_LOCAL:
                 continue
+            m = re.match(r"assets/js/([a-z-]+\.js)(.*)$", v)
+            if m and m.group(1) in JS_FILES:
+                el[a] = "../assets/js/i18n/%s/%s%s" % (lang, m.group(1), m.group(2)); continue
             el[a] = "../" + v
 
 
@@ -154,6 +165,62 @@ def alt_links(soup, page):
     hd.append(soup.new_tag("link", rel="alternate", hreflang="x-default", href=SITE + tail))
 
 
+
+def js_literals(path):
+    out = subprocess.run(["node", os.path.join(HERE, "jsstrings.cjs"), path], capture_output=True, text=True,
+                         env=dict(os.environ, NODE_PATH=os.environ.get("NODE_PATH", "") + os.pathsep + "/tmp/acorn/node_modules"))
+    if out.returncode:
+        sys.exit("jsstrings.cjs failed (npm i acorn?): " + out.stderr[-400:])
+    return json.loads(out.stdout)
+
+
+def extract_js():
+    path = os.path.join(HERE, "jsstrings.json")
+    old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+    have = {v: k for k, v in old.items()}
+    nxt = max([int(k[1:]) for k in old] + [0]) + 1
+    for f in JS_FILES + [CONFIG_JS]:
+        for lit in js_literals(os.path.join(DOCS, "assets", "js", f)):
+            v = lit["value"]
+            if v not in have and not KEEP_HEBREW.search(v):
+                old["x%d" % nxt] = v; have[v] = "x%d" % nxt; nxt += 1
+    json.dump(old, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print("script strings:", len(old))
+
+
+def build_js(code, tr):
+    """Translated copies of the page scripts; returns how many texts had no translation."""
+    ids = {v: k for k, v in json.load(open(os.path.join(HERE, "jsstrings.json"), encoding="utf-8")).items()}
+    outdir = os.path.join(DOCS, "assets", "js", "i18n", code)
+    os.makedirs(outdir, exist_ok=True)
+    miss = set()
+    for f in JS_FILES:
+        src_path = os.path.join(DOCS, "assets", "js", f)
+        src = open(src_path, encoding="utf-8").read()
+        lits = sorted(js_literals(src_path), key=lambda l: -l["start"])
+        for l in lits:
+            k = ids.get(l["value"])
+            if k and tr.get(k):
+                src = src[:l["start"]] + json.dumps(tr[k], ensure_ascii=False) + src[l["end"]:]
+            elif not KEEP_HEBREW.search(l["value"]):
+                miss.add(l["value"])
+        if f == "talk.js":  # the copy lives two folders deeper; keep finding vendor/web-llm.js
+            src = src.replace(".replace(/talk\\.js.*$/, '')", ".replace(/i18n\\/[a-z]+\\/talk\\.js.*$/, '')")
+        if f == "fx.js":
+            conf = {}
+            for l in js_literals(os.path.join(DOCS, "assets", "js", CONFIG_JS)):
+                k = ids.get(l["value"])
+                if k and tr.get(k): conf[l["value"]] = tr[k]
+            src = ("/* %s copy of fx.js, made by tools/i18n/build.py – do not edit by hand. */\n"
+                   "(function (c, D) { if (!c) return; var t = function (x) { return typeof x === 'string' && D[x] ? D[x] : x; };\n"
+                   "\tfor (var k in c) { if (Array.isArray(c[k])) c[k] = c[k].map(t); else c[k] = t(c[k]); } })(window.NP_CONFIG, %s);\n"
+                   % (code, json.dumps(conf, ensure_ascii=False))) + src
+        open(os.path.join(outdir, f), "w", encoding="utf-8").write(src)
+    if miss:
+        print("%s scripts: %d untranslated, e.g." % (code, len(miss)), *list(miss)[:4], sep="\n  ")
+    return len(miss)
+
+
 def build():
     strings = json.load(open(os.path.join(HERE, "strings.json"), encoding="utf-8"))
     ids = {v: k for k, v in strings.items()}
@@ -161,6 +228,7 @@ def build():
     for code, name, locale in LANGS:
         tr = json.load(open(os.path.join(HERE, code + ".json"), encoding="utf-8"))
         os.makedirs(os.path.join(DOCS, code), exist_ok=True)
+        missing_total += build_js(code, tr)
         js = {strings[k]: v for k, v in tr.items() if k in strings and (k.startswith("j") or k in JS_ALSO) and v}
         lost = [k for k in strings if k.startswith("j") and not tr.get(k)]
         if lost:
@@ -214,6 +282,6 @@ def build():
 
 if __name__ == "__main__":
     if "--extract" in sys.argv:
-        extract()
+        extract(); extract_js()
     else:
         sys.exit(1 if build() else 0)

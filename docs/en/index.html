@@ -61,7 +61,7 @@
 <span class="screen-reader-text">Menu</span>
 </button>
 <nav aria-label="Main menu" class="nav" id="site-nav">
-<ul class="nav__list"><li><a href="#services">Services</a></li><li><a href="#about">About me</a></li><li><a href="#videos">Videos</a></li><li><a href="#pricing">Prices</a></li><li><a href="#process">How it works</a></li><li><a href="#faq">FAQ</a></li><li><a href="order.html">Upload for editing</a></li><li><a href="#contact">Contact</a></li></ul> <button aria-label="Switch to light mode" aria-pressed="false" class="theme-toggle" type="button"><svg aria-hidden="true" class="i-sun" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="currentColor" r="4.5"></circle><g stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></g></svg><svg aria-hidden="true" class="i-moon" viewbox="0 0 24 24"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" fill="currentColor"></path></svg><span class="theme-toggle__label">Light mode</span></button>
+<ul class="nav__list"><li><a href="#services">Services</a></li><li><a href="#about">About me</a></li><li><a href="#videos">Videos</a></li><li><a href="#pricing">Prices</a></li><li><a href="#process">How it works</a></li><li><a href="#faq">FAQ</a></li><li><a href="order.html">Upload for editing</a></li><li><a href="#game">Games</a></li><li><a href="#contact">Contact</a></li></ul> <button aria-label="Switch to light mode" aria-pressed="false" class="theme-toggle" type="button"><svg aria-hidden="true" class="i-sun" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="currentColor" r="4.5"></circle><g stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></g></svg><svg aria-hidden="true" class="i-moon" viewbox="0 0 24 24"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" fill="currentColor"></path></svg><span class="theme-toggle__label">Light mode</span></button>
 
 <select aria-label="Language" class="lang-select" onchange="location.href=this.value"><option value="../">עברית</option><option selected="" value="./">English</option><option value="../fr/">Français</option><option value="../es/">Español</option><option value="../de/">Deutsch</option><option value="../it/">Italiano</option><option value="../pt/">Português</option></select><a class="btn btn--fire btn--sm nav__cta" href="order.html">Order editing</a>
 </nav>
@@ -316,14 +316,109 @@
 </div>
 <p class="plans__note">🔥 The cheapest prices around 🔥</p>
 <p class="plans__limit">📌 You can usually order up to 200 videos a month.</p>
-
+<div class="smartcalc reveal" data-packs='[[1, 20, "סרטון בודד"], [10, 180, "חבילת 10 סרטונים"], [20, 350, "חבילת 20 סרטונים"]]'>
+<div>
+<h3 class="smartcalc__title">🧮 Smart calculator</h3>
+<p class="smartcalc__q">How many videos do you need? We'll find you the best-value combination.</p>
+<div class="smartcalc__controls">
+<input aria-label="Number of videos" class="smartcalc__input" inputmode="numeric" max="60" min="1" type="number" value="5"/>
+<input aria-label="Number of videos" class="smartcalc__range" max="40" min="1" type="range" value="5"/>
+</div>
+</div>
+<div>
+<div aria-live="polite" class="smartcalc__result"></div>
+<a class="btn btn--fire btn--block smartcalc__cta" href="#contact">I want this</a>
+</div>
+</div>
 </div>
 </section>
 <!-- REVIEWS (filled by reviews.js from the order system) -->
 
 <!-- PROCESS -->
-
-
+<section class="section quiz" id="quiz">
+<div class="container container--narrow">
+<header class="section__head" style="margin-inline:auto;text-align:center">
+<p class="eyebrow">Not sure what to choose?</p>
+<h2 class="section__title">Which video <span class="text-fire">suits you?</span></h2>
+<p class="section__lead">3 short questions, and you'll know exactly which package is the best value for you.</p>
+</header>
+<div class="quiz__box" data-quiz="">
+<div aria-hidden="true" class="quiz__dots"><span class="quiz__dot"></span><span class="quiz__dot"></span><span class="quiz__dot"></span><span class="quiz__dot"></span></div>
+<div class="quiz__q">
+<p class="quiz__step">Question 1 of 3</p>
+<h3 class="quiz__title">What is the video for?</h3>
+<div class="quiz__opts">
+<button class="quiz__opt" data-v="event" type="button">🖼️ A family keepsake</button>
+<button class="quiz__opt" data-v="social" type="button">📱 Social media or YouTube</button>
+<button class="quiz__opt" data-v="biz" type="button">💼 For a business</button>
+</div>
+</div>
+<div class="quiz__q" hidden="">
+<p class="quiz__step">Question 2 of 3</p>
+<h3 class="quiz__title">How many videos will you need in the coming months?</h3>
+<div class="quiz__opts">
+<button class="quiz__opt" data-v="1" type="button">1️⃣ One video</button>
+<button class="quiz__opt" data-v="10" type="button">🔟 About 2 to 10</button>
+<button class="quiz__opt" data-v="20" type="button">🚀 More than 10</button>
+</div>
+</div>
+<div class="quiz__q" hidden="">
+<p class="quiz__step">Question 3 of 3</p>
+<h3 class="quiz__title">How long is each video?</h3>
+<div class="quiz__opts">
+<button class="quiz__opt" data-v="short" type="button">⚡ Up to 5 minutes</button>
+<button class="quiz__opt" data-v="mid" type="button">🎞️ 5 to 15 minutes</button>
+<button class="quiz__opt" data-v="long" type="button">🎬 15 to 30 minutes</button>
+<button class="quiz__opt" data-v="xl" type="button">⏳ More than half an hour</button>
+</div>
+</div>
+<div aria-live="polite" class="quiz__result" hidden="">
+<p class="quiz__step">Our recommendation for you</p>
+<h3 class="quiz__name"></h3>
+<p class="quiz__price"></p>
+<p class="quiz__why"></p>
+<div class="quiz__actions">
+<a class="btn btn--fire quiz__cta" data-package="" href="#contact">I want this</a>
+<button class="btn btn--ghost quiz__again" type="button">Start over</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="section section--dark gift" id="gift">
+<div class="container">
+<header class="section__head" style="margin-inline:auto;text-align:center">
+<p class="eyebrow">An original gift</p>
+<h2 class="section__title">🎁 Gift <span class="text-fire">card</span></h2>
+<p class="section__lead">Birthday, bar mitzvah or just because you feel like spoiling someone? Give a video edit as a gift, with a beautiful card to print or send.</p>
+</header>
+<div class="gift__grid">
+<form class="gift__form" data-gift="" novalidate="">
+<label class="field"><span>What are you giving?</span>
+<select data-gift-pkg="" name="gift_package"></select>
+</label>
+<label class="field"><span>Who is the gift for?</span><input maxlength="40" name="gift_to" placeholder="For example: Grandma Rachel" required=""/></label>
+<label class="field"><span>From whom?</span><input maxlength="40" name="gift_from" placeholder="Your name" required=""/></label>
+<label class="field"><span>Dedication (optional)</span><textarea maxlength="140" name="gift_msg" placeholder="Happy birthday! May you have many beautiful moments to keep" rows="3"></textarea></label>
+<label class="field"><span>Your email (the card will be sent there)</span><input dir="ltr" name="gift_email" required="" type="email"/></label>
+<button class="btn btn--fire btn--block" type="submit">🎁 Order a gift card</button>
+<p class="gift__note">After you order, Nachman will get back to you with payment details. Right after payment you'll receive the card with a personal code.</p>
+<p class="form__msg form__msg--ok gift__ok" hidden="" role="status">Thank you! Your order was sent, and Nachman will get back to you soon 🎉</p>
+<p class="form__msg form__msg--err gift__err" hidden="" role="alert">Something went wrong while sending. Try again, or send us a WhatsApp message.</p>
+</form>
+<div aria-label="Card preview" class="gift__preview">
+<div class="gcard">
+<div class="gcard__top"><span class="gcard__badge">🎁 Gift card</span><span class="gcard__brand">Nachman Productions</span></div>
+<p class="gcard__to">To<b data-g="to">The recipient</b></p>
+<p class="gcard__what" data-g="pkg"></p>
+<p class="gcard__msg" data-g="msg">Your dedication will appear here</p>
+<p class="gcard__from">With love, <b data-g="from">…</b></p>
+<div class="gcard__code"><span>Personal code</span><b>Sent after payment</b></div>
+</div>
+</div>
+</div>
+</div>
+</section>
 <section class="section section--dark" id="process">
 <div class="container">
 <header class="section__head">
@@ -401,7 +496,21 @@
 </section>
 <!-- CONTACT -->
 <section class="section" id="ideas">
+<div class="container">
+<header class="section__head" style="margin-inline:auto;text-align:center">
+<p class="eyebrow">Idea machine</p>
+<h2 class="section__title">Don't have an idea <span class="text-fire">for a video?</span> 🤔</h2>
+<p class="section__lead">Press the button and get an idea for a video. Every click – a different idea!</p>
+</header>
+<div class="ideas" data-ideas="">
+<p aria-live="polite" class="ideas__text" style="font-size: 17px;">💡 The idea will appear here<br/>(This is an experimental feature created with AI and is not professional)</p>
+<div class="ideas__row">
+<button class="btn btn--fire ideas__btn" type="button">🎲 Give me an idea</button>
+<a class="btn btn--ghost ideas__use" hidden="" href="#contact">Love it! Let's do it →</a>
 
+</div>
+</div>
+</div>
 </section>
 <section class="section section--fire" id="contact">
 <div class="container contact">
@@ -424,8 +533,49 @@
 </div>
 </section>
 <!-- PROMO -->
-
-
+<section class="section" id="promo">
+<div class="container">
+<header class="section__head promo__head">
+<p class="eyebrow">The Nachman Productions ad</p>
+<h2 class="section__title">Still not <span class="text-fire">convinced?</span></h2>
+<p class="section__lead">Watch the video and see why it's worth working with us.</p>
+</header>
+<div class="videos videos--single">
+<figure class="video reveal">
+<div class="video__frame">
+<iframe allow="autoplay; fullscreen; picture-in-picture" allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/1UYgDpBkYpzsMXaVhI-a_6PUscWwzxuTc/preview" title="Nachman Productions – advanced editing service"></iframe>
+</div>
+</figure>
+</div>
+<a class="ba-corner" href="#before-after">
+<span aria-hidden="true" class="ba-corner__pics"><img alt="" height="96" loading="lazy" src="../videos/ba-yoga-before.webp" width="54"/><img alt="" height="96" loading="lazy" src="../videos/ba-yoga-after.webp" width="54"/></span>
+<span class="ba-corner__txt"><strong>🎬 More proof: before and after</strong><span>See a real video before and after Nachman's edit – with sound.</span></span>
+<span aria-hidden="true" class="ba-corner__go">←</span>
+</a>
+<p class="promo__cta"><a class="btn btn--fire" href="#contact">You convinced me – order an edit</a> <button class="btn btn--ghost share-btn" data-np-share="" type="button">📲 Share with a friend</button></p>
+</div>
+</section>
+<section class="section section--dark game" id="game">
+<div class="container container--narrow">
+<header class="section__head" style="margin-inline:auto">
+<p class="eyebrow">A moment of fun</p>
+<p aria-hidden="true" class="game__icons">🐉🎬🐞</p>
+<h2 class="section__title">Catch the <span class="text-fire">dragon</span></h2>
+<p class="section__lead">A 30-second game: how many dragons can you catch? Challenge your friends and see who's fastest.</p>
+</header>
+<div class="game__btns"><button class="btn btn--fire" data-np-game="../assets/js/i18n/en/game.js?v=8320a8a9da" type="button">🎮 Play now</button><button class="btn btn--ghost" data-np-memory="../assets/js/i18n/en/memory.js?v=228393b616" type="button">🃏 Memory game</button></div>
+<div class="hunt-info">
+<strong>🔎 Dragon hunt</strong>
+<p>5 little dragons are hiding on the site 🐲. Every time you visit, they hide in different places! Scroll, search and click on them. Did you find them all?</p>
+<span class="hunt-info__count">You found 0 of 5</span>
+</div>
+<a class="ba-corner" href="#before-after">
+<span aria-hidden="true" class="ba-corner__pics"><img alt="" height="96" loading="lazy" src="../videos/ba-yoga-before.webp" width="54"/><img alt="" height="96" loading="lazy" src="../videos/ba-yoga-after.webp" width="54"/></span>
+<span class="ba-corner__txt"><strong>🐲 Done playing?</strong><span>Come and see how Nachman turns an ordinary video into an amazing one.</span></span>
+<span aria-hidden="true" class="ba-corner__go">←</span>
+</a>
+<p style="line-height: 1.2; text-align: center; margin: 12px 0px; font-size: 31px;">© All rights reserved <a href="https://naftalinahar-maker.github.io/AI-tool-creator/">Nachman Productions</a></p></div>
+</section>
 </main>
 <footer class="site-footer">
 <div class="container site-footer__inner">
@@ -435,7 +585,7 @@
 </div>
 <div>
 <h3 class="site-footer__title">Navigation</h3>
-<ul class="nav__list"><li><a href="#services">Services</a></li><li><a href="#about">About me</a></li><li><a href="#videos">Videos</a></li><li><a href="#pricing">Prices</a></li><li><a href="#process">How it works</a></li><li><a href="#faq">FAQ</a></li><li><a href="order.html">Upload for editing</a></li><li><a href="#contact">Contact</a></li></ul> </div>
+<ul class="nav__list"><li><a href="#services">Services</a></li><li><a href="#about">About me</a></li><li><a href="#videos">Videos</a></li><li><a href="#pricing">Prices</a></li><li><a href="#process">How it works</a></li><li><a href="#faq">FAQ</a></li><li><a href="order.html">Upload for editing</a></li><li><a href="#game">Games</a></li><li><a href="#contact">Contact</a></li></ul> </div>
 <div>
 <h3 class="site-footer__title">Contact</h3>
 <ul class="site-footer__list">
@@ -453,13 +603,13 @@
 <a href="#top">Back to top ↑</a>
 </div>
 </footer>
-
+<script defer="" src="../assets/js/pages-form.js?v=2c2a29160d"></script>
 <script src="../assets/js/i18n/en.js"></script><script id="np-main-js" src="../assets/js/main.js?v=6b3572bbad"></script>
 <script defer="" src="../assets/js/protect.js?v=738efbd502"></script>
 <script defer="" src="../assets/js/counters.js?v=0806bf4ed0"></script>
 <a aria-label="Send us a message on WhatsApp" class="wa-float" href="https://katzr.net/a60665" rel="noopener" target="_blank"><svg aria-hidden="true" class="wa-icon" focusable="false" height="52" viewbox="0 0 48 48" width="52"><circle cx="24" cy="24" fill="#25D366" r="24"></circle><path d="M24 10.5a13.4 13.4 0 0 0-11.5 20.3L10.6 37.5l6.9-1.8A13.4 13.4 0 1 0 24 10.5zm0 24.5c-2 0-4-.5-5.7-1.6l-.4-.2-4.1 1.1 1.1-4-.3-.4A11.1 11.1 0 1 1 24 35zm6.1-8.3c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2l-1 1.3c-.2.2-.4.3-.7.1a9.1 9.1 0 0 1-4.5-3.9c-.3-.6.3-.5 1-1.8.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.5-.6-.8-.6h-.6a1.2 1.2 0 0 0-.9.4 3.8 3.8 0 0 0-1.2 2.8 6.6 6.6 0 0 0 1.4 3.5 15.1 15.1 0 0 0 5.8 5.1c2.2.9 3 1 4.1.8a3.5 3.5 0 0 0 2.3-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4z" fill="#fff"></path></svg><span class="wa-float__tip">A question? Write to us on WhatsApp</span></a>
 <script defer="" src="../assets/js/ui.js?v=95f98fa4dd"></script>
-<script defer="" src="../assets/js/more.js?v=d3dcefc640"></script>
+<script defer="" src="../assets/js/i18n/en/more.js?v=d3dcefc640"></script>
 <script defer="" src="../assets/js/site-config.js"></script>
-
+<script defer="" src="../assets/js/i18n/en/fx.js?v=8efcae01c3"></script>
 </body></html>
