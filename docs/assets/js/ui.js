@@ -12,9 +12,9 @@
 		if (light) root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
 		btns.forEach(function (b) {
 			b.setAttribute('aria-pressed', light ? 'true' : 'false');
-			b.setAttribute('aria-label', light ? 'מעבר למצב כהה' : 'מעבר למצב בהיר');
+			b.setAttribute('aria-label', light ? ((window.NP_I18N || {})['מעבר למצב כהה'] || 'מעבר למצב כהה') : ((window.NP_I18N || {})['מעבר למצב בהיר'] || 'מעבר למצב בהיר'));
 			var l = b.querySelector('.theme-toggle__label');
-			if (l) l.textContent = light ? 'מצב כהה' : 'מצב בהיר';
+			if (l) l.textContent = light ? ((window.NP_I18N || {})['מצב כהה'] || 'מצב כהה') : ((window.NP_I18N || {})['מצב בהיר'] || 'מצב בהיר');
 		});
 		if (meta) meta.setAttribute('content', light ? '#fbf6f0' : '#0b0807');
 	};

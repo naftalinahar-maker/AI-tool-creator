@@ -14,7 +14,7 @@
 	var top = document.createElement('button');
 	top.type = 'button';
 	top.className = 'to-top';
-	top.setAttribute('aria-label', 'חזרה לראש העמוד');
+	top.setAttribute('aria-label', ((window.NP_I18N || {})['חזרה לראש העמוד'] || 'חזרה לראש העמוד'));
 	top.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l-7 7m7-7l7 7M12 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 	top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
 	document.body.appendChild(top);

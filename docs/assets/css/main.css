@@ -1607,3 +1607,26 @@ html.np-calm .snow, html.np-calm .night-sky, html.np-calm .bday-float, html.np-c
 	.nav__list { gap: 11px; }
 	.nav__list a { font-size: 14px; }
 }
+
+/* ---------- Other languages (docs/<lang>/, made by tools/i18n/build.py): left-to-right + language menu ---------- */
+html[dir="ltr"] body { direction: ltr; text-align: left; }
+html[dir="ltr"] .tool__name { text-align: left; }
+html[dir="ltr"] .marquee__label { direction: ltr; }
+.lang-switch { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: center; width: 100%; font-size: 15px; }
+.lang-switch a { color: inherit; opacity: .8; text-decoration: none; }
+.lang-switch a:hover, .lang-switch a[aria-current] { opacity: 1; color: var(--fire-2); font-weight: 700; }
+.lang-select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 10px; background: transparent; color: inherit; border: 1px solid rgba(255, 255, 255, .25); cursor: pointer; }
+.lang-select option { color: #111; }
+@media (min-width: 761px) {
+	html[dir="ltr"] .hero::before, html[dir="ltr"] .hero__video { inset: 0 0 0 auto;
+		-webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%); mask-image: linear-gradient(to right, transparent 0%, #000 38%); }
+	html[dir="ltr"] .hero { background: radial-gradient(70% 90% at 75% 60%, rgba(226, 65, 15, .22), transparent 70%), var(--bg); }
+}
+html[dir="ltr"] .checks li { padding-right: 0; padding-left: 32px; }
+html[dir="ltr"] .checks li::before, html[dir="ltr"] .plan__list li::before { right: auto; left: 0; }
+html[dir="ltr"] .plan__list li { padding-right: 0; padding-left: 26px; }
+html[dir="ltr"] .strip__inner > div + div { border-right: 0; border-left: 1px solid var(--line); }
+@media (max-width: 760px) { html[dir="ltr"] .strip__inner > div:nth-child(odd) { border-left: 0; } }
+html[dir="ltr"] .article ul, html[dir="ltr"] .article ol { padding-right: 0; padding-left: 22px; }
+html[dir="ltr"] .marquee__group { padding-right: 0; padding-left: 18px; }
+html[dir="ltr"] .ord #o-intro .section__lead { margin-inline: auto; }
