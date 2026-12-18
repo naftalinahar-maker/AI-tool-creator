@@ -17,7 +17,7 @@ DOCS = os.path.join(ROOT, "docs")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://naftalinahar-maker.github.io/AI-tool-creator/"
 HEB = re.compile(r"[\u0590-\u05FF]")
-PAGES = ["index.html", "order.html"]
+PAGES = ["index.html", "order.html", "legal.html"]
 # code, name in its own language, og:locale, html lang
 LANGS = [
     ("en", "English", "en_US"), ("fr", "Français", "fr_FR"), ("es", "Español", "es_ES"),
@@ -29,7 +29,16 @@ DROP = [".lang-select", "#reviews", "#quiz", "#gift", "#ideas > .container", "#p
         ".process__tip", "a[href$='#game']", "a[href='thumb.html']", "a[href='tips.html']",
         "script[type='application/ld+json']", "script[src*='fx.js']", "script[src*='pages-form.js']",
         ".hunt-info", ".lang-switch"]
-KEEP_LOCAL = {"order.html", "./", "index.html"}
+# Shown on every translated page (the owner asked to say the translation was made with AI)
+AI_NOTE = {
+    "en": "🤖 This page was translated from Hebrew with artificial intelligence (AI).",
+    "fr": "🤖 Cette page a été traduite de l'hébreu avec l'intelligence artificielle (IA).",
+    "es": "🤖 Esta página se tradujo del hebreo con inteligencia artificial (IA).",
+    "de": "🤖 Diese Seite wurde mit künstlicher Intelligenz (KI) aus dem Hebräischen übersetzt.",
+    "it": "🤖 Questa pagina è stata tradotta dall'ebraico con l'intelligenza artificiale (IA).",
+    "pt": "🤖 Esta página foi traduzida do hebraico com inteligência artificial (IA).",
+}
+KEEP_LOCAL = {"order.html", "./", "index.html", "legal.html"}
 
 
 def load(name):
@@ -80,7 +89,7 @@ def extract():
     path = os.path.join(HERE, "strings.json")
     old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
     have = {v: k for k, v in old.items()}
-    nxt = max([int(k) for k in old] + [0]) + 1
+    nxt = max([int(k) for k in old if k.isdigit()] + [0]) + 1
     for p in PAGES:
         soup = load(p); strip_parts(soup)
         for it in texts(soup):
@@ -112,7 +121,9 @@ def switcher(soup, lang, page):
     html = '<div class="lang-switch" role="navigation" aria-label="Language">🌐 ' + " ".join(
         '<a href="%s" hreflang="%s" lang="%s"%s>%s</a>' % (u, c, c, ' aria-current="true"' if c == lang else "", n) for c, n, u in opts) + "</div>"
     foot = soup.select_one(".site-footer__bottom")
-    if foot: foot.insert(0, BeautifulSoup(html, "html.parser"))
+    if foot:
+        foot.insert(0, BeautifulSoup('<p class="ai-note">%s</p>' % AI_NOTE[lang], "html.parser"))
+        foot.insert(0, BeautifulSoup(html, "html.parser"))
     sel = '<select class="lang-select" aria-label="Language" onchange="location.href=this.value">' + "".join(
         '<option value="%s"%s>%s</option>' % (u, " selected" if c == lang else "", n) for c, n, u in opts) + "</select>"
     cta = soup.select_one(".nav__cta")

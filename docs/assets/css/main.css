@@ -1630,3 +1630,4 @@ html[dir="ltr"] .strip__inner > div + div { border-right: 0; border-left: 1px so
 html[dir="ltr"] .article ul, html[dir="ltr"] .article ol { padding-right: 0; padding-left: 22px; }
 html[dir="ltr"] .marquee__group { padding-right: 0; padding-left: 18px; }
 html[dir="ltr"] .ord #o-intro .section__lead { margin-inline: auto; }
+.ai-note { width: 100%; margin: 0; text-align: center; font-size: 14px; opacity: .75; }
