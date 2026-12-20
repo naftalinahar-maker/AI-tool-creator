@@ -61,7 +61,7 @@
 <span class="screen-reader-text">Menú</span>
 </button>
 <nav aria-label="Menú principal" class="nav" id="site-nav">
-<ul class="nav__list"><li><a href="#services">Servicios</a></li><li><a href="#about">Quién soy</a></li><li><a href="#videos">Vídeos</a></li><li><a href="#pricing">Precios</a></li><li><a href="#process">Cómo funciona</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="order.html">Subir para editar</a></li><li><a href="#contact">Contacto</a></li></ul> <button aria-label="Cambiar a modo claro" aria-pressed="false" class="theme-toggle" type="button"><svg aria-hidden="true" class="i-sun" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="currentColor" r="4.5"></circle><g stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></g></svg><svg aria-hidden="true" class="i-moon" viewbox="0 0 24 24"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" fill="currentColor"></path></svg><span class="theme-toggle__label">Modo claro</span></button>
+<ul class="nav__list"><li><a href="#services">Servicios</a></li><li><a href="#about">Quién soy</a></li><li><a href="#videos">Vídeos</a></li><li><a href="#pricing">Precios</a></li><li><a href="#process">Cómo funciona</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="order.html">Subir para editar</a></li><li><a href="#game">Juegos</a></li><li><a href="#contact">Contacto</a></li></ul> <button aria-label="Cambiar a modo claro" aria-pressed="false" class="theme-toggle" type="button"><svg aria-hidden="true" class="i-sun" viewbox="0 0 24 24"><circle cx="12" cy="12" fill="currentColor" r="4.5"></circle><g stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></g></svg><svg aria-hidden="true" class="i-moon" viewbox="0 0 24 24"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" fill="currentColor"></path></svg><span class="theme-toggle__label">Modo claro</span></button>
 
 <select aria-label="Language" class="lang-select" onchange="location.href=this.value"><option value="../">עברית</option><option value="../en/">English</option><option value="../fr/">Français</option><option selected="" value="./">Español</option><option value="../de/">Deutsch</option><option value="../it/">Italiano</option><option value="../pt/">Português</option></select><a class="btn btn--fire btn--sm nav__cta" href="order.html">Pedir edición</a>
 </nav>
@@ -316,14 +316,109 @@
 </div>
 <p class="plans__note">🔥 Los precios más bajos del mercado 🔥</p>
 <p class="plans__limit">📌 Normalmente se pueden pedir hasta 200 vídeos al mes.</p>
-
+<div class="smartcalc reveal" data-packs='[[1, 20, "סרטון בודד"], [10, 180, "חבילת 10 סרטונים"], [20, 350, "חבילת 20 סרטונים"]]'>
+<div>
+<h3 class="smartcalc__title">🧮 Calculadora inteligente</h3>
+<p class="smartcalc__q">¿Cuántos vídeos necesitas? Te encontramos la combinación que más te conviene.</p>
+<div class="smartcalc__controls">
+<input aria-label="Número de vídeos" class="smartcalc__input" inputmode="numeric" max="60" min="1" type="number" value="5"/>
+<input aria-label="Número de vídeos" class="smartcalc__range" max="40" min="1" type="range" value="5"/>
+</div>
+</div>
+<div>
+<div aria-live="polite" class="smartcalc__result"></div>
+<a class="btn btn--fire btn--block smartcalc__cta" href="#contact">Lo quiero</a>
+</div>
+</div>
 </div>
 </section>
 <!-- REVIEWS (filled by reviews.js from the order system) -->
 
 <!-- PROCESS -->
-
-
+<section class="section quiz" id="quiz">
+<div class="container container--narrow">
+<header class="section__head" style="margin-inline:auto;text-align:center">
+<p class="eyebrow">¿No sabes qué elegir?</p>
+<h2 class="section__title">¿Qué vídeo <span class="text-fire">te conviene?</span></h2>
+<p class="section__lead">3 preguntas cortas y sabrás exactamente qué paquete te sale más a cuenta.</p>
+</header>
+<div class="quiz__box" data-quiz="">
+<div aria-hidden="true" class="quiz__dots"><span class="quiz__dot"></span><span class="quiz__dot"></span><span class="quiz__dot"></span><span class="quiz__dot"></span></div>
+<div class="quiz__q">
+<p class="quiz__step">Pregunta 1 de 3</p>
+<h3 class="quiz__title">¿Para qué es el vídeo?</h3>
+<div class="quiz__opts">
+<button class="quiz__opt" data-v="event" type="button">🖼️ Un recuerdo familiar</button>
+<button class="quiz__opt" data-v="social" type="button">📱 Redes sociales o YouTube</button>
+<button class="quiz__opt" data-v="biz" type="button">💼 Para un negocio</button>
+</div>
+</div>
+<div class="quiz__q" hidden="">
+<p class="quiz__step">Pregunta 2 de 3</p>
+<h3 class="quiz__title">¿Cuántos vídeos necesitarás en los próximos meses?</h3>
+<div class="quiz__opts">
+<button class="quiz__opt" data-v="1" type="button">1️⃣ Un solo vídeo</button>
+<button class="quiz__opt" data-v="10" type="button">🔟 Entre 2 y 10</button>
+<button class="quiz__opt" data-v="20" type="button">🚀 Más de 10</button>
+</div>
+</div>
+<div class="quiz__q" hidden="">
+<p class="quiz__step">Pregunta 3 de 3</p>
+<h3 class="quiz__title">¿Cuánto dura cada vídeo?</h3>
+<div class="quiz__opts">
+<button class="quiz__opt" data-v="short" type="button">⚡ Hasta 5 minutos</button>
+<button class="quiz__opt" data-v="mid" type="button">🎞️ De 5 a 15 minutos</button>
+<button class="quiz__opt" data-v="long" type="button">🎬 De 15 a 30 minutos</button>
+<button class="quiz__opt" data-v="xl" type="button">⏳ Más de media hora</button>
+</div>
+</div>
+<div aria-live="polite" class="quiz__result" hidden="">
+<p class="quiz__step">Nuestra recomendación para ti</p>
+<h3 class="quiz__name"></h3>
+<p class="quiz__price"></p>
+<p class="quiz__why"></p>
+<div class="quiz__actions">
+<a class="btn btn--fire quiz__cta" data-package="" href="#contact">Lo quiero</a>
+<button class="btn btn--ghost quiz__again" type="button">Empezar de nuevo</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="section section--dark gift" id="gift">
+<div class="container">
+<header class="section__head" style="margin-inline:auto;text-align:center">
+<p class="eyebrow">Un regalo original</p>
+<h2 class="section__title">🎁 Tarjeta <span class="text-fire">regalo</span></h2>
+<p class="section__lead">¿Cumpleaños, bar mitzvá o simplemente ganas de hacer un regalo? Regala la edición de un vídeo, con una bonita tarjeta para imprimir o enviar.</p>
+</header>
+<div class="gift__grid">
+<form class="gift__form" data-gift="" novalidate="">
+<label class="field"><span>¿Qué regalas?</span>
+<select data-gift-pkg="" name="gift_package"></select>
+</label>
+<label class="field"><span>¿Para quién es el regalo?</span><input maxlength="40" name="gift_to" placeholder="Por ejemplo: la abuela Raquel" required=""/></label>
+<label class="field"><span>¿De parte de quién?</span><input maxlength="40" name="gift_from" placeholder="Tu nombre" required=""/></label>
+<label class="field"><span>Dedicatoria (opcional)</span><textarea maxlength="140" name="gift_msg" placeholder="¡Felicidades! Que tengas muchos momentos bonitos para guardar" rows="3"></textarea></label>
+<label class="field"><span>Tu correo (allí se enviará la tarjeta)</span><input dir="ltr" name="gift_email" required="" type="email"/></label>
+<button class="btn btn--fire btn--block" type="submit">🎁 Pedir una tarjeta regalo</button>
+<p class="gift__note">Después del pedido, Nachman te contactará con los datos de pago. Justo después de pagar recibirás la tarjeta con un código personal.</p>
+<p class="form__msg form__msg--ok gift__ok" hidden="" role="status">¡Gracias! El pedido se ha enviado y Nachman te contactará pronto 🎉</p>
+<p class="form__msg form__msg--err gift__err" hidden="" role="alert">Algo falló al enviar. Inténtalo de nuevo o escríbenos por WhatsApp.</p>
+</form>
+<div aria-label="Vista previa de la tarjeta" class="gift__preview">
+<div class="gcard">
+<div class="gcard__top"><span class="gcard__badge">🎁 Tarjeta regalo</span><span class="gcard__brand">Nachman Productions</span></div>
+<p class="gcard__to">Para<b data-g="to">Quien la recibe</b></p>
+<p class="gcard__what" data-g="pkg"></p>
+<p class="gcard__msg" data-g="msg">Aquí aparecerá tu dedicatoria</p>
+<p class="gcard__from">Con cariño, <b data-g="from">…</b></p>
+<div class="gcard__code"><span>Código personal</span><b>Se envía tras el pago</b></div>
+</div>
+</div>
+</div>
+</div>
+</section>
 <section class="section section--dark" id="process">
 <div class="container">
 <header class="section__head">
@@ -401,7 +496,21 @@
 </section>
 <!-- CONTACT -->
 <section class="section" id="ideas">
+<div class="container">
+<header class="section__head" style="margin-inline:auto;text-align:center">
+<p class="eyebrow">Máquina de ideas</p>
+<h2 class="section__title">¿No tienes idea <span class="text-fire">para un vídeo?</span> 🤔</h2>
+<p class="section__lead">Pulsa el botón y recibe una idea para un vídeo. ¡Cada clic, una idea distinta!</p>
+</header>
+<div class="ideas" data-ideas="">
+<p aria-live="polite" class="ideas__text" style="font-size: 17px;">💡 La idea aparecerá aquí<br/>(Es una función experimental creada con IA y no es profesional)</p>
+<div class="ideas__row">
+<button class="btn btn--fire ideas__btn" type="button">🎲 Dame una idea</button>
+<a class="btn btn--ghost ideas__use" hidden="" href="#contact">¡Me encanta! Vamos a hacerlo →</a>
 
+</div>
+</div>
+</div>
 </section>
 <section class="section section--fire" id="contact">
 <div class="container contact">
@@ -424,8 +533,49 @@
 </div>
 </section>
 <!-- PROMO -->
-
-
+<section class="section" id="promo">
+<div class="container">
+<header class="section__head promo__head">
+<p class="eyebrow">El anuncio de Nachman Productions</p>
+<h2 class="section__title">¿Todavía no <span class="text-fire">te convences?</span></h2>
+<p class="section__lead">Mira el vídeo y entenderás por qué vale la pena trabajar con nosotros.</p>
+</header>
+<div class="videos videos--single">
+<figure class="video reveal">
+<div class="video__frame">
+<iframe allow="autoplay; fullscreen; picture-in-picture" allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/1UYgDpBkYpzsMXaVhI-a_6PUscWwzxuTc/preview" title="Nachman Productions – servicio de edición avanzada"></iframe>
+</div>
+</figure>
+</div>
+<a class="ba-corner" href="#before-after">
+<span aria-hidden="true" class="ba-corner__pics"><img alt="" height="96" loading="lazy" src="../videos/ba-yoga-before.webp" width="54"/><img alt="" height="96" loading="lazy" src="../videos/ba-yoga-after.webp" width="54"/></span>
+<span class="ba-corner__txt"><strong>🎬 Otra prueba: antes y después</strong><span>Mira un vídeo real antes y después de la edición de Nachman, con sonido.</span></span>
+<span aria-hidden="true" class="ba-corner__go">←</span>
+</a>
+<p class="promo__cta"><a class="btn btn--fire" href="#contact">Me convencisteis: pedir una edición</a> <button class="btn btn--ghost share-btn" data-np-share="" type="button">📲 Compartir con un amigo</button></p>
+</div>
+</section>
+<section class="section section--dark game" id="game">
+<div class="container container--narrow">
+<header class="section__head" style="margin-inline:auto">
+<p class="eyebrow">Un momento de diversión</p>
+<p aria-hidden="true" class="game__icons">🐉🎬🐞</p>
+<h2 class="section__title">Atrapa al <span class="text-fire">dragón</span></h2>
+<p class="section__lead">Un juego de 30 segundos: ¿cuántos dragones puedes atrapar? Reta a tus amigos y veamos quién es el más rápido.</p>
+</header>
+<div class="game__btns"><button class="btn btn--fire" data-np-game="../assets/js/i18n/es/game.js?v=8320a8a9da" type="button">🎮 Jugar ahora</button><button class="btn btn--ghost" data-np-memory="../assets/js/i18n/es/memory.js?v=228393b616" type="button">🃏 Juego de memoria</button></div>
+<div class="hunt-info">
+<strong>🔎 Caza de dragones</strong>
+<p>En la web se esconden 5 dragoncitos 🐲. ¡Cada vez que entras, se esconden en otro sitio! Desplázate, busca y haz clic en ellos. ¿Los encontraste todos?</p>
+<span class="hunt-info__count">Encontraste 0 de 5</span>
+</div>
+<a class="ba-corner" href="#before-after">
+<span aria-hidden="true" class="ba-corner__pics"><img alt="" height="96" loading="lazy" src="../videos/ba-yoga-before.webp" width="54"/><img alt="" height="96" loading="lazy" src="../videos/ba-yoga-after.webp" width="54"/></span>
+<span class="ba-corner__txt"><strong>🐲 ¿Terminaste de jugar?</strong><span>Ven a ver cómo Nachman convierte un vídeo normal en un vídeo increíble.</span></span>
+<span aria-hidden="true" class="ba-corner__go">←</span>
+</a>
+<p style="line-height: 1.2; text-align: center; margin: 12px 0px; font-size: 31px;">© Todos los derechos reservados <a href="https://naftalinahar-maker.github.io/AI-tool-creator/">Nachman Productions</a></p></div>
+</section>
 </main>
 <footer class="site-footer">
 <div class="container site-footer__inner">
@@ -435,7 +585,7 @@
 </div>
 <div>
 <h3 class="site-footer__title">Navegación</h3>
-<ul class="nav__list"><li><a href="#services">Servicios</a></li><li><a href="#about">Quién soy</a></li><li><a href="#videos">Vídeos</a></li><li><a href="#pricing">Precios</a></li><li><a href="#process">Cómo funciona</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="order.html">Subir para editar</a></li><li><a href="#contact">Contacto</a></li></ul> </div>
+<ul class="nav__list"><li><a href="#services">Servicios</a></li><li><a href="#about">Quién soy</a></li><li><a href="#videos">Vídeos</a></li><li><a href="#pricing">Precios</a></li><li><a href="#process">Cómo funciona</a></li><li><a href="#faq">Preguntas frecuentes</a></li><li><a href="order.html">Subir para editar</a></li><li><a href="#game">Juegos</a></li><li><a href="#contact">Contacto</a></li></ul> </div>
 <div>
 <h3 class="site-footer__title">Contacto</h3>
 <ul class="site-footer__list">
@@ -453,13 +603,13 @@
 <a href="#top">Volver arriba ↑</a>
 </div>
 </footer>
-
+<script defer="" src="../assets/js/pages-form.js?v=2c2a29160d"></script>
 <script src="../assets/js/i18n/es.js"></script><script id="np-main-js" src="../assets/js/main.js?v=6b3572bbad"></script>
 <script defer="" src="../assets/js/protect.js?v=738efbd502"></script>
 <script defer="" src="../assets/js/counters.js?v=0806bf4ed0"></script>
 <a aria-label="Envíanos un mensaje por WhatsApp" class="wa-float" href="https://katzr.net/a60665" rel="noopener" target="_blank"><svg aria-hidden="true" class="wa-icon" focusable="false" height="52" viewbox="0 0 48 48" width="52"><circle cx="24" cy="24" fill="#25D366" r="24"></circle><path d="M24 10.5a13.4 13.4 0 0 0-11.5 20.3L10.6 37.5l6.9-1.8A13.4 13.4 0 1 0 24 10.5zm0 24.5c-2 0-4-.5-5.7-1.6l-.4-.2-4.1 1.1 1.1-4-.3-.4A11.1 11.1 0 1 1 24 35zm6.1-8.3c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2l-1 1.3c-.2.2-.4.3-.7.1a9.1 9.1 0 0 1-4.5-3.9c-.3-.6.3-.5 1-1.8.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.5-.6-.8-.6h-.6a1.2 1.2 0 0 0-.9.4 3.8 3.8 0 0 0-1.2 2.8 6.6 6.6 0 0 0 1.4 3.5 15.1 15.1 0 0 0 5.8 5.1c2.2.9 3 1 4.1.8a3.5 3.5 0 0 0 2.3-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4z" fill="#fff"></path></svg><span class="wa-float__tip">¿Una pregunta? Escríbenos por WhatsApp</span></a>
 <script defer="" src="../assets/js/ui.js?v=95f98fa4dd"></script>
-<script defer="" src="../assets/js/more.js?v=d3dcefc640"></script>
+<script defer="" src="../assets/js/i18n/es/more.js?v=d3dcefc640"></script>
 <script defer="" src="../assets/js/site-config.js"></script>
-
+<script defer="" src="../assets/js/i18n/es/fx.js?v=8efcae01c3"></script>
 </body></html>
