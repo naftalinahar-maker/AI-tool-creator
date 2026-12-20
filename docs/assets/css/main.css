@@ -1642,3 +1642,22 @@ html[dir="ltr"] .ord #o-intro .section__lead { margin-inline: auto; }
 	.nav { min-width: 0; }
 	.nav__list { flex-wrap: wrap; justify-content: center; row-gap: 2px; min-width: 0; }
 }
+
+/* ---------- Studio dragon (animated mascot) ---------- */
+.studio__wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: center; }
+.studio__media { position: relative; margin: 0; }
+.studio__media::before {
+	content: ""; position: absolute; inset: -12px; z-index: 0; border-radius: 30px;
+	background: var(--fire); opacity: .3; filter: blur(28px);
+}
+.studio__video {
+	position: relative; z-index: 1; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+	border-radius: 22px; border: 1px solid rgba(255, 138, 31, .5); background: var(--bg-2);
+}
+.studio__body .section__title { margin: 6px 0 12px; }
+.studio__body .section__lead { margin: 0 0 22px; }
+@media (max-width: 800px) {
+	.studio__wrap { grid-template-columns: 1fr; gap: 26px; text-align: center; }
+	.studio__media::before { inset: -6px; filter: blur(18px); }
+	.studio__video { border-radius: 16px; }
+}
