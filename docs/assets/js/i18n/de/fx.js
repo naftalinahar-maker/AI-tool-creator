@@ -1133,7 +1133,8 @@
 })();
 
 /* np-bday-count: a countdown to Nachman's birthday (Hebrew date from the site settings), under the hero.
-   On the day itself the birthday banner takes over, so the countdown hides. ?count=1 forces it (testing). */
+   On the day itself the birthday banner takes over, so the countdown hides; it appears only in the last
+   30 days before the birthday (site settings: birthday.countdownDays). ?count=1 forces it (testing). */
 (function () {
 	'use strict';
 	var B = (window.NP_CONFIG && window.NP_CONFIG.birthday) || {};
@@ -1157,7 +1158,9 @@
 			d.setDate(d.getDate() + 1);
 		}
 	} catch (e) { return; }
-	if (days < 1) return; // 0 = today (the birthday banner shows), -1 = not found
+	// 0 = today (the birthday banner shows), -1 = not found; shows only in the last weeks before the birthday (countdownDays, default 30)
+	var near = B.countdownDays != null ? Math.max(1, +B.countdownDays || 30) : 30;
+	if (days < 1 || (days > near && !/[?&]count=1/.test(location.search))) return;
 	var heb = function (n) {
 		var t = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'], s = '';
 		if (n === 15) return 'ט״ו'; if (n === 16) return 'ט״ז';
