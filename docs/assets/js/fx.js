@@ -509,13 +509,20 @@
 	var card = document.querySelector('.gcard');
 	var ok = form.querySelector('.gift__ok'), err = form.querySelector('.gift__err');
 	// Packages come from the pricing cards, so prices stay in one place.
-	Array.prototype.forEach.call(document.querySelectorAll('#pricing .plan'), function (pl) {
+	// A single-video gift card has its own price and PayPal link (site settings: paypalHosted.gift); no birthday discount on it.
+	var G = ((window.NP_CONFIG || {}).paypalHosted || {}).gift || {};
+	var payBox = form.querySelector('.gift__pay'), payA = form.querySelector('[data-gift-pay]');
+	if (payA && G.link) payA.href = G.link;
+	Array.prototype.forEach.call(document.querySelectorAll('#pricing .plan'), function (pl, i) {
 		var n = pl.querySelector('.plan__name'), pr = pl.querySelector('.plan__price .num');
 		if (!n) return;
+		var price = pr ? pr.textContent.trim() : '';
+		if (i === 0 && G.link && +G.price) price = String(G.price);
 		var o = document.createElement('option');
-		o.textContent = o.value = n.textContent.trim() + (pr ? ' – ₪' + pr.textContent.trim() : '');
+		o.textContent = o.value = n.textContent.trim() + (price ? ' – ₪' + price : '');
 		sel.appendChild(o);
 	});
+	function payable() { return !!(G.link && payBox && sel.selectedIndex === 0); }
 	var DEF = { to: 'מי שמקבל/ת', msg: 'כאן תופיע ההקדשה שלכם', from: '…' };
 	function val(n) { return (form.elements[n].value || '').trim(); }
 	// Plain text only for the email (no emoji or special symbols), exactly like the regular contact form.
@@ -532,7 +539,8 @@
 
 	form.addEventListener('submit', function (e) {
 		e.preventDefault();
-		ok.hidden = true; err.hidden = true;
+		ok.hidden = true; err.hidden = true; if (payBox) payBox.hidden = true;
+		var paid = payable();
 		var bad = Array.prototype.filter.call(form.querySelectorAll('[required]'), function (f) { return !f.checkValidity(); });
 		if (bad.length) { bad[0].focus(); bad[0].reportValidity && bad[0].reportValidity(); return; }
 		var msg = 'הזמנת כרטיס מתנה\nלמי: ' + val('gift_to') + '\nממי: ' + val('gift_from') +
@@ -541,7 +549,7 @@
 		var btn = form.querySelector('button[type="submit"]');
 		if (!contact || !window.fetch) {
 			window.open('https://wa.me/972584488148?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-			ok.hidden = false;
+			ok.hidden = false; if (payBox) payBox.hidden = !paid;
 			return;
 		}
 		btn.disabled = true;
@@ -555,7 +563,7 @@
 				template_params: { name: val('gift_from'), email: val('gift_email'), film_type: 'כרטיס מתנה', 'package': sel.value, message: plain(msg) }
 			})
 		}).then(function (r) {
-			if (r.ok) { form.reset(); paint(); ok.hidden = false; return; }
+			if (r.ok) { form.reset(); paint(); ok.hidden = false; if (payBox) payBox.hidden = !paid; return; }
 			return r.text().then(function (t) { throw new Error(r.status + ' ' + t); });
 		}).catch(function (x) {
 			// Show the technical reason (helps fixing it) and a WhatsApp button so the order still gets through.
