@@ -65,7 +65,7 @@
 
 		<nav class="nav" id="site-nav" aria-label="תפריט ראשי">
 			<ul class="nav__list"><li><a href="#services">שירותים</a></li><li><a href="#about">מי אני</a></li><li><a href="#videos">סרטונים</a></li><li><a href="#pricing">מחירים</a></li><li><a href="#process">איך זה עובד</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="order.html">העלאה לעריכה</a></li><li><a href="#game">משחקים</a></li><li><a href="#contact">צור קשר</a></li></ul>			<button class="theme-toggle" type="button" aria-pressed="false" aria-label="מעבר למצב בהיר"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"></circle><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></g></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"></path></svg><span class="theme-toggle__label">מצב בהיר</span></button>
-			<select class="lang-select" aria-label="שפה" onchange="location.href=this.value"><option value="./" selected>עברית</option><option value="en/">English</option><option value="fr/">Français</option><option value="es/">Español</option><option value="de/">Deutsch</option><option value="it/">Italiano</option><option value="pt/">Português</option></select>
+			<select class="lang-select" aria-label="שפה" onchange="location.href=this.value"><option value="./" selected="">עברית</option><option value="en/">English</option><option value="fr/">Français</option><option value="es/">Español</option><option value="de/">Deutsch</option><option value="it/">Italiano</option><option value="pt/">Português</option></select>
 			<a class="btn btn--fire btn--sm nav__cta" href="order.html">הזמינו עריכה</a>
 		</nav>
 	</div>
@@ -75,7 +75,7 @@
 
 	<!-- HERO -->
 	<section class="hero" style="--hero-img:url('../img/hero.webp?v=def2091cc2')">
-		<video class="hero__video" data-src="assets/video/hero.mp4?v=061cc94147" poster="assets/video/hero-poster.webp?v=aa04f020b5" autoplay="" muted="" loop="" playsinline="" preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture="" controlslist="nodownload"></video>
+		<iframe src="https://www.youtube.com/embed/0Msn9ySGXxI" title="סרטון" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen="" style="width:100%;height:100%;border:0;aspect-ratio:9/16"></iframe>
 		<div class="hero__embers" aria-hidden="true"></div>
 		<div class="container hero__inner">
 			<p class="avail avail--free" role="status"><span class="avail__dot" aria-hidden="true"></span><span class="avail__txt">פנוי לעבודה – אפשר להזמין עכשיו</span></p>
@@ -350,7 +350,7 @@
 	</section>
 
 	<!-- REVIEWS (filled by reviews.js from the order system) -->
-	<section class="section" id="reviews" hidden>
+	<section class="section" id="reviews" hidden="">
 		<div class="container">
 			<header class="section__head">
 				<p class="eyebrow">לקוחות ממליצים</p>
@@ -656,6 +656,7 @@
 <script src="assets/js/more.js?v=d3dcefc640" defer=""></script>
 <script src="assets/js/site-config.js" defer=""></script>
 <script src="assets/js/fx.js?v=8efcae01c3" defer=""></script>
+
 
 
 
