@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://naftalinahar-maker.github.io/AI-tool-creator/sitemap.xml

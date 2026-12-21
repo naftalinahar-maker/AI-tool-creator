@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>העורך של נחמן הפקות</title>
+<link rel="icon" href="favicon.ico">
+<style>
+:root { --bg:#16110e; --panel:#211915; --line:#3a2d26; --text:#f4ede6; --mute:#b8aaa0; --fire:#ff7a18; --blue:#2b8cff; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 15px/1.5 Heebo, Arial, sans-serif; display: flex; flex-direction: column; }
+button, input, select, textarea { font: inherit; }
+.top { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #0b0807; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.top h1 { font-size: 17px; margin: 0 4px 0 10px; white-space: nowrap; }
+.top .sp { flex: 1; }
+.b { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 10px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+.b:hover { border-color: var(--fire); }
+.b:disabled { opacity: .4; cursor: default; }
+.b--fire { background: linear-gradient(135deg, #ffb020, #ff7a18 50%, #e8462a); color: #1a0f08; border: 0; font-weight: 700; }
+.b--on { border-color: var(--fire); color: var(--fire); }
+.b--sm { padding: 4px 9px; font-size: 13px; border-radius: 8px; }
+select.b { padding: 6px 8px; }
+.main { flex: 1; display: flex; min-height: 0; }
+.panel { width: 300px; flex: none; background: var(--panel); border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); }
+.tabs button { flex: 1; padding: 10px; background: none; border: 0; color: var(--mute); cursor: pointer; border-bottom: 3px solid transparent; }
+.tabs button.on { color: var(--text); border-bottom-color: var(--fire); }
+.pane { flex: 1; overflow: auto; padding: 14px; }
+.pane[hidden] { display: none; }
+.canvas { flex: 1; display: grid; place-items: start center; overflow: auto; background: #2a221d; padding: 14px; min-width: 0; }
+.canvas iframe { width: 100%; height: 100%; min-height: 70vh; border: 0; background: #0b0807; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.5); transition: width .25s; }
+.canvas.phone iframe { width: 390px; }
+.hint { color: var(--mute); font-size: 14px; }
+.grp { margin: 0 0 16px; }
+.grp > label, .lbl { display: block; font-size: 13px; color: var(--mute); margin-bottom: 5px; }
+.grp input[type=text], .grp input[type=url], .grp textarea { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: #120d0b; color: var(--text); }
+.row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.kind { font-weight: 700; font-size: 16px; margin: 0 0 4px; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 14px; }
+.crumbs button { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--mute); cursor: pointer; }
+.crumbs button:hover { color: var(--text); border-color: var(--fire); }
+.imgprev { max-width: 100%; max-height: 140px; border-radius: 8px; display: block; margin-bottom: 8px; background: #000; }
+.nav { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.nav li > button { flex: none; }
+.rt { position: fixed; z-index: 40; display: flex; gap: 3px; padding: 4px; background: #2c231e; border: 1px solid #4a3a31; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,.5); }
+.rt[hidden] { display: none; }
+.rt button, .rt label { min-width: 32px; height: 32px; border: 0; border-radius: 7px; background: none; color: var(--text); cursor: pointer; font-size: 15px; display: grid; place-items: center; padding: 0 6px; }
+.rt button:hover, .rt label:hover { background: rgba(255,255,255,.1); }
+.rt input[type=color] { width: 0; height: 0; opacity: 0; position: absolute; }
+.anims { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+.anims .b { padding: 5px 4px; font-size: 12.5px; }
+.blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.blocks .b { padding: 12px 8px; white-space: normal; }
+.nav li { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 9px; background: #120d0b; border: 1px solid var(--line); }
+.nav li.off { opacity: .5; }
+.nav li .t { flex: 1; min-width: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav li .t:hover { color: var(--fire); }
+.nav li button { background: none; border: 0; color: var(--text); cursor: pointer; padding: 2px 4px; font-size: 15px; }
+.menu { position: fixed; z-index: 50; min-width: 190px; background: #2c231e; border: 1px solid #4a3a31; border-radius: 10px; padding: 6px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+.menu button { display: flex; width: 100%; gap: 10px; padding: 7px 10px; background: none; border: 0; color: var(--text); text-align: start; border-radius: 7px; cursor: pointer; }
+.menu button:hover { background: rgba(255,255,255,.08); }
+.menu hr { border: 0; border-top: 1px solid #4a3a31; margin: 5px 0; }
+.toast { position: fixed; z-index: 60; bottom: 18px; left: 50%; transform: translateX(-50%); background: #111; border: 1px solid var(--fire); padding: 10px 18px; border-radius: 12px; max-width: 90vw; text-align: center; }
+.toast[hidden] { display: none; }
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; max-width: 520px; width: calc(100% - 32px); padding: 22px; }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog h2 { margin: 0 0 10px; }
+dialog ol { padding-inline-start: 20px; }
+dialog li { margin-bottom: 6px; }
+dialog input { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid var(--line); background: #120d0b; color: var(--text); direction: ltr; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #888; }
+.dot.ok { background: #2ee66b; } .dot.dirty { background: #ffc531; }
+@media (max-width: 820px) {
+	.main { flex-direction: column-reverse; }
+	.panel { width: auto; height: 42vh; border-inline-end: 0; border-top: 1px solid var(--line); }
+	.canvas { padding: 6px; }
+	.canvas iframe { min-height: 0; height: calc(58vh - 70px); }
+	.canvas.phone iframe { width: 100%; }
+	.top h1, #view { display: none; }
+	.top { gap: 6px; padding: 6px 8px; }
+	.top .b { padding: 5px 9px; }
+	#state { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="top">
+	<h1>🐲 העורך של נחמן</h1>
+	<select class="b" id="page" aria-label="איזה דף לערוך">
+		<option value="index.html">דף הבית</option>
+		<option value="order.html">העלאה לעריכה</option>
+		<option value="thumb.html">יוצר תמונה לסרטון</option>
+		<option value="tips.html">טיפים לצילום</option>
+		<option value="legal.html">פרטיות ותנאים</option>
+		<option value="thanks.html">דף תודה</option>
+		<option value="__new">➕ דף חדש…</option>
+	</select>
+	<button class="b" id="undo" title="ביטול (Ctrl+Z)" disabled>↶ ביטול</button>
+	<button class="b" id="redo" title="חזרה (Ctrl+Y)" disabled>↷ חזרה</button>
+	<button class="b" id="view" title="תצוגת מחשב / טלפון">📱 טלפון</button>
+	<button class="b" id="showhid" title="להראות גם דברים שמופיעים רק אחרי לחיצה (תשובות, הודעות, שאלות בחידון)">👁️ מוסתרים</button>
+	<button class="b" id="pgset" title="שם הדף ותיאור לגוגל">⚙️ הגדרות דף</button>
+	<button class="b" id="cfgbtn" title="מילים מתחלפות, רעיונות, יום הולדת, רמזור, ציד דרקונים">🧩 הגדרות מיוחדות</button>
+	<span class="sp"></span>
+	<span id="state" class="hint"><span class="dot"></span> טוען…</span>
+	<button class="b" id="key" title="חיבור ל-GitHub">🔑</button>
+	<button class="b b--fire" id="save">🚀 פרסום באתר</button>
+</div>
+<div class="main">
+	<aside class="panel">
+		<div class="tabs"><button class="on" data-tab="edit">✏️ עריכה</button><button data-tab="add">➕ הוספה</button><button data-tab="nav">🧭 ניווט</button></div>
+		<div class="pane" id="pane-edit">
+			<p class="hint" id="nosel">👈 לחצו על משהו בדף כדי לערוך אותו.<br><br>
+			• לחיצה על טקסט – כותבים ישר בתוכו.<br>
+			• לחיצה ימנית (או לחיצה ארוכה בטלפון) – תפריט: שכפול, מחיקה, הזזה.<br>
+			• בלשונית "ניווט" – כל החלקים של הדף: להסתיר, להזיז ולקפוץ אליהם.<br>
+			• בסוף לוחצים "🚀 פרסום באתר".</p>
+			<div id="props" hidden>
+				<p class="kind" id="kind"></p>
+				<div class="crumbs" id="crumbs"></div>
+				<div class="grp" id="g-text"><button class="b" id="edit-text">✏️ עריכת הטקסט</button></div>
+				<div class="grp" id="g-link"><label for="href">לאן הקישור מוביל</label><input type="text" id="href" dir="ltr"></div>
+				<div class="grp" id="g-img">
+					<img class="imgprev" id="imgprev" alt="">
+					<label class="b" style="display:inline-block">🖼️ החלפת תמונה<input type="file" id="imgfile" accept="image/*" hidden></label>
+					<label for="alt" style="margin-top:10px">תיאור התמונה (לעיוורים ולגוגל)</label><input type="text" id="alt">
+				</div>
+				<div class="grp" id="g-video">
+					<label for="vidurl">🎬 קישור לסרטון (יוטיוב או גוגל דרייב)</label>
+					<input type="text" id="vidurl" dir="ltr" placeholder="https://www.youtube.com/watch?v=...">
+					<p class="hint" style="margin:6px 0 0">מדביקים קישור ולוחצים Enter – והסרטון מתחלף.</p>
+				</div>
+				<div class="grp" id="g-style">
+					<span class="lbl">צבע טקסט</span>
+					<div class="row"><input type="color" id="color" value="#ffffff"><button class="b b--sm" data-reset="color">רגיל</button></div>
+					<span class="lbl" style="margin-top:12px">גודל טקסט: <b id="sizev">רגיל</b></span>
+					<div class="row"><input type="range" id="size" min="10" max="90" value="18" style="flex:1"><button class="b b--sm" data-reset="font-size">רגיל</button></div>
+					<span class="lbl" style="margin-top:12px">יישור</span>
+					<div class="row"><button class="b b--sm" data-align="right">ימין</button><button class="b b--sm" data-align="center">מרכז</button><button class="b b--sm" data-align="left">שמאל</button><button class="b b--sm" data-reset="text-align">רגיל</button></div>
+					<span class="lbl" style="margin-top:12px">עובי</span>
+					<div class="row"><button class="b b--sm" data-weight="800">מודגש</button><button class="b b--sm" data-weight="400">רגיל</button></div>
+					<span class="lbl" style="margin-top:12px">צבע רקע</span>
+					<div class="row"><input type="color" id="bg" value="#000000"><button class="b b--sm" data-reset="background-color">בלי</button></div>
+					<span class="lbl" style="margin-top:12px">תמונת רקע</span>
+					<div class="row"><label class="b b--sm">🖼️ בחירה<input type="file" id="bgfile" accept="image/*" hidden></label><button class="b b--sm" data-reset="background-image">בלי</button></div>
+					<span class="lbl" style="margin-top:12px">רוחב: <b id="wv">רגיל</b></span>
+					<div class="row"><input type="range" id="w" min="10" max="100" value="100" style="flex:1"><button class="b b--sm" data-reset="width">רגיל</button></div>
+					<span class="lbl" style="margin-top:12px">רווח מעל ומתחת: <b id="mv">רגיל</b></span>
+					<div class="row"><input type="range" id="m" min="0" max="160" value="0" style="flex:1"><button class="b b--sm" data-reset="margin-block">רגיל</button></div>
+					<span class="lbl" style="margin-top:12px">פינות עגולות</span>
+					<div class="row"><input type="range" id="rad" min="0" max="60" value="0" style="flex:1"><button class="b b--sm" data-reset="border-radius">רגיל</button></div>
+				</div>
+				<div class="grp" id="g-anim">
+					<span class="lbl">✨ אנימציה: <b id="animv">בלי</b></span>
+					<div class="anims">
+						<button class="b b--sm" data-anim="">🚫 בלי</button>
+						<button class="b b--sm" data-anim="fade">🌫️ הופעה</button>
+						<button class="b b--sm" data-anim="up">⬆️ עולה</button>
+						<button class="b b--sm" data-anim="down">⬇️ יורד</button>
+						<button class="b b--sm" data-anim="right">⬅️ מימין</button>
+						<button class="b b--sm" data-anim="left">➡️ משמאל</button>
+						<button class="b b--sm" data-anim="zoom">🔍 זום</button>
+						<button class="b b--sm" data-anim="flip">🔄 התהפכות</button>
+						<button class="b b--sm" data-anim="bounce">🏀 קפיצה</button>
+						<button class="b b--sm" data-anim="spin">🌀 סיבוב</button>
+						<button class="b b--sm" data-anim="shake">🫨 רעידה</button>
+						<button class="b b--sm" data-anim="pulse">💓 דופק</button>
+						<button class="b b--sm" data-anim="swing">🔔 נדנוד</button>
+						<button class="b b--sm" data-anim="jelly">🍮 ג'לי</button>
+						<button class="b b--sm" data-anim="tada">🎉 טה-דה</button>
+						<button class="b b--sm" data-anim="float">🎈 ריחוף</button>
+						<button class="b b--sm" data-anim="glow">🔥 זוהר</button>
+					</div>
+					<div id="animopts">
+						<span class="lbl" style="margin-top:10px">מתי?</span>
+						<div class="row"><button class="b b--sm" data-animwhen="">👀 כשרואים אותו</button><button class="b b--sm" data-animwhen="loop">🔁 כל הזמן</button><button class="b b--sm" data-animwhen="hover">🖱️ כשעוברים עליו עם העכבר</button></div>
+						<span class="lbl" style="margin-top:10px">מהירות</span>
+						<div class="row"><button class="b b--sm" data-animspeed="slow">🐢 לאט</button><button class="b b--sm" data-animspeed="">🚶 רגיל</button><button class="b b--sm" data-animspeed="fast">🐇 מהר</button></div>
+						<div class="row" style="margin-top:10px"><button class="b b--sm" id="animplay">▶️ לראות שוב</button></div>
+					</div>
+				</div>
+				<div class="grp">
+					<span class="lbl">פעולות</span>
+					<div class="row">
+						<button class="b b--sm" data-act="dup">📄 שכפול</button>
+						<button class="b b--sm" data-act="up">⬆️ למעלה</button>
+						<button class="b b--sm" data-act="down">⬇️ למטה</button>
+						<button class="b b--sm" data-act="hide">🙈 הסתרה</button>
+						<button class="b b--sm" data-act="del">🗑️ מחיקה</button>
+						<button class="b b--sm" data-act="copy">📋 העתקה</button>
+						<button class="b b--sm" data-act="paste">📥 הדבקה אחרי</button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="pane" id="pane-add" hidden>
+			<p class="hint">בוחרים משהו בדף, ולוחצים כאן – והדבר החדש יופיע מיד אחריו. (אם לא בחרתם כלום – הוא יופיע בסוף הדף.)</p>
+			<div class="blocks">
+				<button class="b" data-add="section">🧱 חלק חדש</button>
+				<button class="b" data-add="h2">🔠 כותרת</button>
+				<button class="b" data-add="p">📝 פסקה</button>
+				<button class="b" data-add="btn">🔘 כפתור</button>
+				<button class="b" data-add="img">🖼️ תמונה</button>
+				<button class="b" data-add="list">📋 רשימה</button>
+				<button class="b" data-add="video">🎬 סרטון (יוטיוב / דרייב)</button>
+				<button class="b" data-add="space">↕️ רווח</button>
+				<button class="b" data-add="cards">🃏 3 כרטיסים</button>
+				<button class="b" data-add="cols">▥ 2 עמודות</button>
+				<button class="b" data-add="quote">💬 המלצה</button>
+				<button class="b" data-add="faq">❓ שאלה ותשובה</button>
+				<button class="b" data-add="hr">➖ קו מפריד</button>
+				<button class="b" data-add="emoji">🐲 אימוג'י גדול</button>
+				<button class="b" data-add="small">🔡 טקסט קטן</button>
+				<button class="b" data-add="wa">💬 כפתור וואטסאפ</button>
+			</div>
+		</div>
+		<div class="pane" id="pane-nav" hidden>
+			<p class="hint">כל החלקים של הדף, לפי הסדר. 👁️ = מוצג, 🙈 = מוסתר.</p>
+			<ul class="nav" id="nav"></ul>
+		</div>
+	</aside>
+	<div class="canvas" id="canvas"><iframe id="frame" sandbox="allow-same-origin" title="הדף שעורכים"></iframe></div>
+</div>
+<div class="menu" id="menu" hidden>
+	<button data-act="text">✏️ עריכת טקסט</button>
+	<button data-act="dup">📄 שכפול</button>
+	<button data-act="up">⬆️ הזזה למעלה</button>
+	<button data-act="down">⬇️ הזזה למטה</button>
+	<button data-act="parent">⤴️ בחירת העטיפה</button>
+	<hr>
+	<button data-act="copy">📋 העתקה</button>
+	<button data-act="paste">📥 הדבקה אחרי</button>
+	<hr>
+	<button data-act="hide">🙈 הסתרה</button>
+	<button data-act="del">🗑️ מחיקה</button>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="rt" id="rt" hidden>
+	<button data-cmd="bold" title="מודגש"><b>B</b></button>
+	<button data-cmd="italic" title="נטוי"><i>I</i></button>
+	<button data-cmd="underline" title="קו תחתון"><u>U</u></button>
+	<label title="צבע למילים שסימנתם">🎨<input type="color" id="rtcolor" value="#ff7a18"></label>
+	<button data-cmd="bigger" title="להגדיל את המילים שסימנתם">A+</button>
+	<button data-cmd="link" title="קישור על המילים שסימנתם">🔗</button>
+	<button data-cmd="removeFormat" title="ניקוי עיצוב">🧽</button>
+	<button data-cmd="done" title="סיום">✔️</button>
+</div>
+<dialog id="cfgdlg" style="max-width:640px">
+	<h2>🧩 הגדרות מיוחדות</h2>
+	<p class="hint">דברים שהאתר עושה לבד. השינויים כאן נשמרים לכל האתר מיד כשלוחצים "שמירה ופרסום".</p>
+	<div class="grp"><label for="c-rot">🔄 המילים המתחלפות בכותרת הראשית (מילה בכל שורה)</label>
+		<textarea id="c-rot" rows="6" style="width:100%"></textarea>
+		<p class="hint" style="margin:4px 0 0">המילה הראשונה שמופיעה בכותרת היא זו שמתחלפת.</p></div>
+	<div class="grp"><label for="c-ideas">🎲 הרעיונות במכונת הרעיונות (רעיון בכל שורה)</label>
+		<textarea id="c-ideas" rows="8" style="width:100%"></textarea></div>
+	<div class="grp"><span class="lbl">🎂 יום ההולדת (לפי הלוח העברי). שנת לידה: 5776 = תשע״ו – ככה האתר יודע לבד בן כמה אתה חוגג.</span>
+		<div class="row">
+			<select class="b" id="c-day"></select>
+			<select class="b" id="c-month"><option>תשרי</option><option>חשוון</option><option>כסלו</option><option>טבת</option><option>שבט</option><option>אדר</option><option>ניסן</option><option>אייר</option><option>סיוון</option><option>תמוז</option><option>אב</option><option>אלול</option></select>
+			<label class="row" style="gap:6px">שנת לידה: <input id="c-year" type="number" min="5700" max="5900" style="width:90px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#120d0b;color:var(--text)"></label>
+			<label class="row" style="gap:6px">הנחה: <input id="c-pct" type="number" min="0" max="90" style="width:70px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#120d0b;color:var(--text)">%</label>
+		</div>
+		<label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="c-count" style="width:auto"> ⏳ להציג באתר ספירה לאחור ליום ההולדת (כמה ימים נשארו)</label></div>
+	<div class="grp"><span class="lbl">🚦 רמזור בראש האתר</span>
+		<div class="row"><label class="row" style="gap:6px"><input type="radio" name="c-busy" value="0"> 🟢 פנוי</label><label class="row" style="gap:6px"><input type="radio" name="c-busy" value="1"> 🟡 עמוס</label></div>
+		<label for="c-free" style="margin-top:8px">מה כתוב כשפנוי</label><input id="c-free" type="text">
+		<label for="c-bt" style="margin-top:8px">מה כתוב כשעמוס</label><input id="c-bt" type="text"></div>
+	<div class="grp"><label for="c-hunt">🐲 כמה דרקונים מתחבאים באתר (0 = בלי ציד)</label>
+		<input id="c-hunt" type="number" min="0" max="10" style="width:90px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#120d0b;color:var(--text)"></div>
+	<div class="grp"><label class="row" style="gap:6px"><input id="c-pet" type="checkbox"> 🐲 דרקון מחמד בפינת המסך</label></div>
+	<div class="grp"><label for="c-snow">❄️ שלג באתר</label>
+		<select id="c-snow" style="padding:6px;border-radius:8px;border:1px solid var(--line);background:#120d0b;color:var(--text)"><option value="auto">אוטומטי – רק בחורף (דצמבר עד פברואר)</option><option value="on">תמיד</option><option value="off">אף פעם</option></select></div>
+	<div class="row" style="justify-content:flex-end;margin-top:12px">
+		<button class="b" id="cfgcancel">ביטול</button>
+		<button class="b b--fire" id="cfgok">💾 שמירה ופרסום</button>
+	</div>
+</dialog>
+<dialog id="setdlg">
+	<h2>⚙️ הגדרות דף</h2>
+	<label class="lbl" for="settitle">שם הדף (מופיע בלשונית ובגוגל)</label>
+	<input id="settitle" type="text" style="direction:rtl">
+	<label class="lbl" for="setdesc" style="margin-top:12px">תיאור קצר לגוגל</label>
+	<input id="setdesc" type="text" style="direction:rtl">
+	<div class="row" style="justify-content:space-between;margin-top:16px">
+		<button class="b" id="setdel" style="border-color:#c0392b">🗑️ מחיקת הדף</button>
+		<span class="row"><button class="b" id="setcancel">ביטול</button><button class="b b--fire" id="setok">אישור</button></span>
+	</div>
+</dialog>
+
+<dialog id="pagedlg">
+	<h2>📄 דף חדש</h2>
+	<label class="lbl" for="pgtitle">איך קוראים לדף? (זה יהיה גם הכותרת שלו)</label>
+	<input id="pgtitle" type="text" placeholder="למשל: העבודות שלי" style="direction:rtl">
+	<label class="row" style="margin-top:12px;gap:8px"><input type="checkbox" id="pgmenu" checked style="width:auto"> להוסיף קישור לדף בתפריט של האתר</label>
+	<p class="hint">הדף ייווצר עם הלוגו, התפריט והתחתית של האתר. אחר כך מוסיפים לו תוכן בלשונית "➕ הוספה".</p>
+	<div class="row" style="justify-content:flex-end;margin-top:12px">
+		<button class="b" id="pgcancel">ביטול</button>
+		<button class="b b--fire" id="pgok">יצירת הדף</button>
+	</div>
+</dialog>
+
+<dialog id="keydlg">
+	<h2>🔑 חיבור ל-GitHub</h2>
+	<p>כדי שהעורך יוכל לפרסם שינויים באתר, צריך "מפתח" פעם אחת בלבד:</p>
+	<ol>
+		<li>לחצו על <a id="keylink" target="_blank" rel="noopener" style="color:#ffb020">הקישור הזה</a> (נכנסים לחשבון GitHub של האתר).</li>
+		<li>למטה לוחצים על הכפתור הירוק <b>Generate token</b>.</li>
+		<li>מעתיקים את הקוד שמתחיל ב-<code>ghp_</code> ומדביקים כאן:</li>
+	</ol>
+	<input id="keyin" type="password" placeholder="ghp_…" autocomplete="off">
+	<p class="hint">המפתח נשמר רק בדפדפן הזה. אל תשלחו אותו לאף אחד.</p>
+	<div class="row" style="justify-content:flex-end;margin-top:12px">
+		<button class="b" id="keyforget">מחיקת המפתח</button>
+		<button class="b" id="keycancel">ביטול</button>
+		<button class="b b--fire" id="keyok">שמירה</button>
+	</div>
+</dialog>
+
+<script>
+(function () {
+	'use strict';
+	var OWNER = 'naftalinahar-maker', REPO = 'AI-tool-creator', BRANCH = 'claude/modest-einstein-8s3t69', DIR = 'docs/';
+	var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
+	var KEYNAME = 'np-editor-key';
+	var $ = function (id) { return document.getElementById(id); };
+	var frame = $('frame'), doc = null, sel = null, editing = null;
+	var page = 'index.html', original = '', sha = null, hist = [], fut = [], pendingImgs = {};
+	var base = new URL('./', location.href).href;
+
+	$('keylink').href = 'https://github.com/settings/tokens/new?scopes=public_repo&description=' + encodeURIComponent('העורך של נחמן הפקות');
+
+	// ---------- helpers
+	function toast(t, ms) {
+		var el = $('toast'); el.textContent = t; el.hidden = false;
+		clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, ms || 3200);
+	}
+	function key() { try { return localStorage.getItem(KEYNAME) || ''; } catch (e) { return ''; } }
+	function gh(path, opt) {
+		opt = opt || {};
+		opt.headers = Object.assign({ 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + key() }, opt.headers || {});
+		return fetch(API + path, opt).then(function (r) {
+			if (!r.ok) return r.text().then(function (t) { var e = new Error(r.status + ' ' + t); e.status = r.status; throw e; });
+			return r.json();
+		});
+	}
+	function b64enc(str) {
+		var bytes = new TextEncoder().encode(str), s = '';
+		for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+		return btoa(s);
+	}
+	function b64dec(b64) {
+		var bin = atob(b64.replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+		for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+		return new TextDecoder().decode(bytes);
+	}
+	function setState(kind, text) { $('state').innerHTML = '<span class="dot ' + kind + '"></span> ' + text; }
+	function dirty() { var d = serialize() !== original; setState(d ? 'dirty' : 'ok', d ? 'יש שינויים שלא פורסמו' : 'הכול מפורסם'); return d; }
+
+	// ---------- load a page
+	var EDCSS = 'html{visibility:visible!important}.splash{display:none!important}.reveal{opacity:1!important;transform:none!important}' +
+		'[data-ed-hover]{outline:2px dashed #ff7a18!important;outline-offset:2px;cursor:pointer}' +
+		'[data-ed-sel]{outline:3px solid #2b8cff!important;outline-offset:2px}' +
+		'[contenteditable]{outline:3px solid #2ee66b!important;cursor:text!important}' +
+		'[data-ed-hidden]{opacity:.35!important;filter:grayscale(1)}iframe{pointer-events:none!important}';
+	var HIDCSS = '[hidden]{display:block!important;outline:2px dotted #c58cff!important;opacity:.85}';
+	var showHidden = false, origScripts = {};
+	function sig(n) { return n.getAttribute('src') || n.textContent.slice(0, 200); }
+	function load(p) {
+		page = p; sel = null; editing = null; hist = []; fut = []; pendingImgs = {};
+		showProps(); setState('', 'טוען…');
+		var get = key()
+			? gh(DIR + p + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now()).then(function (j) { sha = j.sha; return b64dec(j.content); })
+			: fetch(p + '?ed=' + Date.now(), { cache: 'no-store' }).then(function (r) { sha = null; return r.text(); });
+		get.then(function (html) {
+			origScripts = {};
+			Array.prototype.forEach.call(new DOMParser().parseFromString(html, 'text/html').querySelectorAll('script'), function (n) { origScripts[sig(n)] = 1; });
+			var inject = '<base id="ed-base" href="' + base + '"><style id="ed-style">' + EDCSS + '</style><style id="ed-hid">' + (showHidden ? HIDCSS : '') + '</style>';
+			frame.srcdoc = html.replace(/<head([^>]*)>/i, function (m) { return m + inject; });
+			frame.onload = function () {
+				doc = frame.contentDocument;
+				Array.prototype.forEach.call(doc.querySelectorAll('[data-np-hidden]'), function (n) { n.removeAttribute('data-np-hidden'); n.setAttribute('data-ed-hidden', ''); });
+				Array.prototype.forEach.call(doc.querySelectorAll('details:not([open])'), function (n) { n.setAttribute('open', ''); n.setAttribute('data-ed-closed', ''); });
+				bind();
+				original = serialize();
+				buildNav();
+				dirty();
+				undoUi();
+			};
+		}).catch(function (e) {
+			setState('', 'שגיאה בטעינה');
+			toast('לא הצלחתי לטעון את הדף: ' + e.message, 6000);
+			if (e.status === 401) key() && toast('המפתח לא עובד. לחצו על 🔑 והדביקו מפתח חדש.', 6000);
+		});
+	}
+
+	// ---------- serialize back to clean HTML
+	function serialize() {
+		if (!doc) return '';
+		var root = doc.documentElement.cloneNode(true);
+		['#ed-base', '#ed-style', '#ed-hid'].forEach(function (s) { var n = root.querySelector(s); if (n) n.remove(); });
+		// things browser add-ons sneak into the page - never save them
+		Array.prototype.forEach.call(root.querySelectorAll('script'), function (n) { if (!origScripts[sig(n)]) n.remove(); });
+		Array.prototype.forEach.call(root.querySelectorAll('*'), function (n) {
+			if (/^(grammarly|deepl|loom)/i.test(n.tagName)) { n.remove(); return; }
+			Array.prototype.slice.call(n.attributes).forEach(function (a) { if (/^(bis_|data-gr-|data-new-gr-|data-lt-|data-ms-editor|cz-shortcut|data-gramm)/.test(a.name)) n.removeAttribute(a.name); });
+		});
+		// counting numbers: keep the number the counter runs to the same as the number you typed
+		Array.prototype.forEach.call(root.querySelectorAll('[data-count], [data-to]'), function (n) {
+			var m = /\d+(?:\.\d+)?/.exec(n.textContent.replace(/,/g, '')); if (!m) return;
+			if (n.hasAttribute('data-count')) n.setAttribute('data-count', m[0]);
+			if (n.hasAttribute('data-to')) n.setAttribute('data-to', m[0]);
+		});
+		Array.prototype.forEach.call(root.querySelectorAll('[data-ed-closed]'), function (n) { n.removeAttribute('data-ed-closed'); n.removeAttribute('open'); });
+		Array.prototype.forEach.call(root.querySelectorAll('[data-ed-bgfinal]'), function (n) {
+			n.style.setProperty('background-image', 'url(' + n.getAttribute('data-ed-bgfinal') + ')'); n.removeAttribute('data-ed-bgfinal');
+		});
+		Array.prototype.forEach.call(root.querySelectorAll('[data-ed-hover],[data-ed-sel],[contenteditable],[spellcheck]'), function (n) {
+			n.removeAttribute('data-ed-hover'); n.removeAttribute('data-ed-sel'); n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck');
+		});
+		Array.prototype.forEach.call(root.querySelectorAll('[data-ed-final]'), function (n) {
+			n.setAttribute('src', n.getAttribute('data-ed-final')); n.removeAttribute('data-ed-final');
+		});
+		Array.prototype.forEach.call(root.querySelectorAll('[data-ed-hidden]'), function (n) { n.removeAttribute('data-ed-hidden'); n.setAttribute('data-np-hidden', ''); });
+		Array.prototype.forEach.call(root.querySelectorAll('.np-anim-go'), function (n) { n.classList.remove('np-anim-go'); if (!n.getAttribute('class')) n.removeAttribute('class'); });
+		Array.prototype.forEach.call(root.querySelectorAll('[style=""]'), function (n) { n.removeAttribute('style'); });
+		return '<!doctype html>\n' + root.outerHTML + '\n';
+	}
+
+	// ---------- history
+	function snap() {
+		if (!doc) return;
+		hist.push(doc.body.innerHTML); if (hist.length > 60) hist.shift();
+		fut = []; undoUi();
+	}
+	function restore(html) {
+		stopEdit(true);
+		doc.body.innerHTML = html;
+		sel = null; showProps(); buildNav(); dirty(); undoUi();
+	}
+	function undoUi() { $('undo').disabled = !hist.length; $('redo').disabled = !fut.length; }
+	$('undo').onclick = function () { if (!hist.length) return; fut.push(doc.body.innerHTML); restore(hist.pop()); };
+	$('redo').onclick = function () { if (!fut.length) return; hist.push(doc.body.innerHTML); restore(fut.pop()); };
+
+	// ---------- selection & editing inside the page
+	var TEXTY = /^(H1|H2|H3|H4|H5|H6|P|LI|SPAN|STRONG|B|EM|SMALL|A|BUTTON|LABEL|FIGCAPTION|SUMMARY|BLOCKQUOTE|DT|DD|TD|TH)$/;
+	var NAMES = { H1: 'כותרת ראשית', H2: 'כותרת', H3: 'כותרת קטנה', H4: 'כותרת קטנה', P: 'פסקה', LI: 'שורה ברשימה', UL: 'רשימה', OL: 'רשימה ממוספרת',
+		A: 'קישור / כפתור', BUTTON: 'כפתור', IMG: 'תמונה', VIDEO: 'סרטון', SECTION: 'חלק בדף', ARTICLE: 'כרטיס', DIV: 'קופסה', SPAN: 'טקסט',
+		STRONG: 'טקסט מודגש', B: 'טקסט מודגש', SMALL: 'טקסט קטן', HEADER: 'ראש הדף', FOOTER: 'תחתית הדף', FIGURE: 'תמונה/סרטון', LABEL: 'שדה בטופס',
+		FORM: 'טופס', NAV: 'תפריט', MAIN: 'כל התוכן', IFRAME: 'סרטון מוטמע', SUMMARY: 'שאלה', DETAILS: 'שאלה ותשובה' };
+	function name(el) { return NAMES[el.tagName] || el.tagName.toLowerCase(); }
+	function isText(el) {
+		if (!el || /^(HTML|BODY|MAIN|IMG|VIDEO|IFRAME|SVG|INPUT|SELECT|TEXTAREA|FORM|SECTION|HEADER|FOOTER|NAV|UL|OL|TABLE|PICTURE|FIGURE|DETAILS)$/i.test(el.tagName)) return false;
+		if (!TEXTY.test(el.tagName) && !el.textContent.trim()) return false;
+		// only "simple" text: no blocks or images inside
+		return !el.querySelector('div,section,article,ul,ol,img,video,iframe,svg,form,input,select,textarea,table');
+	}
+	function bind() {
+		var d = doc;
+		d.addEventListener('mouseover', function (e) {
+			var t = e.target; if (t === d.body || t === d.documentElement) return;
+			var old = d.querySelector('[data-ed-hover]'); if (old) old.removeAttribute('data-ed-hover');
+			t.setAttribute('data-ed-hover', '');
+		});
+		d.addEventListener('mouseout', function (e) { e.target.removeAttribute && e.target.removeAttribute('data-ed-hover'); });
+		d.addEventListener('click', function (e) {
+			var t = e.target;
+			if (t.closest('[contenteditable]')) return; // typing
+			e.preventDefault(); e.stopPropagation();
+			hideMenu();
+			if (t.closest('svg') && t.closest('svg') !== t) t = t.closest('svg');
+			// a word inside a heading/paragraph -> edit the whole heading/paragraph
+			if (/^(SPAN|STRONG|B|EM|SMALL|I|BR)$/.test(t.tagName)) { var blk = t.parentElement && t.parentElement.closest('h1,h2,h3,h4,h5,h6,p,li,a,button,label,figcaption,summary'); if (blk && isText(blk)) t = blk; }
+			select(t);
+			if (isText(t)) startEdit(t);
+		}, true);
+		d.addEventListener('submit', function (e) { e.preventDefault(); }, true);
+		d.addEventListener('contextmenu', function (e) {
+			e.preventDefault();
+			var t = e.target; if (!t.closest('[contenteditable]')) select(t);
+			var r = frame.getBoundingClientRect(), m = $('menu');
+			m.hidden = false;
+			var x = r.left + e.clientX, y = r.top + e.clientY;
+			m.style.left = Math.min(x, innerWidth - m.offsetWidth - 8) + 'px';
+			m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + 'px';
+		});
+		d.addEventListener('keydown', onKey);
+	}
+	function select(el, stay) {
+		if (editing && editing !== el) stopEdit();
+		var old = doc.querySelector('[data-ed-sel]'); if (old) old.removeAttribute('data-ed-sel');
+		sel = el; if (el) el.setAttribute('data-ed-sel', '');
+		showProps();
+		if (!stay) tab('edit');
+	}
+	var before = null;
+	function startEdit(el) {
+		if (editing === el) return;
+		stopEdit();
+		before = doc.body.innerHTML;
+		editing = el;
+		el.setAttribute('contenteditable', 'true'); el.setAttribute('spellcheck', 'false');
+		el.focus();
+		el.addEventListener('blur', function onb() { el.removeEventListener('blur', onb); stopEdit(); });
+	}
+	function stopEdit(silent) {
+		if (!editing) return;
+		var el = editing; editing = null;
+		el.removeAttribute('contenteditable'); el.removeAttribute('spellcheck');
+		if (!silent && before !== null) {
+			var nowHtml = doc.body.innerHTML;
+			if (nowHtml !== before) { hist.push(before); fut = []; undoUi(); dirty(); buildNav(); }
+		}
+		before = null;
+	}
+	function onKey(e) {
+		var mod = e.ctrlKey || e.metaKey;
+		if (mod && e.key.toLowerCase() === 'z' && !editing) { e.preventDefault(); $('undo').click(); }
+		else if (mod && e.key.toLowerCase() === 'y' && !editing) { e.preventDefault(); $('redo').click(); }
+		else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); $('save').click(); }
+		else if (e.key === 'Escape') { stopEdit(); hideMenu(); }
+		else if (e.key === 'Enter' && editing && /^(H\d|A|BUTTON|SPAN|STRONG|LABEL|SMALL|B)$/.test(editing.tagName)) { e.preventDefault(); editing.blur(); }
+	}
+	document.addEventListener('keydown', onKey);
+
+	// ---------- properties panel
+	function showProps() {
+		$('nosel').hidden = !!sel; $('props').hidden = !sel;
+		if (!sel) return;
+		$('kind').textContent = name(sel);
+		var c = $('crumbs'); c.innerHTML = '';
+		var chain = [], n = sel;
+		while (n && n !== doc.body) { chain.unshift(n); n = n.parentElement; }
+		chain.slice(-5).forEach(function (el) {
+			var b = document.createElement('button'); b.textContent = name(el);
+			if (el === sel) b.style.color = '#fff';
+			b.onclick = function () { select(el); };
+			c.appendChild(b);
+		});
+		$('g-text').hidden = !isText(sel);
+		var a = sel.closest('a');
+		$('g-link').hidden = !a;
+		if (a) $('href').value = a.getAttribute('href') || '';
+		$('g-img').hidden = sel.tagName !== 'IMG';
+		var vid = /^(IFRAME|VIDEO)$/.test(sel.tagName) ? sel : sel.querySelector('iframe,video');
+		$('g-video').hidden = !vid || sel.querySelectorAll('iframe,video').length > 1;
+		if (vid) $('vidurl').value = vid.tagName === 'IFRAME' ? (vid.getAttribute('src') || '') : '';
+		$('w').value = parseInt(sel.style.width || sel.style.maxWidth) || 100; $('wv').textContent = (sel.style.width || sel.style.maxWidth) || 'רגיל';
+		$('m').value = parseInt(sel.style.marginTop) || 0; $('mv').textContent = sel.style.marginTop || 'רגיל';
+		$('rad').value = parseInt(sel.style.borderRadius) || 0;
+		animUi();
+		if (sel.tagName === 'IMG') { $('imgprev').src = sel.currentSrc || sel.src; $('alt').value = sel.getAttribute('alt') || ''; }
+		var cs = doc.defaultView.getComputedStyle(sel);
+		$('color').value = toHex(cs.color);
+		var fs = parseFloat(cs.fontSize) || 18; $('size').value = Math.round(fs); $('sizev').textContent = sel.style.fontSize ? Math.round(fs) + 'px' : 'רגיל';
+	}
+	function toHex(rgb) {
+		var m = /(\d+),\s*(\d+),\s*(\d+)/.exec(rgb || ''); if (!m) return '#ffffff';
+		return '#' + [m[1], m[2], m[3]].map(function (x) { return ('0' + (+x).toString(16)).slice(-2); }).join('');
+	}
+	function style(prop, val) {
+		if (!sel) return; snap();
+		if (val === null) sel.style.removeProperty(prop); else sel.style.setProperty(prop, val);
+		dirty(); showProps();
+	}
+	// ---------- animations (saved on the element as data-anim, the site runs them)
+	var ANIMNAMES = {};
+	Array.prototype.forEach.call(document.querySelectorAll('[data-anim]'), function (b) { ANIMNAMES[b.getAttribute('data-anim')] = b.textContent; });
+	function animUi() {
+		var a = sel.getAttribute('data-anim') || '', w = sel.getAttribute('data-anim-when') || '', sp = sel.getAttribute('data-anim-speed') || '';
+		$('animv').textContent = a ? ANIMNAMES[a] || a : 'בלי';
+		$('animopts').hidden = !a;
+		Array.prototype.forEach.call(document.querySelectorAll('[data-anim]'), function (b) { b.classList.toggle('b--on', b.getAttribute('data-anim') === a); });
+		Array.prototype.forEach.call(document.querySelectorAll('[data-animwhen]'), function (b) { b.classList.toggle('b--on', b.getAttribute('data-animwhen') === w); });
+		Array.prototype.forEach.call(document.querySelectorAll('[data-animspeed]'), function (b) { b.classList.toggle('b--on', b.getAttribute('data-animspeed') === sp); });
+	}
+	function animPlay() {
+		if (!sel || !sel.hasAttribute('data-anim')) return;
+		var el = sel; el.classList.remove('np-anim-go'); void el.offsetWidth; el.classList.add('np-anim-go');
+		clearTimeout(animPlay.t); animPlay.t = setTimeout(function () { el.classList.remove('np-anim-go'); if (!el.getAttribute('class')) el.removeAttribute('class'); }, 4500);
+	}
+	function animSet(attr, val) {
+		if (!sel) return; snap();
+		if (attr === 'data-anim' && !val) { sel.removeAttribute('data-anim'); sel.removeAttribute('data-anim-when'); sel.removeAttribute('data-anim-speed'); }
+		else if (val) sel.setAttribute(attr, val); else sel.removeAttribute(attr);
+		dirty(); animUi(); animPlay();
+		if (attr === 'data-anim' && val) toast('✨ האנימציה נשמרה על הדבר הזה. היא תעבוד באתר אחרי 🚀 פרסום.');
+	}
+	Array.prototype.forEach.call(document.querySelectorAll('.anims [data-anim]'), function (b) { b.onclick = function () { animSet('data-anim', b.getAttribute('data-anim')); }; });
+	Array.prototype.forEach.call(document.querySelectorAll('[data-animwhen]'), function (b) { b.onclick = function () { animSet('data-anim-when', b.getAttribute('data-animwhen')); }; });
+	Array.prototype.forEach.call(document.querySelectorAll('[data-animspeed]'), function (b) { b.onclick = function () { animSet('data-anim-speed', b.getAttribute('data-animspeed')); }; });
+	$('animplay').onclick = animPlay;
+	$('edit-text').onclick = function () { if (sel) startEdit(sel); };
+	$('href').onchange = function () { var a = sel && sel.closest('a'); if (!a) return; snap(); a.setAttribute('href', this.value.trim()); dirty(); };
+	$('alt').onchange = function () { if (!sel) return; snap(); sel.setAttribute('alt', this.value); dirty(); };
+	$('color').oninput = function () { if (!sel) return; sel.style.setProperty('color', this.value); };
+	$('color').onchange = function () { var v = this.value; sel.style.removeProperty('color'); style('color', v); };
+	$('size').oninput = function () { if (!sel) return; sel.style.setProperty('font-size', this.value + 'px'); $('sizev').textContent = this.value + 'px'; };
+	$('size').onchange = function () { var v = this.value + 'px'; sel.style.removeProperty('font-size'); style('font-size', v); };
+	$('bg').oninput = function () { if (!sel) return; sel.style.setProperty('background-color', this.value); };
+	$('bg').onchange = function () { var v = this.value; sel.style.removeProperty('background-color'); style('background-color', v); };
+	Array.prototype.forEach.call(document.querySelectorAll('[data-reset]'), function (b) { b.onclick = function () { style(b.getAttribute('data-reset'), null); }; });
+	Array.prototype.forEach.call(document.querySelectorAll('[data-align]'), function (b) { b.onclick = function () { style('text-align', b.getAttribute('data-align')); }; });
+	Array.prototype.forEach.call(document.querySelectorAll('[data-weight]'), function (b) { b.onclick = function () { style('font-weight', b.getAttribute('data-weight')); }; });
+
+	// image replace: shown right away, uploaded when publishing
+	$('imgfile').onchange = function () {
+		var f = this.files[0]; this.value = ''; if (!sel || sel.tagName !== 'IMG') return;
+		var img = sel;
+		readImage(f, function (data, path) {
+			snap();
+			img.src = data; img.setAttribute('data-ed-final', path);
+			img.removeAttribute('srcset'); img.removeAttribute('sizes');
+			var pic = img.closest('picture'); if (pic) Array.prototype.forEach.call(pic.querySelectorAll('source'), function (s0) { s0.remove(); });
+			dirty(); showProps(); toast('התמונה הוחלפה. היא תעלה לאתר כשתלחצו "פרסום".');
+		});
+	};
+
+	// ---------- actions (panel + right-click menu)
+	function act(a) {
+		hideMenu();
+		if (!sel) return;
+		if (a === 'text') { if (isText(sel)) startEdit(sel); else toast('אפשר לכתוב רק בתוך טקסט. לחצו ישר על המילים.'); return; }
+		if (a === 'parent') { if (sel.parentElement && sel.parentElement !== doc.body) select(sel.parentElement); return; }
+		if (a === 'copy') { try { localStorage.setItem(CLIP, cleanClone(sel)); } catch (e) {} toast('📋 הועתק! עכשיו בוחרים מקום (גם בדף אחר) ולוחצים "הדבקה אחרי".'); return; }
+		if (a === 'paste') {
+			var h = ''; try { h = localStorage.getItem(CLIP) || ''; } catch (e) {}
+			if (!h) { toast('עוד לא העתקתם כלום.'); return; }
+			stopEdit(); snap();
+			var tmp = doc.createElement('div'); tmp.innerHTML = h; var pe = tmp.firstElementChild;
+			if (/^(SECTION|ARTICLE)$/.test(pe.tagName) && sel.closest('main > section')) sel.closest('main > section').after(pe); else sel.after(pe);
+			select(pe); pe.scrollIntoView({ block: 'center', behavior: 'smooth' }); undoUi(); dirty(); buildNav(); return;
+		}
+		stopEdit();
+		snap();
+		var el = sel;
+		if (a === 'dup') { var c = el.cloneNode(true); c.removeAttribute('id'); c.removeAttribute('data-ed-sel'); el.after(c); select(c); }
+		else if (a === 'up') { var p = el.previousElementSibling; if (p) p.before(el); else hist.pop(); }
+		else if (a === 'down') { var n = el.nextElementSibling; if (n) n.after(el); else hist.pop(); }
+		else if (a === 'hide') { if (el.hasAttribute('data-ed-hidden')) el.removeAttribute('data-ed-hidden'); else el.setAttribute('data-ed-hidden', ''); toast(el.hasAttribute('data-ed-hidden') ? 'מוסתר באתר (בעורך רואים אותו חצי שקוף). לחיצה נוספת מחזירה.' : 'מוצג שוב'); }
+		else if (a === 'del') {
+			if (/^(MAIN|HEADER|FOOTER|HTML|BODY)$/.test(el.tagName)) { hist.pop(); toast('את זה אי אפשר למחוק.'); return; }
+			var next = el.parentElement; el.remove(); select(next && next !== doc.body ? next : null);
+		}
+		undoUi(); dirty(); buildNav();
+		if (sel) sel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+	}
+	Array.prototype.forEach.call(document.querySelectorAll('[data-act]'), function (b) { b.onclick = function () { act(b.getAttribute('data-act')); }; });
+	function hideMenu() { $('menu').hidden = true; }
+	document.addEventListener('click', function (e) { if (!e.target.closest('#menu')) hideMenu(); });
+
+	// ---------- navigator
+	function buildNav() {
+		var ul = $('nav'); ul.innerHTML = '';
+		if (!doc) return;
+		var parts = doc.querySelectorAll('body > header, main > section, main > article, body > footer');
+		Array.prototype.forEach.call(parts, function (s) {
+			var h = s.querySelector('h1,h2');
+			var label = s.tagName === 'HEADER' ? 'ראש הדף (תפריט)' : s.tagName === 'FOOTER' ? 'תחתית הדף' : (h ? h.textContent.trim().replace(/\s+/g, ' ') : (s.id || 'חלק'));
+			var li = document.createElement('li'); if (s.hasAttribute('data-ed-hidden')) li.className = 'off';
+			var t = document.createElement('span'); t.className = 't'; t.textContent = label; t.title = label;
+			t.onclick = function () { select(s); s.scrollIntoView({ behavior: 'smooth' }); };
+			var eye = document.createElement('button'); eye.textContent = s.hasAttribute('data-ed-hidden') ? '🙈' : '👁️'; eye.title = 'הסתרה / הצגה';
+			eye.onclick = function () { sel = s; act('hide'); };
+			var up = document.createElement('button'); up.textContent = '⬆️'; up.title = 'למעלה'; up.onclick = function () { sel = s; act('up'); };
+			var dn = document.createElement('button'); dn.textContent = '⬇️'; dn.title = 'למטה'; dn.onclick = function () { sel = s; act('down'); };
+			li.append(t, eye, up, dn); ul.appendChild(li);
+		});
+	}
+	function tab(n) {
+		Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === n); });
+		$('pane-edit').hidden = n !== 'edit'; $('pane-nav').hidden = n !== 'nav'; $('pane-add').hidden = n !== 'add';
+		if (n === 'nav') buildNav();
+	}
+	Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { tab(b.getAttribute('data-tab')); }; });
+
+	// ---------- top bar
+	$('view').onclick = function () { var c = $('canvas'); c.classList.toggle('phone'); this.textContent = c.classList.contains('phone') ? '🖥️ מחשב' : '📱 טלפון'; };
+	$('page').onchange = function () {
+		if (this.value === '__new') { this.value = page; newPage(); return; }
+		if (doc && dirty() && !confirm('יש שינויים שלא פורסמו. לעבור דף ולאבד אותם?')) { this.value = page; return; }
+		load(this.value);
+	};
+	window.addEventListener('beforeunload', function (e) { if (doc && serialize() !== original) { e.preventDefault(); e.returnValue = ''; } });
+
+	// key dialog
+	var dlg = $('keydlg');
+	$('key').onclick = function () { $('keyin').value = key(); dlg.showModal(); };
+	$('keycancel').onclick = function () { dlg.close(); };
+	$('keyforget').onclick = function () { try { localStorage.removeItem(KEYNAME); } catch (e) {} dlg.close(); toast('המפתח נמחק מהדפדפן.'); };
+	$('keyok').onclick = function () {
+		var v = $('keyin').value.trim(); if (!v) return;
+		try { localStorage.setItem(KEYNAME, v); } catch (e) {}
+		fetch('https://api.github.com/repos/' + OWNER + '/' + REPO, { headers: { 'Authorization': 'Bearer ' + v } }).then(function (r) { return r.json(); }).then(function (j) {
+			if (j.permissions && j.permissions.push) { dlg.close(); toast('✅ מחובר! עכשיו אפשר לפרסם.'); listPages(); if (!sha && !(doc && serialize() !== original)) load(page); }
+			else toast('המפתח לא נותן הרשאה לשנות את האתר. ודאו שסימנתם public_repo.', 6000);
+		}).catch(function () { toast('לא הצלחתי לבדוק את המפתח. בדקו את האינטרנט.'); });
+	};
+
+	// ---------- publish
+	$('save').onclick = function () {
+		stopEdit();
+		if (!doc) return;
+		var html = serialize();
+		if (html === original) { toast('אין שינויים לפרסם 🙂'); return; }
+		if (!key()) { $('key').click(); return; }
+		var btn = this; btn.disabled = true; setState('dirty', 'מפרסם…');
+		var path = DIR + page;
+		gh(path + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now()).then(function (j) {
+			if (sha && j.sha !== sha && !confirm('הדף השתנה באתר מאז שפתחתם אותו (אולי מישהו אחר עדכן). לפרסם בכל זאת ולדרוס?')) throw new Error('בוטל');
+			var imgs = Object.keys(pendingImgs).filter(function (p) { return html.indexOf(p) > -1; });
+			var chain = Promise.resolve();
+			imgs.forEach(function (p) {
+				chain = chain.then(function () {
+					return gh(DIR + p, { method: 'PUT', body: JSON.stringify({ message: 'תמונה חדשה מהעורך', content: pendingImgs[p], branch: BRANCH }) });
+				});
+			});
+			return chain.then(function () {
+				return gh(path, { method: 'PUT', body: JSON.stringify({ message: 'עריכה ידנית בעורך: ' + page, content: b64enc(html), sha: j.sha, branch: BRANCH }) });
+			});
+		}).then(function (r) {
+			sha = r.content.sha; original = html; pendingImgs = {};
+			dirty();
+			toast('🚀 פורסם! תוך דקה-שתיים זה יופיע באתר (אם לא – רעננו את האתר).', 6000);
+		}).catch(function (e) {
+			setState('dirty', 'הפרסום נכשל');
+			if (e.message === 'בוטל') return;
+			toast(e.status === 401 ? 'המפתח לא עובד. לחצו על 🔑 והדביקו מפתח חדש.' : 'הפרסום נכשל: ' + e.message, 7000);
+		}).then(function () { btn.disabled = false; });
+	};
+
+	// ---------- page list (from the site itself when connected)
+	var KNOWN = { 'index.html': 'דף הבית', 'order.html': 'העלאה לעריכה', 'thumb.html': 'יוצר תמונה לסרטון', 'tips.html': 'טיפים לצילום', 'legal.html': 'פרטיות ותנאים', 'thanks.html': 'דף תודה' };
+	var SKIP = /^(404|editor|gift-maker|google.*)\.html$/;
+	function listPages() {
+		if (!key()) return;
+		gh(DIR.replace(/\/$/, '') + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now()).then(function (items) {
+			var names = items.filter(function (i) { return i.type === 'file' && /\.html$/.test(i.name) && !SKIP.test(i.name); }).map(function (i) { return i.name; });
+			var selEl = $('page'), cur = page;
+			var titles = {};
+			try { titles = JSON.parse(localStorage.getItem('np-editor-titles') || '{}'); } catch (e) {}
+			selEl.innerHTML = '';
+			names.sort(function (a, b) { return (a === 'index.html' ? -1 : 0) - (b === 'index.html' ? -1 : 0); }).forEach(function (n) {
+				var o = document.createElement('option'); o.value = n; o.textContent = KNOWN[n] || titles[n] || n; selEl.appendChild(o);
+			});
+			var o = document.createElement('option'); o.value = '__new'; o.textContent = '➕ דף חדש…'; selEl.appendChild(o);
+			selEl.value = cur;
+		}).catch(function () {});
+	}
+
+	// ---------- new page
+	var pdlg = $('pagedlg');
+	function newPage() {
+		if (!key()) { toast('כדי ליצור דף צריך קודם להתחבר (🔑).'); $('key').click(); return; }
+		if (doc && serialize() !== original && !confirm('יש שינויים שלא פורסמו בדף הזה. ליצור דף חדש בכל זאת? (השינויים יאבדו)')) return;
+		$('pgtitle').value = ''; pdlg.showModal(); $('pgtitle').focus();
+	}
+	$('pgcancel').onclick = function () { pdlg.close(); };
+	function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+	$('pgok').onclick = function () {
+		var title = $('pgtitle').value.trim(); if (!title) { $('pgtitle').focus(); return; }
+		var addMenu = $('pgmenu').checked, btn = this; btn.disabled = true;
+		var ref = '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now();
+		var file;
+		gh(DIR.replace(/\/$/, '') + ref).then(function (items) {
+			var have = {}; items.forEach(function (i) { have[i.name] = 1; });
+			for (var n = 1; have['page-' + n + '.html']; n++) {}
+			file = 'page-' + n + '.html';
+			return gh(DIR + 'thanks.html' + ref);
+		}).then(function (j) {
+			var t = b64dec(j.content);
+			var url = 'https://naftalinahar-maker.github.io/AI-tool-creator/' + file;
+			t = t.replace(/<title>[\s\S]*?<\/title>/, '<title>' + esc(title) + ' – נחמן הפקות</title>')
+				.replace(/\s*<meta name="robots" content="noindex"\s*\/?>/g, '')
+				.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(title) + ' – נחמן הפקות, עריכת סרטים במחיר הכי זול.">')
+				.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + url + '">')
+				.replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(title) + '">')
+				.replace(/<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content="' + url + '">')
+				.replace(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(title) + ' – נחמן הפקות">')
+				.replace(/<main id="main">[\s\S]*?<\/main>/, '<main id="main">\n\t<section class="section">\n\t\t<div class="container">\n\t\t\t<header class="section__head">\n\t\t\t\t<h1 class="section__title">' + esc(title) + '</h1>\n\t\t\t\t<p class="section__lead">כתבו כאן משהו על הדף…</p>\n\t\t\t</header>\n\t\t</div>\n\t</section>\n</main>');
+			var link = '<li><a href="' + file + '">' + esc(title) + '</a></li>';
+			if (addMenu) t = t.replace(/(<ul class="nav__list">[\s\S]*?)(<\/ul>)/g, function (m, a, b) { return a + link + b; });
+			return gh(DIR + file, { method: 'PUT', body: JSON.stringify({ message: 'דף חדש מהעורך: ' + title, content: b64enc(t), branch: BRANCH }) }).then(function () {
+				// tell Google about the new page (sitemap)
+				return gh(DIR + 'sitemap.xml' + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now()).then(function (sj) {
+					var x = b64dec(sj.content);
+					if (x.indexOf(url) > -1) return;
+					x = x.replace('</urlset>', '  <url><loc>' + url + '</loc><lastmod>' + new Date().toISOString().slice(0, 10) + '</lastmod></url>\n</urlset>');
+					return gh(DIR + 'sitemap.xml', { method: 'PUT', body: JSON.stringify({ message: 'מפת אתר: ' + file, content: b64enc(x), sha: sj.sha, branch: BRANCH }) });
+				}).catch(function () {});
+			}).then(function () {
+				if (!addMenu) return;
+				return gh(DIR + 'index.html' + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now()).then(function (ij) {
+					var h = b64dec(ij.content);
+					var lk = '<li><a href="' + file + '">' + esc(title) + '</a></li>';
+					h = h.replace(/(<ul class="nav__list">[\s\S]*?)(<\/ul>)/g, function (m, a, b) { return a + lk + b; });
+					return gh(DIR + 'index.html', { method: 'PUT', body: JSON.stringify({ message: 'קישור בתפריט לדף: ' + title, content: b64enc(h), sha: ij.sha, branch: BRANCH }) });
+				});
+			});
+		}).then(function () {
+			try { var tt = JSON.parse(localStorage.getItem('np-editor-titles') || '{}'); tt[file] = title; localStorage.setItem('np-editor-titles', JSON.stringify(tt)); } catch (e) {}
+			pdlg.close();
+			toast('📄 הדף "' + title + '" נוצר! עכשיו אפשר להוסיף לו תוכן ב"➕ הוספה".', 6000);
+			KNOWN[file] = title;
+			var o = document.createElement('option'); o.value = file; o.textContent = title;
+			$('page').insertBefore(o, $('page').querySelector('[value="__new"]'));
+			$('page').value = file;
+			load(file); tab('add');
+		}).catch(function (e) {
+			toast('לא הצלחתי ליצור את הדף: ' + e.message, 7000);
+		}).then(function () { btn.disabled = false; });
+	};
+
+	// ---------- add blocks
+	function videoEmbed(u) {
+		var m = /(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/.exec(u);
+		if (m) return 'https://www.youtube.com/embed/' + m[1];
+		m = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u);
+		if (m) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
+		return null;
+	}
+	var BLOCKS = {
+		section: '<section class="section"><div class="container"><header class="section__head"><h2 class="section__title">חלק חדש</h2><p class="section__lead">כתבו כאן טקסט…</p></header></div></section>',
+		h2: '<h2 class="section__title">כותרת חדשה</h2>',
+		p: '<p>כתבו כאן טקסט…</p>',
+		btn: '<p><a class="btn btn--fire" href="./#contact">הזמינו עריכה</a></p>',
+		img: '<p><img src="assets/img/og.jpg" alt="" style="max-width:100%;height:auto;border-radius:16px"></p>',
+		list: '<ul><li>שורה ראשונה</li><li>שורה שנייה</li><li>שורה שלישית</li></ul>',
+		space: '<div style="height:40px" aria-hidden="true"></div>',
+		cards: '<div class="grid grid--3" style="margin-block:24px">' + [1, 2, 3].map(function (i) { return '<article class="card"><div class="card__icon" aria-hidden="true">' + ['⭐', '🎬', '🚀'][i - 1] + '</div><h3 class="card__title">כותרת ' + i + '</h3><p class="card__text">כתבו כאן טקסט קצר…</p></article>'; }).join('') + '</div>',
+		cols: '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-block:24px"><div><h3>עמודה ראשונה</h3><p>כתבו כאן טקסט…</p></div><div><h3>עמודה שנייה</h3><p>כתבו כאן טקסט…</p></div></div>',
+		quote: '<blockquote style="margin:24px 0;padding:18px 22px;border-inline-start:4px solid #ff7a18;background:rgba(255,255,255,.05);border-radius:12px"><p>"הסרטון יצא מדהים! תודה נחמן"</p><p><small>– שם הלקוח</small></p></blockquote>',
+		faq: '<div class="faq" style="margin-block:16px"><details class="faq__item" open><summary>שאלה חדשה?</summary><p>כתבו כאן את התשובה.</p></details></div>',
+		hr: '<hr style="border:0;border-top:1px solid rgba(255,255,255,.15);margin:32px 0">',
+		emoji: '<p style="font-size:64px;line-height:1.2;text-align:center;margin:12px 0">🐲</p>',
+		small: '<p><small>טקסט קטן…</small></p>',
+		wa: '<p><a class="btn btn--fire" href="https://wa.me/972584488148" target="_blank" rel="noopener">💬 דברו איתי בוואטסאפ</a></p>'
+	};
+	function addBlock(kind) {
+		if (!doc) return;
+		var html = BLOCKS[kind];
+		if (kind === 'video') {
+			var u = prompt('הדביקו קישור לסרטון ביוטיוב או בגוגל דרייב:'); if (!u) return;
+			var src = videoEmbed(u.trim());
+			if (!src) { toast('זה לא נראה כמו קישור של יוטיוב או דרייב.'); return; }
+			html = '<div class="videos videos--single"><figure class="video"><div class="video__frame"><iframe src="' + src + '" title="סרטון" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div></figure></div>';
+		}
+		stopEdit(); snap();
+		var tmp = doc.createElement('div'); tmp.innerHTML = html; var el = tmp.firstElementChild;
+		var main = doc.querySelector('main') || doc.body;
+		var at = sel && main.contains(sel) && sel !== main ? sel : null;
+		if (kind === 'section') {
+			var sec = at && at.closest('main > section, main > article');
+			if (sec) sec.after(el); else main.appendChild(el);
+		} else if (at) {
+			// put it after the selected thing, but never inside a heading/paragraph
+			var blk = at.closest('h1,h2,h3,h4,p,li,a,button,img,figure,ul,ol') || at;
+			if (blk.tagName === 'LI') blk = blk.closest('ul,ol');
+			if (blk.matches('section,article')) (blk.querySelector('.container') || blk).appendChild(el);
+			else if (blk.matches('.container,header.section__head')) blk.appendChild(el); else blk.after(el);
+		} else {
+			var secs = main.querySelectorAll(':scope > section .container');
+			(secs.length ? secs[secs.length - 1] : main).appendChild(el);
+		}
+		// simple blocks: start typing right away; bigger blocks: keep the whole block selected,
+		// so the next thing you add goes after it (and not inside it)
+		var simple = /^(h2|p|small|emoji)$/.test(kind);
+		var focus = simple ? el : (kind === 'img' ? el.querySelector('img') : el);
+		select(focus, true);
+		focus.scrollIntoView({ block: 'center', behavior: 'smooth' });
+		if (kind === 'img') toast('עכשיו לחצו "🖼️ החלפת תמונה" כדי לבחור תמונה משלכם.', 5000);
+		else if (simple && isText(focus)) startEdit(focus);
+		dirty(); buildNav(); undoUi();
+	}
+	Array.prototype.forEach.call(document.querySelectorAll('[data-add]'), function (b) { b.onclick = function () { addBlock(b.getAttribute('data-add')); }; });
+
+
+	// ---------- video link
+	$('vidurl').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); this.onchange(); } };
+	$('vidurl').onchange = function () {
+		if (!sel) return;
+		var vid = /^(IFRAME|VIDEO)$/.test(sel.tagName) ? sel : sel.querySelector('iframe,video'); if (!vid) return;
+		var src = videoEmbed(this.value.trim());
+		if (!src) { toast('זה לא נראה כמו קישור של יוטיוב או דרייב.'); return; }
+		snap();
+		if (vid.tagName === 'IFRAME') vid.setAttribute('src', src);
+		else {
+			var f = doc.createElement('iframe');
+			f.setAttribute('src', src); f.setAttribute('title', 'סרטון'); f.setAttribute('loading', 'lazy');
+			f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture'); f.setAttribute('allowfullscreen', '');
+			f.setAttribute('style', 'width:100%;height:100%;border:0;aspect-ratio:' + (vid.videoWidth && vid.videoHeight ? vid.videoWidth + '/' + vid.videoHeight : '9/16'));
+			vid.replaceWith(f); if (sel === vid) sel = f;
+		}
+		dirty(); toast('הסרטון הוחלף 🎬');
+	};
+
+	// ---------- sliders
+	function live(id, prop, unit, label, mode) {
+		$(id).oninput = function () {
+			if (!sel) return;
+			var v = this.value + unit;
+			if (mode === 'width') { if (sel.tagName === 'IMG' || sel.tagName === 'IFRAME') { sel.style.width = v; sel.style.height = 'auto'; } else { sel.style.maxWidth = v; sel.style.marginInline = 'auto'; } }
+			else if (mode === 'margin') { sel.style.marginTop = v; sel.style.marginBottom = v; }
+			else sel.style.setProperty(prop, v);
+			if (label) $(label).textContent = v;
+		};
+		$(id).onpointerdown = function () { snap(); };
+		$(id).onchange = function () { dirty(); };
+	}
+	live('w', 'width', '%', 'wv', 'width');
+	live('m', 'margin-block', 'px', 'mv', 'margin');
+	live('rad', 'border-radius', 'px');
+	// resets for the combined ones
+	Array.prototype.forEach.call(document.querySelectorAll('[data-reset="width"]'), function (b) { b.onclick = function () { if (!sel) return; snap(); ['width', 'max-width', 'margin-inline', 'height'].forEach(function (p) { sel.style.removeProperty(p); }); dirty(); showProps(); }; });
+	Array.prototype.forEach.call(document.querySelectorAll('[data-reset="margin-block"]'), function (b) { b.onclick = function () { if (!sel) return; snap(); ['margin-top', 'margin-bottom'].forEach(function (p) { sel.style.removeProperty(p); }); dirty(); showProps(); }; });
+	Array.prototype.forEach.call(document.querySelectorAll('[data-reset="background-image"]'), function (b) { b.onclick = function () { if (!sel) return; snap(); ['background-image', 'background-size', 'background-position'].forEach(function (p) { sel.style.removeProperty(p); }); sel.removeAttribute('data-ed-bgfinal'); dirty(); }; });
+
+	// ---------- images (shared by "replace image" and "background image")
+	var EXT = { 'image/svg+xml': 'svg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/jpeg': 'jpg', 'image/avif': 'avif' };
+	function readImage(f, cb) {
+		if (!f) return;
+		if (f.size > 4 * 1024 * 1024) { toast('התמונה גדולה מדי (עד 4MB). נסו תמונה קטנה יותר.'); return; }
+		var ext = EXT[f.type] || 'jpg';
+		var base0 = f.name.toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'image';
+		var path = 'assets/img/uploads/' + Date.now() + '-' + base0 + '.' + ext;
+		var rd = new FileReader();
+		rd.onload = function () { pendingImgs[path] = String(rd.result).split(',')[1]; cb(String(rd.result), path); };
+		rd.readAsDataURL(f);
+	}
+	$('bgfile').onchange = function () {
+		var f = this.files[0]; this.value = ''; if (!sel) return;
+		readImage(f, function (data, path) {
+			snap();
+			sel.style.setProperty('background-image', 'url("' + data + '")');
+			sel.style.setProperty('background-size', 'cover'); sel.style.setProperty('background-position', 'center');
+			sel.setAttribute('data-ed-bgfinal', path);
+			dirty(); toast('תמונת הרקע נוספה. היא תעלה לאתר כשתלחצו "פרסום".');
+		});
+	};
+
+	// ---------- rich text toolbar (while typing)
+	var rt = $('rt');
+	function placeRt() {
+		if (!editing) { rt.hidden = true; return; }
+		var fr = frame.getBoundingClientRect(), r = editing.getBoundingClientRect();
+		rt.hidden = false;
+		var top = fr.top + r.top - rt.offsetHeight - 8; if (top < fr.top) top = fr.top + r.bottom + 8;
+		rt.style.top = Math.max(4, top) + 'px';
+		rt.style.left = Math.max(4, Math.min(innerWidth - rt.offsetWidth - 4, fr.left + r.left + r.width / 2 - rt.offsetWidth / 2)) + 'px';
+	}
+	setInterval(placeRt, 300);
+	Array.prototype.forEach.call(rt.querySelectorAll('button,label'), function (b) { b.addEventListener('mousedown', function (e) { if (b.tagName === 'BUTTON') e.preventDefault(); }); });
+	Array.prototype.forEach.call(rt.querySelectorAll('[data-cmd]'), function (b) {
+		b.onclick = function () {
+			if (!editing) return;
+			var c = b.getAttribute('data-cmd');
+			if (c === 'done') { editing.blur(); return; }
+			try { doc.execCommand('styleWithCSS', false, true); } catch (e) {}
+			if (c === 'link') { var u = prompt('לאן הקישור יוביל? (אפשר גם wa.me/972...)', 'https://'); if (u) doc.execCommand('createLink', false, u); }
+			else if (c === 'bigger') { var sl = doc.getSelection(); if (sl && sl.rangeCount && !sl.isCollapsed) { var sp = doc.createElement('span'); sp.style.fontSize = '1.4em'; try { sl.getRangeAt(0).surroundContents(sp); } catch (e) { toast('סמנו מילים בתוך שורה אחת.'); } } else toast('קודם סמנו את המילים.'); }
+			else doc.execCommand(c, false, null);
+		};
+	});
+	var savedRange = null;
+	$('rtcolor').addEventListener('click', function () { var sl = doc && doc.getSelection(); savedRange = sl && sl.rangeCount ? sl.getRangeAt(0).cloneRange() : null; });
+	$('rtcolor').addEventListener('change', function () {
+		if (!editing) return;
+		editing.focus();
+		if (savedRange) { var sl = doc.getSelection(); sl.removeAllRanges(); sl.addRange(savedRange); }
+		try { doc.execCommand('styleWithCSS', false, true); } catch (e) {}
+		doc.execCommand('foreColor', false, this.value);
+	});
+
+	// ---------- copy / paste blocks (works between pages too)
+	var CLIP = 'np-editor-clip';
+	function cleanClone(el) {
+		var c = el.cloneNode(true);
+		[c].concat(Array.prototype.slice.call(c.querySelectorAll('*'))).forEach(function (n) { ['data-ed-sel', 'data-ed-hover', 'contenteditable', 'spellcheck'].forEach(function (a) { n.removeAttribute(a); }); });
+		c.removeAttribute('id');
+		return c.outerHTML;
+	}
+
+	// ---------- show hidden things
+	$('showhid').onclick = function () {
+		showHidden = !showHidden; this.classList.toggle('b--on', showHidden);
+		if (doc) doc.getElementById('ed-hid').textContent = showHidden ? HIDCSS : '';
+		toast(showHidden ? 'עכשיו רואים גם דברים שמופיעים רק אחרי לחיצה (מסומנים בסגול).' : 'הדברים המוסתרים הוסתרו שוב.');
+	};
+
+	// ---------- page settings
+	var sdlg = $('setdlg');
+	function meta(sel0) { return doc.querySelector(sel0); }
+	$('pgset').onclick = function () {
+		if (!doc) return;
+		$('settitle').value = doc.title.replace(/\s*–\s*נחמן הפקות\s*$/, '');
+		var d = meta('meta[name="description"]'); $('setdesc').value = d ? d.getAttribute('content') : '';
+		$('setdel').hidden = !/^page-\d+\.html$/.test(page);
+		sdlg.showModal();
+	};
+	$('setcancel').onclick = function () { sdlg.close(); };
+	$('setok').onclick = function () {
+		var t = $('settitle').value.trim(), d = $('setdesc').value.trim();
+		snap();
+		var full = page === 'index.html' ? t : (t ? t + ' – נחמן הפקות' : doc.title);
+		if (t) {
+			var te = doc.querySelector('title'); if (te) te.textContent = full;
+			['meta[property="og:title"]', 'meta[name="twitter:title"]'].forEach(function (q) { var m = meta(q); if (m) m.setAttribute('content', full); });
+		}
+		if (d) ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'].forEach(function (q) { var m = meta(q); if (m) m.setAttribute('content', d); });
+		sdlg.close(); dirty(); toast('עודכן. לחצו "🚀 פרסום באתר" כדי לשמור.');
+	};
+	$('setdel').onclick = function () {
+		if (!/^page-\d+\.html$/.test(page)) return;
+		if (!confirm('למחוק את הדף הזה לגמרי מהאתר? (אפשר לבקש מ-Claude להחזיר אותו)')) return;
+		var file = page, ref = '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now();
+		gh(DIR + file + ref).then(function (j) {
+			return gh(DIR + file, { method: 'DELETE', body: JSON.stringify({ message: 'מחיקת דף מהעורך: ' + file, sha: j.sha, branch: BRANCH }) });
+		}).then(function () {
+			return gh(DIR + 'index.html' + ref).then(function (ij) {
+				var h = b64dec(ij.content), h2 = h.replace(new RegExp('<li><a href="' + file.replace('.', '\\.') + '">[^<]*</a></li>', 'g'), '');
+				if (h2 === h) return;
+				return gh(DIR + 'index.html', { method: 'PUT', body: JSON.stringify({ message: 'הסרת קישור לדף שנמחק', content: b64enc(h2), sha: ij.sha, branch: BRANCH }) });
+			});
+		}).then(function () {
+			return gh(DIR + 'sitemap.xml' + ref).then(function (sj) {
+				var x = b64dec(sj.content), x2 = x.replace(new RegExp('\\s*<url><loc>[^<]*' + file.replace('.', '\\.') + '</loc>[^\\n]*</url>'), '');
+				if (x2 === x) return;
+				return gh(DIR + 'sitemap.xml', { method: 'PUT', body: JSON.stringify({ message: 'מפת אתר: הסרת ' + file, content: b64enc(x2), sha: sj.sha, branch: BRANCH }) });
+			}).catch(function () {});
+		}).then(function () {
+			sdlg.close(); original = serialize(); toast('🗑️ הדף נמחק.');
+			var o = $('page').querySelector('option[value="' + file + '"]'); if (o) o.remove();
+			$('page').value = 'index.html'; load('index.html');
+		}).catch(function (e) { toast('לא הצלחתי למחוק: ' + e.message, 7000); });
+	};
+
+
+	// ---------- special settings (assets/js/site-config.js)
+	var CFGPATH = DIR + 'assets/js/site-config.js', cfgSha = null, cfgHead = '';
+	for (var dd = 1; dd <= 30; dd++) { var od = document.createElement('option'); od.value = dd; od.textContent = 'יום ' + dd; $('c-day').appendChild(od); }
+	var cdlg = $('cfgdlg');
+	function lines(id) { return $(id).value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+	$('cfgbtn').onclick = function () {
+		if (!key()) { toast('כדי לשנות הגדרות צריך קודם להתחבר (🔑).'); $('key').click(); return; }
+		gh(CFGPATH + '?ref=' + encodeURIComponent(BRANCH) + '&t=' + Date.now()).then(function (j) {
+			cfgSha = j.sha;
+			var txt = b64dec(j.content), m = /^([\s\S]*?window\.NP_CONFIG\s*=\s*)(\{[\s\S]*\})\s*;?\s*$/.exec(txt);
+			if (!m) throw new Error('קובץ ההגדרות לא תקין');
+			cfgHead = m[1];
+			var c = JSON.parse(m[2]);
+			$('c-rot').value = (c.rotator || []).join('\n');
+			$('c-ideas').value = (c.ideas || []).join('\n');
+			var b = c.birthday || {};
+			$('c-day').value = b.day || 7; $('c-month').value = b.month || 'טבת'; $('c-year').value = b.year || 5776; $('c-pct').value = b.discount != null ? b.discount : 25; $('c-count').checked = b.countdown !== false;
+			Array.prototype.forEach.call(document.getElementsByName('c-busy'), function (r) { r.checked = (r.value === '1') === !!c.busy; });
+			$('c-free').value = c.freeText || ''; $('c-bt').value = c.busyText || '';
+			$('c-hunt').value = c.huntDragons != null ? c.huntDragons : 5;
+			$('c-pet').checked = c.pet !== false; $('c-snow').value = c.snow === true ? 'on' : c.snow === false ? 'off' : 'auto';
+			cfgdlgData = c;
+			cdlg.showModal();
+		}).catch(function (e) { toast('לא הצלחתי לפתוח את ההגדרות: ' + e.message, 6000); });
+	};
+	var cfgdlgData = {};
+	$('cfgcancel').onclick = function () { cdlg.close(); };
+	$('cfgok').onclick = function () {
+		var c = cfgdlgData || {};
+		c.rotator = lines('c-rot');
+		c.ideas = lines('c-ideas');
+		c.birthday = { day: +$('c-day').value, month: $('c-month').value, discount: Math.max(0, Math.min(90, +$('c-pct').value || 0)), year: +$('c-year').value || 5776, countdown: $('c-count').checked };
+		var busyR = document.querySelector('input[name="c-busy"]:checked'); c.busy = !!busyR && busyR.value === '1';
+		c.freeText = $('c-free').value.trim(); c.busyText = $('c-bt').value.trim();
+		c.huntDragons = Math.max(0, Math.min(10, Math.round(+$('c-hunt').value || 0)));
+		delete c.waGroup;
+		c.pet = $('c-pet').checked; c.snow = $('c-snow').value === 'on' ? true : $('c-snow').value === 'off' ? false : 'auto';
+		if (!c.rotator.length) { toast('צריך לפחות מילה אחת במילים המתחלפות.'); return; }
+		if (!c.ideas.length) { toast('צריך לפחות רעיון אחד.'); return; }
+		var btn = this; btn.disabled = true;
+		var body = (cfgHead || 'window.NP_CONFIG = ') + JSON.stringify(c, null, 1) + ';\n';
+		gh(CFGPATH, { method: 'PUT', body: JSON.stringify({ message: 'הגדרות מיוחדות מהעורך', content: b64enc(body), sha: cfgSha, branch: BRANCH }) }).then(function (r) {
+			cfgSha = r.content.sha; cdlg.close();
+			toast('💾 נשמר! תוך דקה-שתיים זה יופיע באתר.', 6000);
+		}).catch(function (e) { toast('השמירה נכשלה: ' + e.message, 7000); }).then(function () { btn.disabled = false; });
+	};
+
+	listPages();
+	load(page);
+})();
+</script>
+</body>
+</html>
