@@ -65,7 +65,7 @@
 
 		<nav class="nav" id="site-nav" aria-label="תפריט ראשי">
 			<ul class="nav__list"><li><a href="#services">שירותים</a></li><li><a href="#about">מי אני</a></li><li><a href="#videos">סרטונים</a></li><li><a href="#pricing">מחירים</a></li><li><a href="#process">איך זה עובד</a></li><li><a href="#faq">שאלות נפוצות</a></li><li><a href="order.html">העלאה לעריכה</a></li><li><a href="#game">משחקים</a></li><li><a href="#contact">צור קשר</a></li></ul>			<button class="theme-toggle" type="button" aria-pressed="false" aria-label="מעבר למצב בהיר"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"></circle><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></g></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"></path></svg><span class="theme-toggle__label">מצב בהיר</span></button>
-			<select class="lang-select" aria-label="שפה" onchange="location.href=this.value"><option value="./" selected>עברית</option><option value="en/">English</option><option value="fr/">Français</option><option value="es/">Español</option><option value="de/">Deutsch</option><option value="it/">Italiano</option><option value="pt/">Português</option></select>
+			<select class="lang-select" aria-label="שפה" onchange="location.href=this.value"><option value="./" selected="">עברית</option><option value="en/">English</option><option value="fr/">Français</option><option value="es/">Español</option><option value="de/">Deutsch</option><option value="it/">Italiano</option><option value="pt/">Português</option></select>
 			<a class="btn btn--fire btn--sm nav__cta" href="order.html">הזמינו עריכה</a>
 		</nav>
 	</div>
@@ -189,7 +189,7 @@
 	<section class="section studio" id="studio">
 		<div class="container studio__wrap">
 			<figure class="studio__media reveal">
-				<video class="studio__video" autoplay muted loop playsinline preload="metadata" poster="assets/video/dragon-painter-poster.webp" width="640" height="360" aria-label="דרקון קטן מפלסטלינה מצייר פוסטר של נחמן הפקות">
+				<video class="studio__video" autoplay="" muted="" loop="" playsinline="" preload="metadata" poster="assets/video/dragon-painter-poster.webp" width="640" height="360" aria-label="דרקון קטן מפלסטלינה מצייר פוסטר של נחמן הפקות">
 					<source src="assets/video/dragon-painter.webm" type="video/webm">
 					<source src="assets/video/dragon-painter.mp4" type="video/mp4">
 				</video>
@@ -223,7 +223,7 @@
 				<figure class="reel reveal"><div class="reel__frame"><video src="videos/sample-3.mp4" poster="videos/sample-3.webp" controls="" controlslist="nodownload noplaybackrate" disablepictureinpicture="" playsinline="" preload="none" aria-label="סרטון לדוגמה"></video></div></figure>
 				<figure class="reel reveal"><div class="reel__frame"><video src="videos/sample-4.mp4" poster="videos/sample-4.webp" controls="" controlslist="nodownload noplaybackrate" disablepictureinpicture="" playsinline="" preload="none" aria-label="סרטון לדוגמה"></video></div></figure>
 			</div>
-		</div>
+		<div class="videos videos--single"><figure class="video"><div class="video__frame" data-anim="glow" data-anim-when="hover" data-anim-speed="fast"><iframe src="https://drive.google.com/file/d/17ETfwQqx8zM4dLYXir36TLuItPRhu1Kb/preview" title="סרטון" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen=""></iframe></div></figure></div></div>
 	</section>
 	
 	<!-- TOOLS -->
@@ -631,7 +631,7 @@
 				<span class="ba-corner__txt"><strong>🐲 סיימתם לשחק?</strong><span>בואו לראות איך נחמן הופך סרטון רגיל לסרטון מדהים.</span></span>
 				<span class="ba-corner__go" aria-hidden="true">←</span>
 			</a>
-		<p style="line-height: 1.2; text-align: center; margin: 12px 0px; font-size: 31px;">© כל הזכויות שמורות <a href="https://naftalinahar-maker.github.io/AI-tool-creator/">נחמן הפקות</a></p></div>
+		<p style="line-height: 1.2; text-align: center; margin: 12px 0px; font-size: 31px;">© כל הזכויות שמורות <a href="https://naftalinahar-maker.github.io/AI-tool-creator/">נחמן הפקות</a></p><p><a class="btn btn--fire" href="./#contact">הזמינו עריכה</a></p></div>
 	</section>
 
 </main>
@@ -675,6 +675,7 @@
 <script src="assets/js/more.js?v=d3dcefc640" defer=""></script>
 <script src="assets/js/site-config.js" defer=""></script>
 <script src="assets/js/fx.js?v=bb1bf189ea" defer=""></script>
+
 
 
 
