@@ -131,7 +131,7 @@ window.NP_CONFIG = {
  "busy": false,
  "freeText": "פנוי לעבודה – אפשר להזמין עכשיו ואטפל בקרוב בעזרת ה'",
  "busyText": "עורכים כרגע – חכו רגע עם הסרטון סרטונים אחרים נערכים עכשיו",
- "huntDragons": 5,
+ "huntDragons": 10,
  "pet": true,
  "snow": "auto"
 };
