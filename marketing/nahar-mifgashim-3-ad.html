@@ -33,11 +33,15 @@
   .n { font-size:20px; font-weight:800; color:#333; margin-top:8px; line-height:1.2; }
   .yo { display:inline-block; background:#24A3AD; color:#fff; font-size:19px; font-weight:800; padding:1px 16px 5px; border-radius:999px; margin-top:8px; }
   .dt { font-size:25px; font-weight:900; color:#EC1351; margin-top:auto; padding-top:10px; line-height:1.2; }
-  .yv { position:absolute; top:786px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:16px;
-        background:#24A3AD; color:#fff; border-radius:999px; padding:6px 34px 6px 8px; white-space:nowrap; box-shadow:0 8px 20px rgba(0,60,70,.2); }
-  .yv img { width:74px; height:74px; border-radius:50%; object-fit:cover; object-position:60% 30%; border:3px solid #fff; }
-  .yv span { font-size:32px; font-weight:900; }
-  .info { position:absolute; top:893px; left:40px; right:40px; text-align:center; font-size:23px; color:#444; line-height:1.4; }
+  .yv { position:absolute; top:782px; left:28px; right:28px; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .yv .p { display:flex; align-items:center; gap:14px; background:#24A3AD; color:#fff; border-radius:999px; padding:6px 8px; box-shadow:0 8px 20px rgba(0,60,70,.2); }
+  .yv .p.l { background:#EC1351; }
+  .yv img { flex:none; width:80px; height:80px; border-radius:50%; object-fit:cover; border:3px solid #fff; background:#ddd; }
+  .yv img.y { object-position:60% 30%; }
+  .yv .tx { line-height:1.15; }
+  .yv .tx b { display:block; font-size:28px; font-weight:900; white-space:nowrap; }
+  .yv .tx span { font-size:21px; font-weight:700; opacity:.95; }
+  .info { position:absolute; top:888px; left:40px; right:40px; text-align:center; font-size:23px; color:#444; line-height:1.4; }
   .info b { color:#1d8790; }
   .info .free { color:#EC1351; font-weight:800; }
   .cta { position:absolute; top:966px; left:50%; transform:translateX(-50%); white-space:nowrap;
@@ -82,11 +86,13 @@
       <div class="st">מהי השמחה וטכניקות לתפוס אותה</div>
       <div class="ph"><img src="rabbis/erez.jpg"><img src="rabbis/shauli.png"></div>
       <div class="n">הרב ארז משה דורון<br>והרב שאולי חיון</div>
-      <div class="yo">+ מופע סטנדאפ עם נתנאל בודנר</div>
       <div class="dt">יום שלישי, ל׳ באדר א׳<br>(9.3) · 20:00</div>
     </div>
   </div>
-  <div class="yv"><img src="rabbis/yoav.jpg"><span>בכל המפגשים: ניגונים עם ר׳ יואב צברי</span></div>
+  <div class="yv">
+    <div class="p"><img class="y" src="rabbis/yoav.jpg"><div class="tx"><b>ניגונים עם ר׳ יואב צברי</b><span>ראש חודש שבט וראש חודש אדר א׳</span></div></div>
+    <div class="p l"><img src="rabbis/netanel.jpg"><div class="tx"><b>מופע סטנדאפ עם נתנאל בודנר</b><span>ראש חודש אדר ב׳</span></div></div>
+  </div>
 
   <div class="info">
     <b>מרכז חיבה, רחוב הרצוג 75, ירושלים</b> · לגברים ונשים (ישיבה בהפרדה) · מרק חם וכיבוד קל<br>
