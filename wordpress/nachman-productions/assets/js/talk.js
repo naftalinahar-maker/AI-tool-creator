@@ -238,7 +238,7 @@
 		var d = ctx.form && ctx.form.d;
 		if (a === 'cancel' || !d) { ctx.form = null; bubble('bot', 'ביטלתי 👍'); return; }
 		var form = fillForm(d);
-		if (!form) { try { sessionStorage.setItem(FORM_KEY, JSON.stringify({ d: d, send: a === 'send' })); } catch (e) { /* ignore */ } location.href = 'order.html'; return; }
+		if (!form) { try { sessionStorage.setItem(FORM_KEY, JSON.stringify({ d: d, send: a === 'send' })); } catch (e) { /* ignore */ } location.href = './#contact'; return; }
 		if (a === 'form') { ctx.form = null; close(); document.getElementById('contact').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
 		bubble('bot', '📨 שולח לנחמן...');
 		var err = document.getElementById('form-err'), t0 = Date.now();
@@ -303,7 +303,7 @@
 	}
 	function go(sel) { var e = document.querySelector(sel); if (e) { close(); e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else location.href = './' + sel; }
 	var ACTS = {
-		contact: { l: '📤 להעלאת חומרים', f: function () { location.href = 'order.html'; } },
+		contact: { l: '📝 לטופס ההזמנה', f: function () { go('#contact'); } },
 		pricing: { l: '💰 למחירים', f: function () { go('#pricing'); } },
 		gift: { l: '🎁 לכרטיס מתנה', f: function () { go('#gift'); } },
 		quiz: { l: '🧭 לשאלון', f: function () { go('#quiz'); } },

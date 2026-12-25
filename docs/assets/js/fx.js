@@ -1418,7 +1418,7 @@
 		window.npPet = api;
 		if (window.npTalk) { window.npTalk.open(); return; }
 		var b = document.querySelector('[data-np-memory]'), base = b ? b.getAttribute('data-np-memory').replace(/memory\.js.*$/, '') : 'assets/js/';
-		loadScript(base + 'talk.js?v=4e75eb3a79', function () { return false; });
+		loadScript(base + 'talk.js?v=938b5229b6', function () { return false; });
 	}
 	function huntHelp() {
 		var d = Array.prototype.filter.call(document.querySelectorAll('.hunt-dragon'), function (x) { return !x.disabled; })[0];

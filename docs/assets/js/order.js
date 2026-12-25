@@ -234,7 +234,7 @@
 		var intro = $('#o-intro'); if (intro) intro.hidden = true;
 		$('#o-track').hidden = false;
 		poll();
-	} else if (form) {
+	} else {
 		try {
 			var last = JSON.parse(localStorage.getItem('np-order') || 'null');
 			if (last && last.id) { var a = $('#o-last'); a.hidden = false; a.href = 'order.html?id=' + last.id + '&t=' + last.t; }
