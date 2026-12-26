@@ -54,6 +54,15 @@ PAGES_JS = r"""/* Contact form via EmailJS (sends from Nachman's Gmail). */
 			})
 		}).then(function (r) {
 			if (r.ok) {
+				// Also add the order to Nachman's private orders page (the "finished" button there e-mails the PayPal link).
+				var api = (window.NP_CONFIG || {}).videoBackend;
+				if (api) fetch(api, {
+					method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+					body: JSON.stringify({
+						action: 'form_order', name: data.get('name'), email: data.get('email'), film_type: data.get('film_type'),
+						'package': data.get('package'), message: String(data.get('message') || '').slice(0, 1500), birthday: !!window.npBirthday
+					})
+				}).catch(function () { /* the EmailJS e-mail already has the order */ });
 				var first = String(data.get('name') || '').trim().split(/\s+/)[0];
 				form.reset(); show(ok);
 				location.href = 'thanks.html' + (first ? '?n=' + encodeURIComponent(first) : '');
