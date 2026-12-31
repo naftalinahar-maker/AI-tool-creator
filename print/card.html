@@ -1,0 +1,46 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<title>כרטיס ביקור – נחמן הפקות</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&family=Secular+One&display=swap">
+<style>
+	@page { size: 90mm 50mm; margin: 0; }
+	* { box-sizing: border-box; }
+	html, body { margin: 0; background: #0b0807; }
+	body { font-family: Heebo, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+	.card { width: 90mm; height: 50mm; position: relative; overflow: hidden; page-break-after: always; color: #f4ede6;
+		background: radial-gradient(70% 90% at 15% 50%, rgba(226, 65, 15, .35), transparent 70%), #0b0807; }
+	.card:last-child { page-break-after: auto; }
+	/* Front */
+	.front { display: grid; place-items: center; }
+	.front img { width: 64mm; border-radius: 2mm; filter: drop-shadow(0 0 3mm rgba(255, 110, 20, .6)); }
+	.front .tag { position: absolute; bottom: 4.2mm; left: 0; right: 0; text-align: center; font: 700 8.2pt/1 Heebo; color: #ffcf5a; letter-spacing: .02em; }
+	/* Back */
+	.back { display: grid; grid-template-columns: 1fr 24mm; gap: 4mm; align-items: center; padding: 5mm 5.5mm; }
+	.back h1 { margin: 0; font: 400 15pt/1.05 "Secular One", Heebo; }
+	.back .fire { color: #ff8a1f; }
+	.back p { margin: 1.4mm 0 0; font-size: 7.2pt; line-height: 1.35; color: #d9cfc6; }
+	.back .price { margin-top: 2mm; font: 900 9pt/1 Heebo; color: #ffcf5a; }
+	.back .phone { margin-top: 2.2mm; font: 700 9.5pt/1 Heebo; direction: ltr; text-align: right; }
+	.qr { background: #fff; border-radius: 1.6mm; padding: 1.2mm; }
+	.qr img { display: block; width: 100%; }
+	.qr span { display: block; text-align: center; font: 700 5.6pt/1.2 Heebo; color: #0b0807; margin-top: .6mm; }
+</style>
+</head>
+<body>
+	<section class="card front">
+		<img src="logo.webp" alt="נחמן הפקות">
+		<div class="tag">עריכת סרטים מקצועית במחיר שלא תאמינו</div>
+	</section>
+	<section class="card back">
+		<div>
+			<h1>נחמן <span class="fire">הפקות</span></h1>
+			<p>כל סוגי הסרטים עד חצי שעה<br>עריכה משולבת AI · איכות 4K</p>
+			<div class="price">סרטון מ-₪20 בלבד 🔥</div>
+			<div class="phone">📞 058-448-8148</div>
+		</div>
+		<div class="qr"><img src="qr.svg" alt="QR לאתר"><span>סרקו לאתר</span></div>
+	</section>
+</body>
+</html>
