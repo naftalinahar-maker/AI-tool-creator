@@ -475,12 +475,25 @@
 			var o = JSON.parse(new TextDecoder().decode(buf));
 			bubble('bot', '🔐 הסיסמה נכונה! הנה מה שנחמן השאיר בשבילך:<div class="tlk__sum"><b>הקוד:</b> <code style="user-select:all;direction:ltr;unicode-bidi:embed">' + esc(o.c) + '</code><br><b>הקישור:</b> <a href="' + esc(o.l) + '" target="_blank" rel="noopener" style="direction:ltr;unicode-bidi:embed">' + esc(o.l) + '</a></div>');
 			log.scrollTop = log.scrollHeight;
-		}).catch(function () { var rr = reply(text); ctx.said = typeof rr === 'string' ? rr : (rr && rr.t) || ''; var tb = bubble('bot', renderReply(rr)); if (rr && rr.run && ACTS[rr.run]) setTimeout(ACTS[rr.run].f, 700); log.scrollTop = log.scrollHeight; });
+		}).catch(function () {
+			// wrong password: Drakey is blocked in this browser for good
+			try { localStorage.setItem(BLOCK_KEY, String(Date.now())); } catch (e) { /* ignore */ }
+			blockedView();
+		});
 		return true;
+	}
+	var BLOCK_KEY = 'np-darki-blocked';
+	function isBlocked() { try { return !!localStorage.getItem(BLOCK_KEY); } catch (e) { return false; } }
+	function blockedView() {
+		bubble('bot', '🔒 סיסמה שגויה! דרקי נחסם אצלך ולא יכול לדבר איתך יותר.');
+		input.value = ''; input.disabled = true; send.disabled = true;
+		input.placeholder = '🔒 דרקי חסום';
+		el.querySelectorAll('.tlk__chip').forEach(function (x) { x.disabled = true; });
+		log.scrollTop = log.scrollHeight;
 	}
 
 	function ask(text) {
-		if (busy) return;
+		if (busy || isBlocked()) return;
 		bubble('me', esc(text));
 		if (secret(text)) return;
 		if (simple) { busy = true; var tb = bubble('bot', '<span class="tlk__dots">...</span>'); setTimeout(function () { var rr = reply(text); ctx.said = typeof rr === 'string' ? rr : (rr && rr.t) || ''; tb.innerHTML = renderReply(rr); if (rr && rr.run && ACTS[rr.run]) setTimeout(ACTS[rr.run].f, 700); log.scrollTop = log.scrollHeight; busy = false; if (window.npPet) window.npPet.hop('is-hop'); }, 350 + Math.random() * 400); return; }
@@ -538,6 +551,7 @@
 		el.querySelector('.tlk__name').textContent = name();
 		el.hidden = false;
 		document.documentElement.classList.add('npg-open');
+		if (isBlocked()) { screen.hidden = true; log.innerHTML = ''; blockedView(); el.querySelector('.npg__close').focus(); return; }
 		if (!engine && !simple) startSimple();
 		// the big in-browser brain is off: the small models that fit in a browser speak broken Hebrew
 
